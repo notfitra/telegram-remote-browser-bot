@@ -3,6 +3,13 @@ import { BrowserManager } from './browserManager';
 import { getWatchSession } from './db';
 import { formatUptime, getSystemStats } from './systemStats';
 
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export function createBot(
   token: string,
   webAppUrl: string,
@@ -13,9 +20,13 @@ export function createBot(
 
   bot.use(async (ctx, next) => {
     if (!ctx.from || !allowedIds.includes(ctx.from.id)) {
+      const safeId = ctx.from?.id ? escapeHtml(String(ctx.from.id)) : 'Unknown';
       await ctx.reply(
-        `⛔ <b>Akses Ditolak</b>\nAkun Telegram Anda (ID: <code>${ctx.from?.id || 'Unknown'}</code>) belum terdaftar di whitelist bot ini.\n\nHubungi pemilik server untuk menambahkan Telegram ID Anda ke dalam file <code>.env</code>.`,
-        { parse_mode: 'HTML' }
+        `⛔ <b>Akses Ditolak</b>\nAkun Telegram Anda (ID: <code>${safeId}</code>) belum terdaftar di whitelist bot ini.\n\nHubungi pemilik server untuk menambahkan Telegram ID Anda ke dalam file <code>.env</code>.`,
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
       return;
     }
@@ -49,6 +60,7 @@ export function createBot(
       {
         parse_mode: 'HTML',
         reply_markup: keyboard,
+        link_preview_options: { is_disabled: true },
       }
     );
   });
@@ -59,12 +71,15 @@ export function createBot(
     if (!channel) {
       await ctx.reply('Contoh penggunaan: <code>/watch shroud</code>', {
         parse_mode: 'HTML',
+        link_preview_options: { is_disabled: true },
       });
       return;
     }
 
-    await ctx.reply(`Membuka channel Twitch <b>${channel}</b> di background...`, {
+    const safeChannel = escapeHtml(channel);
+    await ctx.reply(`Membuka channel Twitch <b>${safeChannel}</b> di background...`, {
       parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
     });
 
     try {
@@ -73,13 +88,19 @@ export function createBot(
         channel,
         ctx.from.username
       );
+      const safeTarget = escapeHtml(state.channelName || channel);
       await ctx.reply(
-        `Berhasil! Browser server kini menonton <b>${state.channelName}</b>.\nAnda dapat menutup Telegram dan progres tontonan tetap berjalan.`,
-        { parse_mode: 'HTML' }
+        `Berhasil! Browser server kini menonton <b>${safeTarget}</b>.\nAnda dapat menutup Telegram dan progres tontonan tetap berjalan.`,
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(`Gagal membuka channel: ${msg}`);
+      await ctx.reply(`Gagal membuka channel: ${escapeHtml(msg)}`, {
+        link_preview_options: { is_disabled: true },
+      });
     }
   });
 
@@ -89,21 +110,31 @@ export function createBot(
     if (!token) {
       await ctx.reply(
         'Format perintah:\n<code>/token &lt;auth-token_twitch&gt;</code>\n\n<i>Contoh: Salin nilai cookie "auth-token" dari twitch.tv di browser Anda lalu kirim ke sini.</i>',
-        { parse_mode: 'HTML' }
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
       return;
     }
 
-    await ctx.reply('Memasang token login Twitch ke browser server...');
+    await ctx.reply('Memasang token login Twitch ke browser server...', {
+      link_preview_options: { is_disabled: true },
+    });
     try {
       await browserManager.setTwitchAuthToken(ctx.from.id, token);
       await ctx.reply(
         '✅ <b>Berhasil Login ke Twitch!</b>\nBrowser Anda sekarang sudah masuk ke akun Twitch Anda.',
-        { parse_mode: 'HTML' }
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(`Gagal login via token: ${msg}`);
+      await ctx.reply(`Gagal login via token: ${escapeHtml(msg)}`, {
+        link_preview_options: { is_disabled: true },
+      });
     }
   });
 
@@ -125,7 +156,10 @@ export function createBot(
           '<b>Contoh 3 (Format JSON dari ekstensi Cookie-Editor):</b>',
           '<code>/cookie https://site.com [{"name":"auth","value":"xyz"}]</code>',
         ].join('\n'),
-        { parse_mode: 'HTML' }
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
       return;
     }
@@ -134,7 +168,10 @@ export function createBot(
     if (firstSpace === -1) {
       await ctx.reply(
         'Format salah. Sertakan nilai cookie setelah URL.\nContoh: <code>/cookie https://kick.com auth=123</code>',
-        { parse_mode: 'HTML' }
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
       return;
     }
@@ -142,19 +179,25 @@ export function createBot(
     const url = match.substring(0, firstSpace).trim();
     const cookieData = match.substring(firstSpace + 1).trim();
 
-    await ctx.reply(`Memasang cookie untuk <code>${url}</code> ke browser server...`, {
+    await ctx.reply(`Memasang cookie untuk <code>${escapeHtml(url)}</code> ke browser server...`, {
       parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
     });
 
     try {
       const state = await browserManager.setCustomCookies(ctx.from.id, url, cookieData);
       await ctx.reply(
-        `✅ <b>Berhasil memasang cookie!</b>\nBrowser server kini membuka <code>${state.currentUrl}</code>.`,
-        { parse_mode: 'HTML' }
+        `✅ <b>Berhasil memasang cookie!</b>\nBrowser server kini membuka <code>${escapeHtml(state.currentUrl)}</code>.`,
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(`Gagal memasang cookie: ${msg}`);
+      await ctx.reply(`Gagal memasang cookie: ${escapeHtml(msg)}`, {
+        link_preview_options: { is_disabled: true },
+      });
     }
   });
 
@@ -164,12 +207,14 @@ export function createBot(
     if (!url) {
       await ctx.reply('Contoh penggunaan: <code>/open https://kick.com/nama</code>', {
         parse_mode: 'HTML',
+        link_preview_options: { is_disabled: true },
       });
       return;
     }
 
-    await ctx.reply(`Membuka <code>${url}</code> di background...`, {
+    await ctx.reply(`Membuka <code>${escapeHtml(url)}</code> di background...`, {
       parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
     });
 
     try {
@@ -178,12 +223,17 @@ export function createBot(
         watchInBackground: true,
       });
       await ctx.reply(
-        `Berhasil! Browser server kini menjalankan <code>${state.currentUrl}</code> di background.`,
-        { parse_mode: 'HTML' }
+        `Berhasil! Browser server kini menjalankan <code>${escapeHtml(state.currentUrl)}</code> di background.`,
+        {
+          parse_mode: 'HTML',
+          link_preview_options: { is_disabled: true },
+        }
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(`Gagal membuka URL: ${msg}`);
+      await ctx.reply(`Gagal membuka URL: ${escapeHtml(msg)}`, {
+        link_preview_options: { is_disabled: true },
+      });
     }
   });
 
@@ -192,14 +242,16 @@ export function createBot(
     const live = browserManager.getState(ctx.from.id);
     const dbDoc = await getWatchSession(ctx.from.id);
 
+    const formattedHeartbeat = dbDoc?.lastHeartbeatAt
+      ? escapeHtml(dbDoc.lastHeartbeatAt.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })) + ' WIB'
+      : null;
+
     const statusText = [
       '<b>Status Browser Server</b>',
-      `• Status: <b>${live.status.toUpperCase()}</b>`,
-      `• URL Aktif: <code>${live.currentUrl}</code>`,
-      live.channelName ? `• Channel: <b>${live.channelName}</b>` : null,
-      dbDoc?.lastHeartbeatAt
-        ? `• Heartbeat terakhir: ${dbDoc.lastHeartbeatAt.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB`
-        : null,
+      `• Status: <b>${escapeHtml(live.status.toUpperCase())}</b>`,
+      `• URL Aktif: <code>${escapeHtml(live.currentUrl)}</code>`,
+      live.channelName ? `• Channel: <b>${escapeHtml(live.channelName)}</b>` : null,
+      formattedHeartbeat ? `• Heartbeat terakhir: ${formattedHeartbeat}` : null,
     ]
       .filter(Boolean)
       .join('\n');
@@ -208,6 +260,7 @@ export function createBot(
     await ctx.reply(statusText, {
       parse_mode: 'HTML',
       reply_markup: keyboard,
+      link_preview_options: { is_disabled: true },
     });
   });
 
@@ -225,13 +278,18 @@ export function createBot(
       `• Uptime Bot: <b>${formatUptime(stats.uptimeSeconds)}</b>`,
     ].join('\n');
 
-    await ctx.reply(msg, { parse_mode: 'HTML' });
+    await ctx.reply(msg, {
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+    });
   });
 
   bot.command('stop', async (ctx) => {
     if (!ctx.from) return;
     await browserManager.stopWatching(ctx.from.id);
-    await ctx.reply('Sesi tonton dihentikan. Profil login Anda tetap tersimpan di server.');
+    await ctx.reply('Sesi tonton dihentikan. Profil login Anda tetap tersimpan di server.', {
+      link_preview_options: { is_disabled: true },
+    });
   });
 
   bot.command('logout', async (ctx) => {
@@ -243,7 +301,10 @@ export function createBot(
         '• Browser ditutup &amp; cookie/profil login dihapus dari server.',
         `• Data MongoDB dihapus: ${result.deletedSessions} sesi, ${result.deletedBookmarks} bookmark.`,
       ].join('\n'),
-      { parse_mode: 'HTML' }
+      {
+        parse_mode: 'HTML',
+        link_preview_options: { is_disabled: true },
+      }
     );
   });
 

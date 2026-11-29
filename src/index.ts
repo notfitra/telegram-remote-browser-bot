@@ -103,10 +103,23 @@ async function main() {
     try {
       await bot.api.setWebhook(webhookUrl, {
         drop_pending_updates: true,
+        allowed_updates: ['message'],
         secret_token: webhookSecret,
       });
       const botInfo = await bot.api.getMe();
       console.log(`[Bot] @${botInfo.username} aktif via Webhook (Hemat Resource): ${webhookUrl}`);
+
+      // Bot API 10.5: Terapkan pengaturan keamanan bot programatik (nonaktifkan grup & inline mode)
+      try {
+        await (bot.api.raw as any).setMySettings({
+          can_join_groups: false,
+          supports_inline_queries: false,
+        });
+        console.log('[Bot] Programmatic settings (Bot API 10.5) aktif: can_join_groups=false, supports_inline_queries=false');
+      } catch (settingsErr) {
+        // Fallback aman jika Bot API server atau framework belum mengimplementasikan method 10.5
+        console.warn('[Bot] Catatan: setMySettings dilewati/belum tersedia di environment ini.');
+      }
     } catch (err) {
       console.error('[Bot] Gagal mendaftarkan webhook Telegram:', err);
     }

@@ -28,6 +28,17 @@ function verifyTelegramInitData(initData: string, botToken: string): TelegramUse
     const hash = params.get('hash');
     if (!hash) return null;
 
+    // 1. Validasi auth_date (maksimal 24 jam / 86400 detik) untuk mencegah replay attack
+    const authDateStr = params.get('auth_date');
+    if (!authDateStr) return null;
+    const authDate = Number(authDateStr);
+    if (!Number.isFinite(authDate)) return null;
+    const now = Math.floor(Date.now() / 1000);
+    // Tolak jika lebih lama dari 24 jam atau jika tanggal berada di masa depan (> 60 detik clock skew)
+    if (now - authDate > 86400 || authDate > now + 60) {
+      return null;
+    }
+
     params.delete('hash');
     const dataCheckString = Array.from(params.entries())
       .sort(([a], [b]) => a.localeCompare(b))
@@ -44,7 +55,15 @@ function verifyTelegramInitData(initData: string, botToken: string): TelegramUse
       .update(dataCheckString)
       .digest('hex');
 
-    if (calculatedHash !== hash) return null;
+    // 2. Gunakan crypto.timingSafeEqual untuk mencegah timing attack
+    const calculatedBuf = Buffer.from(calculatedHash, 'utf8');
+    const receivedBuf = Buffer.from(hash, 'utf8');
+    if (
+      calculatedBuf.length !== receivedBuf.length ||
+      !crypto.timingSafeEqual(calculatedBuf, receivedBuf)
+    ) {
+      return null;
+    }
 
     const userRaw = params.get('user');
     if (!userRaw) return null;
@@ -142,6 +161,16 @@ export function createServer(
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json());
+
+  // Proteksi Keamanan: Batasi framing hanya untuk 'self' dan domain resmi Telegram Web
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader(
+      'Content-Security-Policy',
+      "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;"
+    );
+    next();
+  });
 
   // Webhook Telegram: dipasang setelah express.json() agar req.body ter-parse dengan benar
   if (webhookSecret) {
