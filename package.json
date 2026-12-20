@@ -15,7 +15,7 @@
     "grammy": "^1.48.0",
     "http-proxy-middleware": "^3.0.11",
     "mongodb": "^7.10.1",
-    "playwright": "1.55.1"
+    "playwright": "1.66.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
