@@ -38,23 +38,26 @@ Variabel wajib di `.env`:
 
 Catatan: halaman Mini App sengaja menolak dibuka langsung di browser luar Telegram; buka lewat tombol Mini App di bot (`/start` atau `/status`).
 
-## Issue Terbuka: Mini App tampak blank
+## Catatan: Mini App blank di bot lain (bukan issue repo ini)
 
-**Status: Masih issue / belum terselesaikan (belum diverifikasi).**
+**Status:** Bukan issue repo ini. Muncul saat membuka Mini App milik bot lain melalui `web.telegram.org/k/`; belum terselesaikan/diperiksa di bot tersebut.
 
-**Gejala:** saat membuka Mini App di Telegram, halaman tampak blank (kosong) dan tidak ada proses lanjut atau respons berikutnya.
+**Gejala yang dilaporkan:**
+1. Pemilik/ID yang diizinkan membuka Mini App (repo ini).
+2. Buka `web.telegram.org/k/`.
+3. Buka bot lain yang memiliki Mini App (bukan bot ini).
+4. Mini App bot lain tampil blank dan tidak ada proses lanjut/respons berikutnya.
 
-**Yang sudah diperiksa:**
+**Kondisi repo ini saat ini:** Mini App repo ini berjalan normal — `/health` 200, webhook terdaftar, Playwright 1.66.1, Chrome dan VNC berjalan untuk sesi yang dipakai. Jadi jangan mengaitkan blank di bot lain dengan perubahan repo ini.
 
-- `rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* /ms-playwright/chromium-*` di `Containerfile` **bukan** penjelas untuk gejala ini. Baris itu menghapus browser bawaan Playwright; aplikasi memakai `channel: 'chrome'` (Chrome channel), bukan Chromium bawaan Playwright. Kalau Chrome hilang, gejala umumnya error saat navigasi atau layar VNC kosong, bukan halaman Mini App blank.
-- Guard keamanan di `public/index.html` (commit `a01c0aa`) menolak halaman bila `Telegram.WebApp.initData` kosong dan tidak ada hash `tgWebAppData`, dan bisa menampilkan halaman 403 "Akses Ditolak" atau "Akses Terkunci". Karena yang dilaporkan murni blank, guard ini belum bisa dipastikan sebagai penyebab.
-- Kemungkinan yang belum disingkirkan: error JavaScript sebelum halaman ter-render, blokir skrip, atau request ke server gagal/tidak terjadi. Belum diverifikasi.
+**Catatan investigasi sebelumnya (repo ini):**
+- `rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* /ms-playwright/chromium-*` di `Containerfile` **bukan** penjelas blank. Baris itu menghapus browser bawaan Playwright; aplikasi memakai `channel: 'chrome'` (Chrome channel), bukan Chromium bawaan Playwright. Kalau Chrome hilang, gejala umumnya error saat navigasi atau layar VNC kosong, bukan halaman Mini App blank.
+- Guard keamanan di `public/index.html` (commit `a01c0aa`) menolak halaman bila `Telegram.WebApp.initData` kosong dan tidak ada hash `tgWebAppData`, dan bisa menampilkan 403 "Akses Ditolak" atau "Akses Terkunci". Itu tidak menjelaskan blank murni pada bot lain.
 
-**Langkah verifikasi:**
-
-1. Buka `https://<WEBAPP_URL>/` langsung di browser. Bedakan antara halaman blank, layar 403/lock, dan halaman yang normal.
-2. Cek log server (mis. `podman logs -f tg-remote-browser-bot`) apakah request `GET /` benar-benar masuk dan ada error.
+**Kalau Mini App repo ini ternyata blank:**
+1. Buka `https://<WEBAPP_URL>/` langsung di browser; bedakan blank, layar 403/lock, dan halaman normal.
+2. Cek log server (mis. `podman logs -f tg-remote-browser-bot`) apakah request `GET /` masuk dan ada error.
 3. Cek Network/Console di klien Telegram bila memungkinkan.
-4. Pastikan tombol Mini App di bot memakai `WEBAPP_URL` yang benar; setelah mengubah env, restart container dan kirim `/start` ulang.
+4. Pastikan tombol Mini App memakai `WEBAPP_URL` yang benar; setelah mengubah env, restart container dan kirim `/start` ulang.
 
-Issue ini belum diperbaiki dan belum dianggap fixed.
+Penyebab blank di bot lain belum dipastikan (klien web K, Mini App bot tersebut, atau konfigurasi bot itu). Perlu dicek di bot itu, bukan di repo ini.
