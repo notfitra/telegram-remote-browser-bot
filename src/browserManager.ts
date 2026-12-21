@@ -106,7 +106,6 @@ export class BrowserManager {
       timezoneId: 'Asia/Jakarta',
       args: [
         '--disable-dev-shm-usage',
-        '--disable-blink-features=AutomationControlled',
         '--autoplay-policy=no-user-gesture-required',
         '--mute-audio',
         '--window-position=0,0',
