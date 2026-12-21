@@ -614,14 +614,21 @@ export class BrowserManager {
       }
     }
 
+    const pageWasBlank = managed.state.currentUrl === 'about:blank';
+    const preserveLastError =
+      managed.state.status === 'error' && pageWasBlank;
+    const finalLastError = preserveLastError
+      ? managed.state.lastError
+      : stopReason;
+
     this.stopHeartbeat(managed);
     await managed.page.goto('about:blank', { waitUntil: 'domcontentloaded' });
     managed.state.status = 'idle';
     managed.state.currentUrl = 'about:blank';
     managed.state.channelName = undefined;
-    managed.state.lastError = stopReason;
+    managed.state.lastError = finalLastError;
 
-    await updateSessionHeartbeat(telegramId, 'idle', 'about:blank', stopReason);
+    await updateSessionHeartbeat(telegramId, 'idle', 'about:blank', finalLastError);
     return managed.state;
   }
 

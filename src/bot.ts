@@ -291,7 +291,7 @@ export function createBot(
       ? `\n\nAlasan: ${escapeHtml(state.lastError)}`
       : '';
     await ctx.reply(
-      `Sesi tonton dihentikan.${reason} Profil login Anda tetap tersimpan di server.`,
+      `Sesi tonton dihentikan.${reason}\n\nProfil login Anda tetap tersimpan di server.`,
       {
         link_preview_options: { is_disabled: true },
       }
