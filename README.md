@@ -46,7 +46,6 @@ Catatan: halaman Mini App sengaja menolak dibuka langsung di browser luar Telegr
 - `/watch <channel offline>` → ditolak dengan pesan offline, tidak membuat sesi `watching`.
 - `/watch <channel live>` → berhasil, sesi `watching` dan heartbeat; `/stop` saat live → `idle`/`about:blank`.
 - Auto-stop saat channel berubah/raid: terbukti; contoh `hadi_ow` → `soapy?referrer=raid`, browser ditutup, notifikasi Telegram terkirim.
-- GitHub SSH: key ed25519 di `~/.ssh-github`, config `~/.ssh/config`, `ssh -T git@github.com` berhasil (`Hi notfitra!...`); remote diganti ke SSH, `git fetch` dan `git push --dry-run` sukses, push commit branch selesai.
 - Timeout webhook diperluas ke 30 detik; `/watch` lambat tidak lagi menghasilkan crash `Request timed out` 10 detik (yang diuji).
 
 ## Yang masih belum teruji penuh
