@@ -83,6 +83,13 @@ export async function getActiveWatchSessions(): Promise<WatchSessionDoc[]> {
   return getSessionsCollection().find({ status: 'watching' }).toArray();
 }
 
+export async function deleteWatchSession(
+  telegramId: number
+): Promise<number> {
+  const result = await getSessionsCollection().deleteOne({ telegramId });
+  return result.deletedCount;
+}
+
 export async function deleteUserData(
   telegramId: number,
   includeBookmarks = true

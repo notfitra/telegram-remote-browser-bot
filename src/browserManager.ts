@@ -5,6 +5,7 @@ import { DisplayManager } from './displayManager';
 import {
   addBookmark,
   deleteUserData,
+  deleteWatchSession,
   getActiveWatchSessions,
   updateSessionHeartbeat,
   upsertWatchSession,
@@ -603,7 +604,12 @@ export class BrowserManager {
   async stopWatching(telegramId: number): Promise<BrowserState> {
     const managed = this.sessions.get(telegramId);
     if (!managed) {
-      await updateSessionHeartbeat(telegramId, 'idle', 'about:blank');
+      await deleteWatchSession(telegramId).catch((err) =>
+        console.warn(
+          `[BrowserManager] Gagal bersihkan sesi DB ${telegramId}:`,
+          err
+        )
+      );
       return {
         running: false,
         currentUrl: 'about:blank',
@@ -627,22 +633,33 @@ export class BrowserManager {
       }
     }
 
-    const pageWasBlank = managed.state.currentUrl === 'about:blank';
-    const preserveLastError =
-      managed.state.status === 'error' && pageWasBlank;
-    const finalLastError = preserveLastError
-      ? managed.state.lastError
-      : stopReason;
-
     this.stopHeartbeat(managed);
-    await managed.page.goto('about:blank', { waitUntil: 'domcontentloaded' });
-    managed.state.status = 'idle';
-    managed.state.currentUrl = 'about:blank';
-    managed.state.channelName = undefined;
-    managed.state.lastError = finalLastError;
+    if (stopReason) {
+      console.log(`[BrowserManager] Stop ${telegramId}: ${stopReason}`);
+    }
 
-    await updateSessionHeartbeat(telegramId, 'idle', 'about:blank', finalLastError);
-    return managed.state;
+    try {
+      // Tutup context ini milik satu user; jangan sentuh sesi user lain.
+      await managed.context.close();
+    } catch (err) {
+      console.warn(`[BrowserManager] Gagal tutup context ${telegramId}:`, err);
+    } finally {
+      this.sessions.delete(telegramId);
+      this.displayManager.stopDisplay(telegramId);
+      await deleteWatchSession(telegramId).catch((err) =>
+        console.warn(
+          `[BrowserManager] Gagal hapus sesi DB ${telegramId}:`,
+          err
+        )
+      );
+    }
+
+    return {
+      running: false,
+      currentUrl: 'about:blank',
+      platform: 'custom',
+      status: 'idle',
+    };
   }
 
   async logoutAndPurge(
