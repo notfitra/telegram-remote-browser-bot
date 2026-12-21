@@ -20,14 +20,6 @@ export function createBot(
 
   bot.use(async (ctx, next) => {
     if (!ctx.from || !allowedIds.includes(ctx.from.id)) {
-      const safeId = ctx.from?.id ? escapeHtml(String(ctx.from.id)) : 'Unknown';
-      await ctx.reply(
-        `⛔ <b>Akses Ditolak</b>\nAkun Telegram Anda (ID: <code>${safeId}</code>) belum terdaftar di whitelist bot ini.\n\nHubungi pemilik server untuk menambahkan Telegram ID Anda ke dalam file <code>.env</code>.`,
-        {
-          parse_mode: 'HTML',
-          link_preview_options: { is_disabled: true },
-        }
-      );
       return;
     }
     await next();
