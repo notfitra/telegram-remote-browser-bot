@@ -187,7 +187,7 @@ export class BrowserManager {
 
     await managed.page.goto(normalizedUrl, {
       waitUntil: 'domcontentloaded',
-      timeout: 45000,
+      timeout: 8000,
     });
     const now = new Date();
 
@@ -401,7 +401,7 @@ export class BrowserManager {
   private async checkTwitchLive(page: Page, channel: string): Promise<TwitchLiveCheck> {
     const expectedPath = `/${channel.toLowerCase()}`;
 
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         const url = new URL(page.url());
         const isTwitch = url.hostname === 'www.twitch.tv' || url.hostname === 'twitch.tv';
@@ -443,7 +443,7 @@ export class BrowserManager {
           return { status: 'changed', url: page.url() };
         }
 
-        await page.waitForTimeout(4000);
+        await page.waitForTimeout(2500);
       } catch {
         return { status: 'unknown', url: page.url() };
       }
