@@ -286,10 +286,16 @@ export function createBot(
 
   bot.command('stop', async (ctx) => {
     if (!ctx.from) return;
-    await browserManager.stopWatching(ctx.from.id);
-    await ctx.reply('Sesi tonton dihentikan. Profil login Anda tetap tersimpan di server.', {
-      link_preview_options: { is_disabled: true },
-    });
+    const state = await browserManager.stopWatching(ctx.from.id);
+    const reason = state.lastError
+      ? `\n\nAlasan: ${escapeHtml(state.lastError)}`
+      : '';
+    await ctx.reply(
+      `Sesi tonton dihentikan.${reason} Profil login Anda tetap tersimpan di server.`,
+      {
+        link_preview_options: { is_disabled: true },
+      }
+    );
   });
 
   bot.command('logout', async (ctx) => {

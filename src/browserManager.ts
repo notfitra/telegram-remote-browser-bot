@@ -11,6 +11,13 @@ import {
 } from './db';
 import { BrowserState } from './types';
 
+type TwitchLiveStatus = 'live' | 'offline' | 'unknown' | 'changed';
+
+interface TwitchLiveCheck {
+  status: TwitchLiveStatus;
+  url: string;
+}
+
 interface ManagedSession {
   telegramId: number;
   context: BrowserContext;
@@ -166,6 +173,7 @@ export class BrowserManager {
       channelName?: string;
       watchInBackground?: boolean;
       label?: string;
+      verifyTwitchLive?: boolean;
     }
   ): Promise<BrowserState> {
     const managed = await this.ensureContext(telegramId);
@@ -181,8 +189,47 @@ export class BrowserManager {
       waitUntil: 'domcontentloaded',
       timeout: 45000,
     });
-
     const now = new Date();
+
+    if (options?.verifyTwitchLive && platform === 'twitch' && options.channelName) {
+      const check = await this.checkTwitchLive(managed.page, options.channelName);
+      if (check.status === 'offline' || check.status === 'changed') {
+        this.stopHeartbeat(managed);
+        await managed.page
+          .goto('about:blank', { waitUntil: 'domcontentloaded' })
+          .catch(() => {});
+        managed.state = {
+          running: true,
+          currentUrl: check.url,
+          platform,
+          channelName: undefined,
+          status: 'error',
+          startedAt: now,
+          lastHeartbeatAt: now,
+          lastError:
+            check.status === 'offline'
+              ? 'Twitch channel offline'
+              : `Twitch channel berubah: ${check.url}`,
+        };
+        await updateSessionHeartbeat(
+          telegramId,
+          'error',
+          check.url,
+          managed.state.lastError
+        ).catch(() => {});
+        throw new Error(
+          check.status === 'offline'
+            ? `Channel Twitch "${options.channelName}" sedang offline`
+            : `Halaman Twitch berpindah channel: ${check.url}`
+        );
+      }
+      if (check.status === 'unknown') {
+        console.warn(
+          `[BrowserManager] Status Twitch tidak dapat dipastikan untuk ${options.channelName}; melanjutkan dengan monitoring.`
+        );
+      }
+    }
+
     managed.state = {
       running: true,
       currentUrl: normalizedUrl,
@@ -351,6 +398,60 @@ export class BrowserManager {
     });
   }
 
+  private async checkTwitchLive(page: Page, channel: string): Promise<TwitchLiveCheck> {
+    const expectedPath = `/${channel.toLowerCase()}`;
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const url = new URL(page.url());
+        const isTwitch = url.hostname === 'www.twitch.tv' || url.hostname === 'twitch.tv';
+        const path = url.pathname.replace(/\/+$/, '').toLowerCase();
+        const state = await page.evaluate(() => {
+          const videos = Array.from(document.querySelectorAll('video'));
+          const main =
+            videos.find(
+              (video) =>
+                video.readyState >= 2 &&
+                !video.paused &&
+                !video.ended &&
+                video.currentTime > 0,
+            ) || videos[0];
+          const text = (document.body?.innerText || '').toLowerCase();
+          const offline =
+            /this channel is offline|channel is offline|\boffline\b/i.test(text) &&
+            !main;
+
+          return {
+            hasVideo: videos.length > 0,
+            playing:
+              !!main &&
+              !main.paused &&
+              !main.ended &&
+              main.readyState >= 2 &&
+              main.currentTime > 0,
+            offline,
+          };
+        });
+
+        if (isTwitch && path === expectedPath && state.playing) {
+          return { status: 'live', url: page.url() };
+        }
+        if (state.offline && !state.hasVideo) {
+          return { status: 'offline', url: page.url() };
+        }
+        if (isTwitch && path !== expectedPath && state.playing) {
+          return { status: 'changed', url: page.url() };
+        }
+
+        await page.waitForTimeout(4000);
+      } catch {
+        return { status: 'unknown', url: page.url() };
+      }
+    }
+
+    return { status: 'unknown', url: page.url() };
+  }
+
   async watchTwitchChannel(
     telegramId: number,
     channelInput: string,
@@ -372,6 +473,7 @@ export class BrowserManager {
       platform: 'twitch',
       channelName: cleanChannel,
       watchInBackground: true,
+      verifyTwitchLive: true,
       label: `Twitch: ${cleanChannel}`,
     });
 
@@ -395,6 +497,7 @@ export class BrowserManager {
 
   private startHeartbeat(managed: ManagedSession): void {
     this.stopHeartbeat(managed);
+    let liveChecks = 0;
 
     managed.heartbeatTimer = setInterval(async () => {
       try {
@@ -423,6 +526,40 @@ export class BrowserManager {
         managed.state.currentUrl = currentUrl;
         managed.state.lastHeartbeatAt = new Date();
         managed.state.status = 'watching';
+
+        if (managed.state.platform === 'twitch' && managed.state.channelName) {
+          liveChecks += 1;
+          if (liveChecks % 5 === 0) {
+            const check = await this.checkTwitchLive(
+              managed.page,
+              managed.state.channelName
+            );
+            if (check.status === 'offline' || check.status === 'changed') {
+              console.error(
+                `[BrowserManager] Twitch channel ${managed.state.channelName} ${
+                  check.status === 'offline' ? 'offline' : 'berubah'
+                } (${check.url}); menghentikan sesi ${managed.telegramId}`
+              );
+              this.stopHeartbeat(managed);
+              await managed.page
+                .goto('about:blank', { waitUntil: 'domcontentloaded' })
+                .catch(() => {});
+              managed.state.status = 'error';
+              managed.state.currentUrl = check.url;
+              managed.state.lastError =
+                check.status === 'offline'
+                  ? 'Twitch channel offline'
+                  : `Twitch channel berubah: ${check.url}`;
+              await updateSessionHeartbeat(
+                managed.telegramId,
+                'error',
+                check.url,
+                managed.state.lastError
+              ).catch(() => {});
+              return;
+            }
+          }
+        }
 
         await updateSessionHeartbeat(
           managed.telegramId,
@@ -462,13 +599,29 @@ export class BrowserManager {
       };
     }
 
+    let stopReason: string | undefined;
+    if (managed.state.platform === 'twitch' && managed.state.channelName) {
+      const check = await this.checkTwitchLive(
+        managed.page,
+        managed.state.channelName
+      );
+      if (check.status === 'offline') {
+        stopReason = 'Twitch channel offline';
+      } else if (check.status === 'changed') {
+        stopReason = `Twitch channel berubah: ${check.url}`;
+      } else if (check.status === 'unknown') {
+        stopReason = 'Status Twitch tidak dapat dipastikan';
+      }
+    }
+
     this.stopHeartbeat(managed);
     await managed.page.goto('about:blank', { waitUntil: 'domcontentloaded' });
     managed.state.status = 'idle';
     managed.state.currentUrl = 'about:blank';
     managed.state.channelName = undefined;
+    managed.state.lastError = stopReason;
 
-    await updateSessionHeartbeat(telegramId, 'idle', 'about:blank');
+    await updateSessionHeartbeat(telegramId, 'idle', 'about:blank', stopReason);
     return managed.state;
   }
 
