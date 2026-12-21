@@ -93,6 +93,7 @@ export class BrowserManager {
     const context = await chromium.launchPersistentContext(userDataDir, {
       channel: 'chrome',
       headless: false,
+      chromiumSandbox: true,
       viewport: { width: 1280, height: 720 },
       ignoreDefaultArgs: ['--enable-automation'],
       env: {
@@ -104,7 +105,6 @@ export class BrowserManager {
       locale: 'id-ID',
       timezoneId: 'Asia/Jakarta',
       args: [
-        '--no-sandbox',
         '--disable-dev-shm-usage',
         '--disable-blink-features=AutomationControlled',
         '--autoplay-policy=no-user-gesture-required',
