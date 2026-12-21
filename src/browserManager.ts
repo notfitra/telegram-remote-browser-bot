@@ -31,6 +31,7 @@ export class BrowserManager {
   private profilesDir: string;
   private displayManager: DisplayManager;
   private cleanInterval?: NodeJS.Timeout;
+  private notify?: (telegramId: number, message: string) => void;
 
   constructor(profilesDir: string, displayManager: DisplayManager) {
     this.profilesDir = profilesDir;
@@ -46,6 +47,10 @@ export class BrowserManager {
 
   getActiveSessionCount(): number {
     return this.sessions.size;
+  }
+
+  setNotifier(notify: (telegramId: number, message: string) => void): void {
+    this.notify = notify;
   }
 
   /**
@@ -556,6 +561,15 @@ export class BrowserManager {
                 check.url,
                 managed.state.lastError
               ).catch(() => {});
+              const channel = managed.state.channelName ?? 'unknown';
+              const reason =
+                check.status === 'offline'
+                  ? 'channel offline'
+                  : `channel berubah: ${check.url}`;
+              this.notify?.(
+                managed.telegramId,
+                `Sesi menonton ${channel} berhenti: ${reason}. Browser ditutup.`
+              );
               return;
             }
           }
