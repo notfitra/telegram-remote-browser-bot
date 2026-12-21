@@ -34,8 +34,9 @@ COPY entrypoint.sh ./entrypoint.sh
 # Pastikan volume fresh /data/profiles milik user aplikasi
 RUN mkdir -p /data/profiles && chown -R pwuser:pwuser /data/profiles
 
-# 3. Build TypeScript dan pangkas devDependencies (menghemat 100+ MB lagi)
-RUN npm run build \
+# 3. Build TypeScript dari clean state dan pangkas devDependencies
+RUN rm -rf dist \
+    && npm run build \
     && npm prune --omit=dev \
     && npm cache clean --force \
     && chmod +x /app/entrypoint.sh
