@@ -42,9 +42,17 @@ async function main() {
 
   const displayManager = new DisplayManager(allowedIds);
   const browserManager = new BrowserManager(profilesDir, displayManager);
-  await browserManager.resumeActiveSessions();
 
   const bot = createBot(botToken, webAppUrl, browserManager, allowedIds);
+  browserManager.setNotifier((telegramId, message) => {
+    void bot.api
+      .sendMessage(telegramId, message)
+      .catch((err: unknown) =>
+        console.error('[Notify] Gagal kirim notifikasi:', err)
+      );
+  });
+
+  await browserManager.resumeActiveSessions();
   // Buat secret token 32 karakter untuk verifikasi update Telegram webhook
   const webhookSecret = crypto.createHash('sha256').update(botToken).digest('hex').substring(0, 32);
 

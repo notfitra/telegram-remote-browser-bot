@@ -174,9 +174,12 @@ export function createServer(
 
   // Webhook Telegram: dipasang setelah express.json() agar req.body ter-parse dengan benar
   if (webhookSecret) {
-    app.use('/api/telegram/webhook', webhookCallback(bot, 'express', { secretToken: webhookSecret }));
+    app.use(
+      '/api/telegram/webhook',
+      webhookCallback(bot, 'express', 'throw', 30_000, webhookSecret)
+    );
   } else {
-    app.use('/api/telegram/webhook', webhookCallback(bot, 'express'));
+    app.use('/api/telegram/webhook', webhookCallback(bot, 'express', 'throw', 30_000));
   }
 
   const vncProxy = createProxyMiddleware({

@@ -38,6 +38,22 @@ Variabel wajib di `.env`:
 
 Catatan: halaman Mini App sengaja menolak dibuka langsung di browser luar Telegram; buka lewat tombol Mini App di bot (`/start` atau `/status`).
 
+## Pengujian yang sudah berhasil
+
+- Build lokal (`npm run build`, `npm run typecheck`) dan `podman build` dari `Containerfile` dengan Playwright 1.66.1; smoke test Chrome headless dan headful via Xvfb.
+- Stack test `test-offline.sh`: build image `localhost/fitra17/tg-remote-browser-bot:test-offline`, start dengan `compose.yaml` + `compose.test.yaml`, `/health` 200, Playwright 1.66.1, log startup bersih.
+- Runtime: MongoDB terhubung, webhook Telegram terdaftar, Mini App/API port 3003, Chrome/Xvfb/x11vnc/websockify berjalan; sesi Twitch `watching` dengan heartbeat; notifikasi auto-stop terkirim.
+- `/watch <channel offline>` → ditolak dengan pesan offline, tidak membuat sesi `watching`.
+- `/watch <channel live>` → berhasil, sesi `watching` dan heartbeat; `/stop` saat live → `idle`/`about:blank`.
+- Auto-stop saat channel berubah/raid: terbukti; contoh `hadi_ow` → `soapy?referrer=raid`, browser ditutup, notifikasi Telegram terkirim.
+- Timeout webhook diperluas ke 30 detik; `/watch` lambat tidak lagi menghasilkan crash `Request timed out` 10 detik (yang diuji).
+
+## Yang masih belum teruji penuh
+
+- `/stop` saat channel masih offline/berubah tapi sebelum auto-stop jalan (kasus timing/race).
+- Uji panjang 2 jam dengan channel tetap live, kalau Anda mau memastikan heartbeat terus.
+- Notifikasi untuk `/stop` manual (kecuali Anda mau ditambahkan).
+
 ## Catatan: Mini App blank di bot lain (bukan issue repo ini)
 
 **Status:** Bukan issue repo ini. Muncul saat membuka Mini App milik bot lain melalui `web.telegram.org/k/`; belum terselesaikan/diperiksa di bot tersebut.
