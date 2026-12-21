@@ -2,6 +2,7 @@ services:
   app:
     image: docker.io/${DOCKERHUB_USERNAME:-fitra17}/tg-remote-browser-bot:latest
     container_name: tg-remote-browser-bot
+    user: "1001:1001"
     restart: unless-stopped
     init: true
     shm_size: '1gb'
@@ -22,6 +23,10 @@ services:
   # Hapus atau komentari service 'mongo' di bawah ini jika menggunakan MongoDB Cloud Atlas
   mongo:
     image: docker.io/library/mongo:7
+    user: "999:999"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:?set MONGO_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD}
     container_name: tg-remote-browser-mongo
     restart: unless-stopped
     logging:
