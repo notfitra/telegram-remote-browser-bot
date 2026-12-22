@@ -1,5 +1,7 @@
 import { Collection, Db, MongoClient } from 'mongodb';
 import { SavedBookmarkDoc, WatchSessionDoc } from './types';
+import type { Lang } from './i18n/types';
+import { normalizeLang } from './i18n/types';
 
 let client: MongoClient | null = null;
 let db: Db | null = null;
@@ -23,6 +25,7 @@ export async function connectDb(uri: string): Promise<Db> {
     { telegramId: 1, url: 1 },
     { unique: true }
   );
+  await db.collection('users').createIndex({ telegramId: 1 }, { unique: true });
 
   console.log('[MongoDB] Terhubung ke database:', db.databaseName);
   return db;
@@ -36,6 +39,48 @@ function getSessionsCollection(): Collection<WatchSessionDoc> {
 function getBookmarksCollection(): Collection<SavedBookmarkDoc> {
   if (!db) throw new Error('Database belum terhubung');
   return db.collection<SavedBookmarkDoc>('saved_bookmarks');
+}
+
+function getUsersCollection(): Collection<{
+  telegramId: number;
+  language?: string;
+  deviceLanguage?: string | null;
+  firstName?: string | null;
+  username?: string | null;
+}> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection('users');
+}
+
+export async function getUserLanguage(
+  telegramId: number,
+  deviceLanguage?: string | null
+): Promise<Lang> {
+  const doc = await getUsersCollection().findOne({ telegramId });
+  if (doc?.language) return normalizeLang(doc.language);
+  if (deviceLanguage) return normalizeLang(deviceLanguage);
+  return 'en';
+}
+
+export async function setUserLanguage(
+  telegramId: number,
+  language: Lang,
+  deviceLanguage?: string | null,
+  firstName?: string | null,
+  username?: string | null
+): Promise<void> {
+  await getUsersCollection().updateOne(
+    { telegramId },
+    {
+      $set: {
+        language,
+        deviceLanguage: deviceLanguage ?? null,
+        firstName: firstName ?? null,
+        username: username ?? null,
+      },
+    },
+    { upsert: true }
+  );
 }
 
 export async function upsertWatchSession(

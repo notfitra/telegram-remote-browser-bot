@@ -78,6 +78,17 @@ Note: Mini App pages intentionally reject being opened directly in a browser out
 
 The cause of the blank page in the other bot has not been determined (Telegram web K, that bot's Mini App, or that bot's configuration). It needs to be checked in that bot, not in this repository.
 
+## Languages
+
+The bot and Mini App support 23 languages, using the same language menu flow as `donghuabot-full`:
+
+- Telegram: `/language` or the **Language** button on `/start` and `/status`.
+- Mini App: the language selector in the top bar.
+- Stored per user in MongoDB; if no choice is saved, the device language is used when supported.
+- Fallback: English (`en`) for missing keys or unsupported languages.
+
+Supported codes: `id`, `en`, `ms`, `zh`, `zht`, `ja`, `ko`, `ru`, `uk`, `es`, `pt`, `pt_pt`, `fr`, `de`, `it`, `tr`, `ro`, `ar`, `fa`, `hi`, `ml`, `kk`, `uz`.
+
 ## License
 
 GNU General Public License v3.0 (`GPL-3.0-only`). See [LICENSE](LICENSE).

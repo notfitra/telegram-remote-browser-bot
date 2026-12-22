@@ -9,13 +9,19 @@ import {
   deleteBookmark,
   getWatchSession,
   listBookmarks,
+  setUserLanguage,
 } from './db';
+import { getUserLanguage } from './db';
 import { getSystemStats } from './systemStats';
+import { dictionary } from './i18n';
+import { LANG_OPTIONS } from './i18n/languages';
+import type { Lang } from './i18n/types';
 
 interface TelegramUser {
   id: number;
   username?: string;
   first_name?: string;
+  language_code?: string;
 }
 
 interface AuthenticatedRequest extends Request {
@@ -249,7 +255,10 @@ export function createServer(
       maxAge: 86400000,
     });
 
-    req.tgUser = user;
+    req.tgUser = {
+      ...user,
+      language_code: req.header('x-telegram-language-code') || undefined,
+    };
     next();
   };
 
@@ -281,6 +290,35 @@ export function createServer(
       system,
       vncToken,
     });
+  });
+
+  app.get('/api/i18n', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const lang = await getUserLanguage(
+      req.tgUser!.id,
+      req.tgUser!.language_code ?? null
+    );
+    res.json({ language: lang, translations: dictionary(lang), fallback: dictionary('en') });
+  });
+
+  app.post('/api/language', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const { language } = req.body as { language?: string };
+    if (
+      !language ||
+      !LANG_OPTIONS.some((option) => option.code === language)
+    ) {
+      res.status(400).json({ error: 'Invalid language' });
+      return;
+    }
+
+    const next = language as Lang;
+    await setUserLanguage(
+      req.tgUser!.id,
+      next,
+      req.tgUser!.language_code ?? null,
+      req.tgUser!.first_name ?? null,
+      req.tgUser!.username ?? null
+    );
+    res.json({ language: next, translations: dictionary(next), fallback: dictionary('en') });
   });
 
   app.post('/api/navigate', requireTgAuth, async (req: AuthenticatedRequest, res) => {

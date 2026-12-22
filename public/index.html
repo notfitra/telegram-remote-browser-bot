@@ -167,6 +167,26 @@
       margin-bottom: 14px;
     }
 
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .lang-bar select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
     .header-title {
       font-size: 18px;
       font-weight: 700;
@@ -513,98 +533,123 @@
   </div>
 
   <div id="app-root">
+    <div class="lang-bar">
+      <span data-i18n="common.language">Language</span>
+      <select id="language-select" aria-label="Language">
+        <option value="id">🇮🇩 Bahasa Indonesia</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="ms">🇲🇾 Bahasa Melayu</option>
+        <option value="zh">🇨🇳 简体中文</option>
+        <option value="zht">🇹🇼 繁體中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="uk">🇺🇦 Українська</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português (Brazil)</option>
+        <option value="pt_pt">🇵🇹 Português (Portugal)</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="tr">🇹🇷 Türkçe</option>
+        <option value="ro">🇷🇴 Română</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="fa">🇮🇷 فارسی</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="ml">🇮🇳 മലയാളം</option>
+        <option value="kk">🇰🇿 Қазақша</option>
+        <option value="uz">🇺🇿 Oʻzbekcha</option>
+      </select>
+    </div>
+
     <!-- VIEW 1: DASHBOARD BENTO -->
     <section id="view-dashboard" class="view active">
     <div class="header-bar">
-      <div class="header-title">Remote Browser</div>
+      <div class="header-title" data-i18n="common.dashboard">Dashboard</div>
       <div class="status-pill">
         <span id="status-dot" class="dot"></span>
-        <span id="status-label">Memuat...</span>
+        <span id="status-label" data-i18n="mini.loading">Loading...</span>
       </div>
     </div>
 
     <div class="bento-grid">
       <div class="bento-card">
-        <div class="card-label">Channel / Situs</div>
+        <div class="card-label" data-i18n="mini.activeTarget">Target</div>
         <div id="active-target" class="card-value">-</div>
       </div>
 
       <div class="bento-card">
-        <div class="card-label">Heartbeat</div>
+        <div class="card-label" data-i18n="mini.heartbeat">Heartbeat</div>
         <div id="last-heartbeat" class="card-value">-</div>
       </div>
 
       <div class="bento-card">
-        <div class="card-label">RAM Server</div>
+        <div class="card-label" data-i18n="mini.ramServer">Server RAM</div>
         <div id="sys-ram" class="card-value">-</div>
         <div id="sys-ram-sub" class="card-sub">-</div>
       </div>
 
       <div class="bento-card">
-        <div class="card-label">CPU Server</div>
+        <div class="card-label" data-i18n="mini.cpuServer">Server CPU</div>
         <div id="sys-cpu" class="card-value">-</div>
         <div id="sys-cpu-sub" class="card-sub">-</div>
       </div>
 
       <div class="bento-card">
-        <div class="card-label">Storage Server</div>
+        <div class="card-label" data-i18n="mini.storageServer">Server Storage</div>
         <div id="sys-disk" class="card-value">-</div>
         <div id="sys-disk-sub" class="card-sub">-</div>
       </div>
 
       <div class="bento-card">
-        <div class="card-label">Sesi Aktif</div>
+        <div class="card-label" data-i18n="mini.activeSessions">Active Sessions</div>
         <div id="sys-session" class="card-value">-</div>
         <div id="sys-session-sub" class="card-sub">-</div>
       </div>
 
       <div class="bento-card span-2">
-        <div class="card-label">Twitch Drops Background Watch</div>
-        <div class="card-sub">
-          Masukkan nama channel Twitch. Browser server akan terus menonton walaupun Mini App ini Anda tutup.
-        </div>
+        <div class="card-label" data-i18n="mini.twitchCard">Twitch Drops Background Watch</div>
+        <div class="card-sub" data-i18n="mini.twitchCardDesc">Enter a Twitch channel name. The server browser will keep watching even if you close this Mini App.</div>
         <div class="input-row">
-          <input id="twitch-channel-input" type="text" placeholder="contoh: shroud atau twitch.tv/shroud" />
-          <button class="btn" onclick="watchTwitch()">Tonton</button>
+          <input id="twitch-channel-input" type="text" data-i18n-placeholder="mini.twitchPlaceholder" placeholder="e.g. shroud or twitch.tv/shroud" />
+          <button class="btn" onclick="watchTwitch()" data-i18n="common.watch">Watch</button>
         </div>
       </div>
 
       <div class="bento-card span-2">
-        <div class="card-label">Login Instan Twitch via Auth-Token</div>
-        <div class="card-sub">
-          Alternatif jika form login Twitch dibatasi IP datacenter: tempel cookie <code>auth-token</code> Twitch Anda di sini.
-        </div>
+        <div class="card-label" data-i18n="mini.tokenCard">Instant Twitch Login via Auth-Token</div>
+        <div class="card-sub" data-i18n="mini.tokenCardDesc">Alternative if the Twitch login form is blocked by datacenter IPs: paste your Twitch auth-token cookie here.</div>
         <div class="input-row">
-          <input id="twitch-token-input" type="password" placeholder="Tempel cookie auth-token..." />
-          <button class="btn secondary" onclick="submitTwitchToken()">Set Token</button>
+          <input id="twitch-token-input" type="password" data-i18n-placeholder="mini.tokenPlaceholder" placeholder="Paste auth-token cookie..." />
+          <button class="btn secondary" onclick="submitTwitchToken()" data-i18n="common.setToken">Set Token</button>
         </div>
       </div>
 
       <div class="bento-card span-2">
-        <div class="card-label">Buka Web Bebas (Non-Twitch)</div>
+        <div class="card-label" data-i18n="mini.webCard">Open Free Website (Non-Twitch)</div>
         <div class="input-row">
-          <input id="custom-url-input" type="url" placeholder="https://kick.com atau URL lain" />
-          <button class="btn secondary" onclick="openCustomUrl()">Buka</button>
+          <input id="custom-url-input" type="url" data-i18n-placeholder="mini.webPlaceholder" placeholder="https://kick.com or another URL" />
+          <button class="btn secondary" onclick="openCustomUrl()" data-i18n="common.open">Open</button>
         </div>
         <label class="checkbox-row">
           <input id="custom-bg-toggle" type="checkbox" checked />
-          <span>Tetap aktif di background (24/7 + auto-resume)</span>
+          <span data-i18n="mini.keepBackground">Keep running in the background (24/7 + auto-resume)</span>
         </label>
         <div class="quick-grid">
-          <button class="quick-btn" onclick="quickOpen('https://www.twitch.tv/login', true, false)">Twitch Login</button>
-          <button class="quick-btn" onclick="quickOpen('https://www.twitch.tv/drops/inventory', true, false)">Twitch Drops</button>
-          <button class="quick-btn" onclick="quickOpen('https://kick.com', true, true)">Kick.com</button>
-          <button class="quick-btn" onclick="quickOpen('https://www.youtube.com', true, true)">YouTube</button>
+          <button class="quick-btn" onclick="quickOpen('https://www.twitch.tv/login', true, false)" data-i18n="mini.quickTwitchLogin">Twitch Login</button>
+          <button class="quick-btn" onclick="quickOpen('https://www.twitch.tv/drops/inventory', true, false)" data-i18n="mini.quickTwitchDrops">Twitch Drops</button>
+          <button class="quick-btn" onclick="quickOpen('https://kick.com', true, true)" data-i18n="mini.quickKick">Kick.com</button>
+          <button class="quick-btn" onclick="quickOpen('https://www.youtube.com', true, true)" data-i18n="mini.quickYouTube">YouTube</button>
         </div>
       </div>
 
       <div class="bento-card span-2">
-        <div class="card-label">Kontrol Sesi &amp; Privasi</div>
+        <div class="card-label" data-i18n="mini.sessionControls">Session & Privacy Controls</div>
         <div class="input-row">
-          <button class="btn secondary" style="flex:1" onclick="switchView('browser')">Layar Browser</button>
-          <button class="btn secondary" onclick="stopWatch()">Stop Tonton</button>
+          <button class="btn secondary" style="flex:1" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
+          <button class="btn secondary" onclick="stopWatch()" data-i18n="mini.stopWatching">Stop Watching</button>
         </div>
-        <button class="btn danger" style="width:100%" onclick="logoutSession()">Logout &amp; Hapus Data (Server + MongoDB)</button>
+        <button class="btn danger" style="width:100%" onclick="logoutSession()" data-i18n="mini.logoutDeleteData">Logout & Delete Data (Server + MongoDB)</button>
       </div>
     </div>
   </section>
@@ -612,8 +657,8 @@
   <!-- VIEW 2: REMOTE BROWSER (noVNC) -->
   <section id="view-browser" class="view">
     <div class="header-bar">
-      <div class="header-title">Layar Browser Server</div>
-      <button class="btn secondary" onclick="reloadVnc()">Muat Ulang</button>
+      <div class="header-title" data-i18n="mini.browserScreen">Browser Screen</div>
+      <button class="btn secondary" onclick="reloadVnc()" data-i18n="mini.reload">Reload</button>
     </div>
 
     <div class="vnc-frame-wrap">
@@ -625,24 +670,24 @@
     </div>
 
     <div class="vnc-actions">
-      <button class="btn" onclick="closeMiniAppKeepRunning()">Tutup Mini App &amp; Tetap Tonton</button>
+      <button class="btn" onclick="closeMiniAppKeepRunning()" data-i18n="mini.closeKeepWatching">Close Mini App & Keep Watching</button>
     </div>
   </section>
 
   <!-- VIEW 3: SAVED SESSIONS -->
   <section id="view-sessions" class="view">
     <div class="header-bar">
-      <div class="header-title">Riwayat &amp; Bookmark</div>
-      <button class="btn secondary" onclick="fetchStatus()">Refresh</button>
+      <div class="header-title" data-i18n="mini.historyBookmarks">History & Bookmarks</div>
+      <button class="btn secondary" onclick="fetchStatus()" data-i18n="common.refresh">Refresh</button>
     </div>
     <div id="bookmark-list" class="bookmark-list"></div>
   </section>
 
     <!-- FLOATING PILL BOTTOM NAVIGATION -->
     <nav class="bottom-pill-nav">
-      <button class="nav-pill active" data-view="dashboard" onclick="switchView('dashboard')">Dashboard</button>
-      <button class="nav-pill" data-view="browser" onclick="switchView('browser')">Browser</button>
-      <button class="nav-pill" data-view="sessions" onclick="switchView('sessions')">Sesi</button>
+      <button class="nav-pill active" data-view="dashboard" onclick="switchView('dashboard')" data-i18n="common.dashboard">Dashboard</button>
+      <button class="nav-pill" data-view="browser" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
+      <button class="nav-pill" data-view="sessions" onclick="switchView('sessions')" data-i18n="common.sessions">Sessions</button>
     </nav>
   </div>
 
@@ -689,6 +734,56 @@
 
     let vncLoaded = false;
     let currentVncToken = '';
+    let I18N = {};
+    let FALLBACK = {};
+    let LANG = 'en';
+
+    function t(key, params = {}) {
+      const [cat, sub] = key.split('.');
+      const pick = (dict) => dict?.[cat]?.[sub];
+      let value = pick(I18N) ?? pick(FALLBACK) ?? key;
+      for (const [k, v] of Object.entries(params)) {
+        value = value
+          .replaceAll(`{${k}}`, String(v))
+          .replaceAll(`__${k.toUpperCase()}__`, String(v));
+      }
+      return value;
+    }
+
+    function applyStaticText() {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
+      });
+    }
+
+    async function loadI18n() {
+      try {
+        const data = await api('/api/i18n');
+        I18N = data.translations || {};
+        FALLBACK = data.fallback || {};
+        LANG = data.language || 'en';
+        document.documentElement.lang = LANG;
+        const select = document.getElementById('language-select');
+        if (select) select.value = LANG;
+      } catch (err) {
+        console.warn('[i18n] failed to load translations:', err);
+      }
+    }
+
+    async function changeLanguage(lang) {
+      try {
+        await api('/api/language', {
+          method: 'POST',
+          body: JSON.stringify({ language: lang }),
+        });
+        window.location.reload();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -701,13 +796,18 @@
       const headers = {
         'Content-Type': 'application/json',
         'x-telegram-init-data': tg?.initData || '',
+        'x-telegram-language-code': tg?.initDataUnsafe?.language_code || '',
         ...(options.headers || {}),
       };
       const res = await fetch(path, { ...options, headers });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Permintaan gagal');
+      if (!res.ok) throw new Error(data.error || t('mini.error'));
       return data;
     }
+
+    document.getElementById('language-select')?.addEventListener('change', (event) => {
+      changeLanguage(event.target.value);
+    });
 
     function switchView(name) {
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
@@ -749,13 +849,21 @@
         const label = document.getElementById('status-label');
 
         dot.className = 'dot ' + (live.status === 'watching' ? 'watching' : live.status === 'error' ? 'error' : '');
-        label.textContent = live.status === 'watching' ? 'Menonton 24/7' : live.running ? 'Standby' : 'Idle';
+        const statusKey =
+          live.status === 'watching'
+            ? 'mini.watching'
+            : live.status === 'error'
+              ? 'mini.error'
+              : live.running
+                ? 'mini.standby'
+                : 'mini.idle';
+        label.textContent = t(statusKey);
 
         document.getElementById('active-target').textContent =
           live.channelName ? `twitch.tv/${live.channelName}` : (live.currentUrl || '-');
 
         const hb = data.dbSession?.lastHeartbeatAt
-          ? new Date(data.dbSession.lastHeartbeatAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'
+          ? new Date(data.dbSession.lastHeartbeatAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }) + ' UTC+7'
           : '-';
         document.getElementById('last-heartbeat').textContent = hb;
 
@@ -769,24 +877,25 @@
           if (document.getElementById('sys-disk')) {
             document.getElementById('sys-disk').textContent = `${data.system.diskUsagePercent}%`;
             document.getElementById('sys-disk-sub').textContent =
-              `${data.system.diskUsedGB} / ${data.system.diskTotalGB} GB (Sisa ${data.system.diskFreeGB} GB)`;
+              `${data.system.diskUsedGB} / ${data.system.diskTotalGB} GB`;
           }
           if (document.getElementById('sys-session')) {
-            document.getElementById('sys-session').textContent = `${data.system.activeBrowserSessions} sesi`;
+            document.getElementById('sys-session').textContent =
+              `${data.system.activeBrowserSessions}`;
             const m = Math.floor(data.system.uptimeSeconds / 60);
-            document.getElementById('sys-session-sub').textContent = `Uptime bot: ${m}m`;
+            document.getElementById('sys-session-sub').textContent = `${m}m`;
           }
         }
 
         renderBookmarks(data.bookmarks || []);
       } catch (err) {
-        if (err.message && (err.message.includes('whitelist') || err.message.includes('Akses ditolak'))) {
+        if (err.message && (err.message.includes('whitelist') || err.message.includes('Access denied') || err.message.includes('Akses ditolak'))) {
           document.getElementById('lock-screen').style.display = 'flex';
           document.getElementById('lock-screen').innerHTML = `
             <div class="lock-card">
               <div class="lock-icon">⛔</div>
-              <h2>Akses Ditolak</h2>
-              <p>${err.message}</p>
+              <h2>${t('mini.blockedForbiddenTitle')}</h2>
+              <p>${escapeHtml(err.message)}</p>
             </div>
           `;
           document.getElementById('app-root').style.display = 'none';
@@ -801,7 +910,7 @@
     function renderBookmarks(items) {
       const container = document.getElementById('bookmark-list');
       if (items.length === 0) {
-        container.innerHTML = '<div class="bento-card"><div class="card-sub">Belum ada riwayat channel atau situs tersimpan.</div></div>';
+        container.innerHTML = `<div class="bento-card"><div class="card-sub">${escapeHtml(t('mini.emptyBookmarks'))}</div></div>`;
         return;
       }
 
@@ -812,8 +921,8 @@
             <div class="bookmark-url">${escapeHtml(item.url)}</div>
           </div>
           <div class="bookmark-actions">
-            <button class="btn" onclick="quickOpen('${escapeAttr(item.url)}', false, true)">Tonton</button>
-            <button class="btn danger" onclick="removeBookmark('${escapeAttr(item.url)}')">Hapus</button>
+            <button class="btn" onclick="quickOpen('${escapeAttr(item.url)}', false, true)">${escapeHtml(t('common.watch'))}</button>
+            <button class="btn danger" onclick="removeBookmark('${escapeAttr(item.url)}')">${escapeHtml(t('common.remove'))}</button>
           </div>
         </div>
       `).join('');
@@ -822,7 +931,7 @@
     async function watchTwitch() {
       const input = document.getElementById('twitch-channel-input');
       const channel = input.value.trim();
-      if (!channel) return showToast('Masukkan nama channel Twitch');
+      if (!channel) return showToast(t('mini.missingChannel'));
 
       try {
         await api('/api/twitch/watch', {
@@ -830,7 +939,7 @@
           body: JSON.stringify({ channel }),
         });
         input.value = '';
-        showToast('Channel dibuka di background');
+        showToast(t('mini.watchSuccess'));
         await fetchStatus();
       } catch (err) {
         showToast(err.message);
@@ -840,16 +949,16 @@
     async function submitTwitchToken() {
       const input = document.getElementById('twitch-token-input');
       const token = input.value.trim();
-      if (!token) return showToast('Masukkan cookie auth-token Twitch');
+      if (!token) return showToast(t('mini.missingToken'));
 
-      showToast('Memasang token login Twitch...');
+      showToast(t('mini.installingToken'));
       try {
         await api('/api/twitch/token', {
           method: 'POST',
           body: JSON.stringify({ token }),
         });
         input.value = '';
-        showToast('Berhasil Login ke Twitch!');
+        showToast(t('mini.tokenSuccess'));
         await fetchStatus();
         switchView('browser');
         reloadVnc();
@@ -862,7 +971,7 @@
       const input = document.getElementById('custom-url-input');
       const url = input.value.trim();
       const keepBg = document.getElementById('custom-bg-toggle').checked;
-      if (!url) return showToast('Masukkan URL tujuan');
+      if (!url) return showToast(t('mini.missingUrl'));
       await quickOpen(url, true, keepBg);
     }
 
@@ -872,7 +981,7 @@
           method: 'POST',
           body: JSON.stringify({ url, watchInBackground }),
         });
-        showToast('Halaman dibuka di browser server');
+        showToast(t('mini.opened'));
         await fetchStatus();
         if (openViewer) switchView('browser');
       } catch (err) {
@@ -883,7 +992,7 @@
     async function stopWatch() {
       try {
         await api('/api/stop', { method: 'POST' });
-        showToast('Sesi tonton dihentikan');
+        showToast(t('mini.watchStopped'));
         await fetchStatus();
       } catch (err) {
         showToast(err.message);
@@ -892,7 +1001,7 @@
 
     async function logoutSession() {
       const confirmed = window.confirm(
-        'Logout akan menutup browser, menghapus semua cookie/login di server, serta menghapus sesi & bookmark Anda di MongoDB. Lanjutkan?'
+        t('mini.logoutConfirm')
       );
       if (!confirmed) return;
 
@@ -903,7 +1012,7 @@
         });
         document.getElementById('vnc-iframe').src = 'about:blank';
         vncLoaded = false;
-        showToast('Logout berhasil & data dihapus');
+        showToast(t('mini.logoutSuccess'));
         await fetchStatus();
       } catch (err) {
         showToast(err.message);
@@ -926,7 +1035,7 @@
       if (tg) {
         tg.close();
       } else {
-        showToast('Browser server tetap berjalan di background');
+        showToast(t('mini.closeKeepWatching'));
       }
     }
 
@@ -942,8 +1051,11 @@
       return String(str).replace(/'/g, "\\'");
     }
 
-    fetchStatus();
-    setInterval(fetchStatus, 15000);
+    loadI18n().then(() => {
+      applyStaticText();
+      fetchStatus();
+      setInterval(fetchStatus, 15000);
+    });
   </script>
 </body>
 </html>
