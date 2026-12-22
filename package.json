@@ -1,6 +1,7 @@
 {
   "name": "telegram-remote-browser-bot",
   "version": "1.0.0",
+  "license": "GPL-3.0-only",
   "description": "Telegram Mini App & grammY bot untuk login web persisten dan menonton Twitch Drops di background dengan MongoDB",
   "main": "dist/index.js",
   "scripts": {
