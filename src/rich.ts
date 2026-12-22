@@ -1,0 +1,226 @@
+import { t, type Lang } from './i18n';
+import { LANG_OPTIONS, type LanguageOption } from './i18n/languages';
+import { escapeHtml } from './html';
+import { formatUptime, type SystemStats } from './systemStats';
+import type { BrowserState, WatchSessionDoc } from './types';
+
+export interface RichStatusInput {
+  lang: Lang;
+  state: BrowserState;
+  session: WatchSessionDoc | null;
+  webAppUrl: string;
+}
+
+function miniAppButton(lang: Lang, webAppUrl: string): string {
+  return `<tg-button type="web_app" url="${escapeHtml(webAppUrl)}">${escapeHtml(
+    t(lang, 'statusCommand.openMiniApp')
+  )}</tg-button>`;
+}
+
+function languageButton(lang: Lang): string {
+  return `<tg-button type="callback_data" data="lang_menu">${escapeHtml(
+    t(lang, 'common.language')
+  )}</tg-button>`;
+}
+
+function refreshButton(lang: Lang): string {
+  return `<tg-button type="callback_data" data="status_refresh">${escapeHtml(
+    t(lang, 'common.refresh')
+  )}</tg-button>`;
+}
+
+function statusTable(input: RichStatusInput): string {
+  const { lang, state, session } = input;
+  const heartbeat = session?.lastHeartbeatAt
+    ? escapeHtml(
+        session.lastHeartbeatAt.toLocaleString('en-GB', {
+          timeZone: 'Asia/Jakarta',
+        })
+      ) + ' WIB'
+    : null;
+
+  const rows: Array<[string, string]> = [
+    [
+      t(lang, 'statusCommand.statusLabel'),
+      `<b>${escapeHtml(t(lang, `status.${state.status}`))}</b>`,
+    ],
+    [
+      t(lang, 'statusCommand.urlLabel'),
+      `<code>${escapeHtml(state.currentUrl)}</code>`,
+    ],
+  ];
+
+  if (state.channelName) {
+    rows.push([
+      t(lang, 'statusCommand.channelLabel'),
+      `<b>${escapeHtml(state.channelName)}</b>`,
+    ]);
+  }
+  if (heartbeat) {
+    rows.push([t(lang, 'statusCommand.heartbeatLabel'), heartbeat]);
+  }
+
+  return [
+    '<table bordered>',
+    ...rows.map(
+      ([label, value]) =>
+        `<tr><th align="left" valign="top">${label}</th><td align="left" valign="top">${value}</td></tr>`
+    ),
+    '</table>',
+  ].join('\n');
+}
+
+export function statusRichHtml(input: RichStatusInput): string {
+  return [
+    `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
+    '',
+    statusTable(input),
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(input.lang, input.webAppUrl)}`,
+    `  ${refreshButton(input.lang)}`,
+    `  ${languageButton(input.lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function usageRichHtml(lang: Lang, stats: SystemStats): string {
+  const rows: Array<[string, string]> = [
+    [
+      t(lang, 'usage.cpu'),
+      `<b>${stats.cpuUsagePercent}%</b> (${stats.cpuCores} core, load 1m: ${stats.loadAvg1m})`,
+    ],
+    [
+      t(lang, 'usage.ramUsed'),
+      `<b>${stats.memUsedMB} MB / ${stats.memTotalMB} MB</b> (${stats.memUsagePercent}%)`,
+    ],
+    [t(lang, 'usage.ramFree'), `<b>${stats.memFreeMB} MB</b>`],
+    [
+      t(lang, 'usage.storageUsed'),
+      `<b>${stats.diskUsedGB} GB / ${stats.diskTotalGB} GB</b> (${stats.diskUsagePercent}%)`,
+    ],
+    [t(lang, 'usage.storageFree'), `<b>${stats.diskFreeGB} GB</b>`],
+    [t(lang, 'usage.process'), `<b>${stats.processRssMB} MB</b>`],
+    [
+      t(lang, 'usage.browserSessions'),
+      `<b>${stats.activeBrowserSessions}</b>`,
+    ],
+    [t(lang, 'usage.uptime'), `<b>${formatUptime(stats.uptimeSeconds)}</b>`],
+  ];
+
+  return [
+    `<b>${escapeHtml(t(lang, 'usage.title'))}</b>`,
+    '',
+    '<table bordered>',
+    ...rows.map(
+      ([label, value]) =>
+        `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td align="left" valign="top">${value}</td></tr>`
+    ),
+    '</table>',
+  ].join('\n');
+}
+
+export function startRichHtml(lang: Lang, webAppUrl: string): string {
+  const steps = [
+    t(lang, 'start.step1'),
+    t(lang, 'start.step2'),
+  ];
+  const commands = [
+    `<code>/watch &lt;channel&gt;</code> | ${escapeHtml(t(lang, 'start.cmdWatch'))}`,
+    `<code>/open &lt;url&gt;</code> | ${escapeHtml(t(lang, 'start.cmdOpen'))}`,
+    `<code>/token &lt;auth_token&gt;</code> | ${escapeHtml(t(lang, 'start.cmdToken'))}`,
+    `<code>/cookie &lt;url&gt; &lt;cookie&gt;</code> | ${escapeHtml(t(lang, 'start.cmdCookie'))}`,
+    `<code>/status</code> | ${escapeHtml(t(lang, 'start.cmdStatus'))}`,
+    `<code>/usage</code> | ${escapeHtml(t(lang, 'start.cmdUsage'))}`,
+    `<code>/stop</code> | ${escapeHtml(t(lang, 'start.cmdStop'))}`,
+    `<code>/logout</code> | ${escapeHtml(t(lang, 'start.cmdLogout'))}`,
+  ];
+
+  return [
+    `<p><b>🤖 ${escapeHtml(t(lang, 'start.title'))}</b></p>`,
+    `<p>✏️ ${escapeHtml(t(lang, 'start.intro'))}</p>`,
+    '<ul>',
+    ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
+    '</ul>',
+    `<p><b>${escapeHtml(t(lang, 'start.commandsTitle'))}</b></p>`,
+    `<p>${commands.join('<br>')}</p>`,
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(lang, webAppUrl)}`,
+    '</tg-button-row>',
+    '<tg-button-row align="center">',
+    `  ${languageButton(lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function richDemoHtml(lang: Lang, webAppUrl: string): string {
+  return [
+    `<b>${escapeHtml(t(lang, 'statusCommand.title'))}</b>`,
+    '',
+    `<p>${escapeHtml(t(lang, 'start.intro'))}</p>`,
+    '<table bordered>',
+    `<tr><th align="left" valign="top">${escapeHtml(
+      t(lang, 'statusCommand.statusLabel')
+    )}</th><td align="left" valign="top"><b>${escapeHtml(
+      t(lang, 'status.watching')
+    )}</b></td></tr>`,
+    `<tr><th align="left" valign="top">${escapeHtml(
+      t(lang, 'statusCommand.urlLabel')
+    )}</th><td align="left" valign="top"><code>https://example.com</code></td></tr>`,
+    '</table>',
+    '<details>',
+    `<summary>${escapeHtml(t(lang, 'start.step3'))}</summary>`,
+    `<p>${escapeHtml(t(lang, 'start.step2'))}</p>`,
+    '</details>',
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(lang, webAppUrl)}`,
+    `  ${languageButton(lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function languageMenuRich(lang: Lang): string {
+  const parts: string[] = [
+    `<h3>🌈 ${escapeHtml(t(lang, 'lang.title'))}</h3>`,
+    `<p>${escapeHtml(t(lang, 'lang.selectPrompt'))}</p>`,
+  ];
+
+  for (let i = 0; i < LANG_OPTIONS.length; i += 2) {
+    const row = LANG_OPTIONS.slice(i, i + 2)
+      .map(
+        (option) =>
+          `  <tg-button type="callback_data" data="${option.callback}" style="${
+            option.code === lang ? 'success' : 'primary'
+          }">${escapeHtml(option.flag)} ${escapeHtml(option.label)}</tg-button>`
+      )
+      .join('\n');
+    parts.push(`<tg-button-row align="center">\n${row}\n</tg-button-row>`);
+  }
+
+  parts.push(
+    '<tg-button-row align="center">\n' +
+      `  <tg-button type="callback_data" data="start" style="primary">${escapeHtml(
+        t(lang, 'common.back')
+      )}</tg-button>\n` +
+      '</tg-button-row>'
+  );
+
+  return parts.join('\n\n');
+}
+
+export function langChangedRich(lang: Lang, option: LanguageOption): string {
+  return [
+    `<h3>✅ ${escapeHtml(t(lang, 'lang.changed'))}</h3>`,
+    `<p>${escapeHtml(
+      t(lang, 'lang.nowIn', { language: option.label })
+    )}</p>`,
+    '',
+    '<tg-button-row align="center">',
+    `  <tg-button type="callback_data" data="start" style="primary">${escapeHtml(
+      t(lang, 'common.back')
+    )}</tg-button>`,
+    '</tg-button-row>',
+  ].join('\n');
+}

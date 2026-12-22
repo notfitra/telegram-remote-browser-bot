@@ -5,8 +5,9 @@ import net from 'node:net';
 import { DisplayManager } from './displayManager';
 import { BrowserManager } from './browserManager';
 import { createBot } from './bot';
-import { closeDb, connectDb } from './db';
+import { closeDb, connectDb, getUserLanguage } from './db';
 import { createServer, extractTelegramIdFromRequest } from './server';
+import { t } from './i18n';
 
 function getRequiredEnv(name: string): string {
   const val = process.env[name]?.trim();
@@ -44,12 +45,13 @@ async function main() {
   const browserManager = new BrowserManager(profilesDir, displayManager);
 
   const bot = createBot(botToken, webAppUrl, browserManager, allowedIds);
-  browserManager.setNotifier((telegramId, message) => {
-    void bot.api
-      .sendMessage(telegramId, message)
-      .catch((err: unknown) =>
-        console.error('[Notify] Gagal kirim notifikasi:', err)
-      );
+  browserManager.setNotifier(async (telegramId, key, params) => {
+    try {
+      const lang = await getUserLanguage(telegramId);
+      await bot.api.sendMessage(telegramId, t(lang, key, params));
+    } catch (err: unknown) {
+      console.error('[Notify] Gagal kirim notifikasi:', err);
+    }
   });
 
   await browserManager.resumeActiveSessions();
@@ -111,7 +113,7 @@ async function main() {
     try {
       await bot.api.setWebhook(webhookUrl, {
         drop_pending_updates: true,
-        allowed_updates: ['message'],
+        allowed_updates: ['message', 'callback_query'],
         secret_token: webhookSecret,
       });
       const botInfo = await bot.api.getMe();

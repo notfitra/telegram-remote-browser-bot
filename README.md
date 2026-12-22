@@ -78,6 +78,21 @@ Note: Mini App pages intentionally reject being opened directly in a browser out
 
 The cause of the blank page in the other bot has not been determined (Telegram web K, that bot's Mini App, or that bot's configuration). It needs to be checked in that bot, not in this repository.
 
+## Rich Messages
+
+`/start` and `/status` send Telegram Rich Messages with embedded rich buttons: Open Mini App, Refresh (status), and Language. The Language button opens a rich 23-language menu (two per row); choosing a language edits that message into a rich confirmation with a Back button. `/usage` sends a Rich Message with a bordered table for CPU, RAM, storage, process, active browser sessions, and uptime. `/rich` sends a demo Rich Message with a table and collapsible details. Buttons use `<tg-button-row>` / `<tg-button>`, not the classic inline keyboard.
+
+## Languages
+
+The bot and Mini App support 23 languages, using the same language menu flow as `donghuabot-full`:
+
+- Telegram: the **Language** button on `/start` and `/status` (no `/language` command).
+- Mini App: the language selector in the top bar.
+- Stored per user in MongoDB; if no choice is saved, the device language is used when supported.
+- Fallback: English (`en`) for missing keys or unsupported languages.
+
+Supported codes: `id`, `en`, `ms`, `zh`, `zht`, `ja`, `ko`, `ru`, `uk`, `es`, `pt`, `pt_pt`, `fr`, `de`, `it`, `tr`, `ro`, `ar`, `fa`, `hi`, `ml`, `kk`, `uz`.
+
 ## License
 
 GNU General Public License v3.0 (`GPL-3.0-only`). See [LICENSE](LICENSE).

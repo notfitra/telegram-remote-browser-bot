@@ -11,6 +11,7 @@ import {
   upsertWatchSession,
 } from './db';
 import { BrowserState } from './types';
+import type { TParams } from './i18n/types';
 
 type TwitchLiveStatus = 'live' | 'offline' | 'unknown' | 'changed';
 
@@ -32,7 +33,7 @@ export class BrowserManager {
   private profilesDir: string;
   private displayManager: DisplayManager;
   private cleanInterval?: NodeJS.Timeout;
-  private notify?: (telegramId: number, message: string) => void;
+  private notify?: (telegramId: number, key: string, params?: TParams) => void;
 
   constructor(profilesDir: string, displayManager: DisplayManager) {
     this.profilesDir = profilesDir;
@@ -50,7 +51,9 @@ export class BrowserManager {
     return this.sessions.size;
   }
 
-  setNotifier(notify: (telegramId: number, message: string) => void): void {
+  setNotifier(
+    notify: (telegramId: number, key: string, params?: TParams) => void
+  ): void {
     this.notify = notify;
   }
 
@@ -532,10 +535,16 @@ export class BrowserManager {
                 check.status === 'offline'
                   ? 'channel offline'
                   : `channel berubah: ${check.url}`;
-              this.notify?.(
-                managed.telegramId,
-                `Sesi menonton ${channel} berhenti: ${reason}.`
-              );
+              const notifyKey =
+                check.status === 'offline'
+                  ? 'notifications.watchStoppedOffline'
+                  : check.status === 'changed'
+                    ? 'notifications.watchStoppedChanged'
+                    : 'notifications.watchStoppedUnknown';
+              this.notify?.(managed.telegramId, notifyKey, {
+                channel,
+                url: check.url,
+              });
               await this.closeManagedSession(managed, managed.telegramId, reason);
               return;
             }
