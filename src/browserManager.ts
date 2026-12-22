@@ -199,33 +199,15 @@ export class BrowserManager {
     if (options?.verifyTwitchLive && platform === 'twitch' && options.channelName) {
       const check = await this.checkTwitchLive(managed.page, options.channelName);
       if (check.status === 'offline' || check.status === 'changed') {
-        this.stopHeartbeat(managed);
-        await managed.page
-          .goto('about:blank', { waitUntil: 'domcontentloaded' })
-          .catch(() => {});
-        managed.state = {
-          running: true,
-          currentUrl: check.url,
-          platform,
-          channelName: undefined,
-          status: 'error',
-          startedAt: now,
-          lastHeartbeatAt: now,
-          lastError:
-            check.status === 'offline'
-              ? 'Twitch channel offline'
-              : `Twitch channel berubah: ${check.url}`,
-        };
-        await updateSessionHeartbeat(
-          telegramId,
-          'error',
-          check.url,
-          managed.state.lastError
-        ).catch(() => {});
+        const reason =
+          check.status === 'offline'
+            ? 'Twitch channel offline'
+            : `Twitch channel berubah: ${check.url}`;
+        await this.closeManagedSession(managed, telegramId, reason);
         throw new Error(
           check.status === 'offline'
             ? `Channel Twitch "${options.channelName}" sedang offline`
-            : `Halaman Twitch berpindah channel: ${check.url}`
+            : 'Halaman Twitch berpindah channel'
         );
       }
       if (check.status === 'unknown') {
@@ -545,22 +527,6 @@ export class BrowserManager {
                   check.status === 'offline' ? 'offline' : 'berubah'
                 } (${check.url}); menghentikan sesi ${managed.telegramId}`
               );
-              this.stopHeartbeat(managed);
-              await managed.page
-                .goto('about:blank', { waitUntil: 'domcontentloaded' })
-                .catch(() => {});
-              managed.state.status = 'error';
-              managed.state.currentUrl = check.url;
-              managed.state.lastError =
-                check.status === 'offline'
-                  ? 'Twitch channel offline'
-                  : `Twitch channel berubah: ${check.url}`;
-              await updateSessionHeartbeat(
-                managed.telegramId,
-                'error',
-                check.url,
-                managed.state.lastError
-              ).catch(() => {});
               const channel = managed.state.channelName ?? 'unknown';
               const reason =
                 check.status === 'offline'
@@ -568,8 +534,9 @@ export class BrowserManager {
                   : `channel berubah: ${check.url}`;
               this.notify?.(
                 managed.telegramId,
-                `Sesi menonton ${channel} berhenti: ${reason}. Browser ditutup.`
+                `Sesi menonton ${channel} berhenti: ${reason}.`
               );
+              await this.closeManagedSession(managed, managed.telegramId, reason);
               return;
             }
           }
@@ -598,6 +565,32 @@ export class BrowserManager {
     if (managed.heartbeatTimer) {
       clearInterval(managed.heartbeatTimer);
       managed.heartbeatTimer = undefined;
+    }
+  }
+
+  private async closeManagedSession(
+    managed: ManagedSession,
+    telegramId: number,
+    reason?: string
+  ): Promise<void> {
+    this.stopHeartbeat(managed);
+    if (reason) {
+      console.log(`[BrowserManager] Stop sesi ${telegramId}: ${reason}`);
+    }
+
+    try {
+      await managed.context.close();
+    } catch (err) {
+      console.warn(`[BrowserManager] Gagal tutup context ${telegramId}:`, err);
+    } finally {
+      this.sessions.delete(telegramId);
+      this.displayManager.stopDisplay(telegramId);
+      await deleteWatchSession(telegramId).catch((err) =>
+        console.warn(
+          `[BrowserManager] Gagal hapus sesi DB ${telegramId}:`,
+          err
+        )
+      );
     }
   }
 
@@ -633,27 +626,7 @@ export class BrowserManager {
       }
     }
 
-    this.stopHeartbeat(managed);
-    if (stopReason) {
-      console.log(`[BrowserManager] Stop ${telegramId}: ${stopReason}`);
-    }
-
-    try {
-      // Tutup context ini milik satu user; jangan sentuh sesi user lain.
-      await managed.context.close();
-    } catch (err) {
-      console.warn(`[BrowserManager] Gagal tutup context ${telegramId}:`, err);
-    } finally {
-      this.sessions.delete(telegramId);
-      this.displayManager.stopDisplay(telegramId);
-      await deleteWatchSession(telegramId).catch((err) =>
-        console.warn(
-          `[BrowserManager] Gagal hapus sesi DB ${telegramId}:`,
-          err
-        )
-      );
-    }
-
+    await this.closeManagedSession(managed, telegramId, stopReason);
     return {
       running: false,
       currentUrl: 'about:blank',
