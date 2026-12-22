@@ -223,7 +223,7 @@ export function richDemoHtml(lang: Lang, webAppUrl: string): string {
 
 export function languageMenuRich(lang: Lang): string {
   const parts: string[] = [
-    `<h3>🌈 ${escapeHtml(t(lang, 'lang.title'))}</h3>`,
+    `<h3>${PREMIUM_LANGUAGE} ${escapeHtml(t(lang, 'lang.title'))}</h3>`,
     `<p>${escapeHtml(t(lang, 'lang.selectPrompt'))}</p>`,
   ];
 
