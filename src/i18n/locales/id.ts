@@ -56,6 +56,7 @@ export const id: Partial<Dictionary> = {
     step2: "Memilih channel Twitch atau situs lain lalu menutup Mini App — browser server tetap berjalan di background.",
     step3: "Gunakan perintah cepat di bawah ini untuk tindakan cepat.",
     commandsTitle: "Perintah Cepat",
+    sourceCode: "Source Code",
 
     cmdWatch: "Tonton channel Twitch di background",
     cmdOpen: "Buka situs web bebas di background 24/7",

@@ -182,7 +182,7 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
       ({ command, description }) =>
         `<tr><td align="left" valign="middle">${command}</td><td align="left" valign="middle">${description}</td></tr>`
     ),
-    `<tr><th colspan="2" align="center" valign="middle"><tg-button type="url" style="success" url="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} Source Code</tg-button></th></tr>`,
+    `<tr><th colspan="2" align="center" valign="middle"><tg-button type="url" style="success" url="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} ${escapeHtml(t(lang, 'start.sourceCode'))}</tg-button></th></tr>`,
     '</table>',
     '',
     '<tg-button-row align="center">',

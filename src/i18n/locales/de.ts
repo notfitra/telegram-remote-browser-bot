@@ -56,6 +56,7 @@ export const de: Partial<Dictionary> = {
     step2: "Wählen Sie einen Twitch-Kanal oder eine Website und schließen Sie die Mini-App – der Serverbrowser läuft im Hintergrund weiter.",
     step3: "Verwenden Sie die folgenden Schnellbefehle für schnelle Aktionen.",
     commandsTitle: "Schnellbefehle",
+    sourceCode: "Quellcode",
 
     cmdWatch: "Sehen Sie sich im Hintergrund einen Twitch-Kanal an",
     cmdOpen: "Öffnen Sie rund um die Uhr eine Website im Hintergrund",

@@ -56,6 +56,7 @@ export const fr: Partial<Dictionary> = {
     step2: "Choisissez une chaîne Twitch ou un site Web et fermez la mini-application : le navigateur de serveurs continue de fonctionner en arrière-plan.",
     step3: "Utilisez les commandes rapides ci-dessous pour effectuer des actions rapides.",
     commandsTitle: "Commandes Rapides",
+    sourceCode: "Code Source",
 
     cmdWatch: "Regarder une chaîne Twitch en arrière-plan",
     cmdOpen: "Ouvrir un site Web en arrière-plan 24 h/24 et 7 j/7",

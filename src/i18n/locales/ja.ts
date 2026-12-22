@@ -56,6 +56,7 @@ export const ja: Partial<Dictionary> = {
     step2: "Twitchチャンネルまたはウェブサイトを選択し、ミニアプリを閉じます。サーバーブラウザはバックグラウンドで実行されたままになります。",
     step3: "クイックアクションを実行するには、以下のクイックコマンドを使用します。",
     commandsTitle: "クイックコマンド",
+    sourceCode: "ソースコード",
 
     cmdWatch: "バックグラウンドでTwitchチャンネルを視聴する",
     cmdOpen: "バックグラウンドでウェブサイトを24時間年中無休で開く",
