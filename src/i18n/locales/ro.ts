@@ -56,6 +56,7 @@ export const ro: Partial<Dictionary> = {
     step2: "Alegeți un canal sau un site web Twitch și închideți aplicația Mini - browserul serverului continuă să ruleze în fundal.",
     step3: "Utilizați comenzile rapide de mai jos pentru acțiuni rapide.",
     commandsTitle: "Comandele Rapide",
+    sourceCode: "Cod Sursă",
 
     cmdWatch: "Urmărește un canal Twitch în fundal",
     cmdOpen: "Deschideți un site web în fundal 24/7",

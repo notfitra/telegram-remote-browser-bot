@@ -4,6 +4,17 @@ import { escapeHtml } from './html';
 import { formatUptime, type SystemStats } from './systemStats';
 import type { BrowserState, WatchSessionDoc } from './types';
 
+const PENCIL_EMOJI_ID = '5395444784611480792';
+const ROBOT_EMOJI_ID = '5372981976804366741';
+const SOURCE_CODE_EMOJI_ID = '6318902906900711458';
+const MINI_APP_EMOJI_ID = '5447410659077661506';
+const LANGUAGE_EMOJI_ID = '5271992628362099242';
+const PREMIUM_PENCIL = `<tg-emoji emoji-id="${PENCIL_EMOJI_ID}">✏️</tg-emoji>`;
+const PREMIUM_ROBOT = `<tg-emoji emoji-id="${ROBOT_EMOJI_ID}">🤖</tg-emoji>`;
+const PREMIUM_SOURCE_CODE = `<tg-emoji emoji-id="${SOURCE_CODE_EMOJI_ID}">🌐</tg-emoji>`;
+const PREMIUM_MINI_APP = `<tg-emoji emoji-id="${MINI_APP_EMOJI_ID}">🌐</tg-emoji>`;
+const PREMIUM_LANGUAGE = `<tg-emoji emoji-id="${LANGUAGE_EMOJI_ID}">🏳️‍🌈</tg-emoji>`;
+
 export interface RichStatusInput {
   lang: Lang;
   state: BrowserState;
@@ -12,13 +23,13 @@ export interface RichStatusInput {
 }
 
 function miniAppButton(lang: Lang, webAppUrl: string): string {
-  return `<tg-button type="web_app" url="${escapeHtml(webAppUrl)}">${escapeHtml(
+  return `<tg-button type="web_app" url="${escapeHtml(webAppUrl)}">${PREMIUM_MINI_APP} ${escapeHtml(
     t(lang, 'statusCommand.openMiniApp')
   )}</tg-button>`;
 }
 
 function languageButton(lang: Lang): string {
-  return `<tg-button type="callback_data" data="lang_menu">${escapeHtml(
+  return `<tg-button type="callback_data" data="lang_menu">${PREMIUM_LANGUAGE} ${escapeHtml(
     t(lang, 'common.language')
   )}</tg-button>`;
 }
@@ -126,24 +137,53 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     t(lang, 'start.step2'),
   ];
   const commands = [
-    `<code>/watch &lt;channel&gt;</code> | ${escapeHtml(t(lang, 'start.cmdWatch'))}`,
-    `<code>/open &lt;url&gt;</code> | ${escapeHtml(t(lang, 'start.cmdOpen'))}`,
-    `<code>/token &lt;auth_token&gt;</code> | ${escapeHtml(t(lang, 'start.cmdToken'))}`,
-    `<code>/cookie &lt;url&gt; &lt;cookie&gt;</code> | ${escapeHtml(t(lang, 'start.cmdCookie'))}`,
-    `<code>/status</code> | ${escapeHtml(t(lang, 'start.cmdStatus'))}`,
-    `<code>/usage</code> | ${escapeHtml(t(lang, 'start.cmdUsage'))}`,
-    `<code>/stop</code> | ${escapeHtml(t(lang, 'start.cmdStop'))}`,
-    `<code>/logout</code> | ${escapeHtml(t(lang, 'start.cmdLogout'))}`,
+    {
+      command: `<code>/watch &lt;channel&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdWatch')),
+    },
+    {
+      command: `<code>/open &lt;url&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdOpen')),
+    },
+    {
+      command: `<code>/token &lt;auth_token&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdToken')),
+    },
+    {
+      command: `<code>/cookie &lt;url&gt; &lt;cookie&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdCookie')),
+    },
+    { command: '<code>/status</code>', description: escapeHtml(t(lang, 'start.cmdStatus')) },
+    { command: '<code>/usage</code>', description: escapeHtml(t(lang, 'start.cmdUsage')) },
+    { command: '<code>/stop</code>', description: escapeHtml(t(lang, 'start.cmdStop')) },
+    {
+      command: '<code>/logout</code>',
+      description: escapeHtml(t(lang, 'start.cmdLogout')),
+    },
   ];
 
   return [
-    `<p><b>🤖 ${escapeHtml(t(lang, 'start.title'))}</b></p>`,
-    `<p>✏️ ${escapeHtml(t(lang, 'start.intro'))}</p>`,
+    '<details>',
+    `<summary>${PREMIUM_ROBOT} <b>${escapeHtml(t(lang, 'start.title'))}</b></summary>`,
+    `<p>${PREMIUM_PENCIL} ${escapeHtml(t(lang, 'start.intro'))}</p>`,
     '<ul>',
-    ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
+    ...steps.map(
+      (step) =>
+        `<li><input type="checkbox" checked><p>${escapeHtml(step)}</p></li>`
+    ),
     '</ul>',
-    `<p><b>${escapeHtml(t(lang, 'start.commandsTitle'))}</b></p>`,
-    `<p>${commands.join('<br>')}</p>`,
+    '</details>',
+    '',
+    '<table bordered>',
+    `<tr><th colspan="2" align="center" valign="middle">${escapeHtml(
+      t(lang, 'start.commandsTitle')
+    )}</th></tr>`,
+    ...commands.map(
+      ({ command, description }) =>
+        `<tr><td align="left" valign="middle">${command}</td><td align="left" valign="middle">${description}</td></tr>`
+    ),
+    `<tr><th colspan="2" align="center" valign="middle"><tg-button type="url" style="success" url="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} ${escapeHtml(t(lang, 'start.sourceCode'))}</tg-button></th></tr>`,
+    '</table>',
     '',
     '<tg-button-row align="center">',
     `  ${miniAppButton(lang, webAppUrl)}`,

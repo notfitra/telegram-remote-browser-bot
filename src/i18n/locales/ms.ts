@@ -56,6 +56,7 @@ export const ms: Partial<Dictionary> = {
     step2: "Pilih saluran atau tapak web Twitch dan tutup Apl Mini — penyemak imbas pelayan terus berjalan di latar belakang.",
     step3: "Gunakan arahan pantas di bawah untuk tindakan pantas.",
     commandsTitle: "Perintah Cepat",
+    sourceCode: "Kod Sumber",
 
     cmdWatch: "Tonton saluran Twitch di latar belakang",
     cmdOpen: "Buka tapak web di latar belakang 24/7",

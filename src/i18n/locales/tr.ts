@@ -56,6 +56,7 @@ export const tr: Partial<Dictionary> = {
     step2: "Bir Twitch kanalı veya web sitesi seçin ve Mini Uygulamayı kapatın. Sunucu tarayıcısı arka planda çalışmaya devam eder.",
     step3: "Hızlı işlemler için aşağıdaki hızlı komutları kullanın.",
     commandsTitle: "Hızlı Komandlar",
+    sourceCode: "Kaynak Kod",
 
     cmdWatch: "Arka planda bir Twitch kanalını izleyin",
     cmdOpen: "Bir web sitesini arka planda 7/24 açık tutun",

@@ -56,6 +56,7 @@ export const uz: Partial<Dictionary> = {
     step2: "Twitch kanalini yoki veb-saytini tanlang va Mini ilovasini yoping — server brauzeri fonda ishlashda davom etadi.",
     step3: "Tezkor harakatlar uchun quyidagi tezkor buyruqlardan foydalaning.",
     commandsTitle: "Tezkor buyruqlar",
+    sourceCode: "Manba kodi",
 
     cmdWatch: "Orqa fonda Twitch kanalini tomosha qiling",
     cmdOpen: "Veb-saytni fon rejimida 24/7 oching",
