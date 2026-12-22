@@ -126,14 +126,29 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     t(lang, 'start.step2'),
   ];
   const commands = [
-    `<code>/watch &lt;channel&gt;</code> | ${escapeHtml(t(lang, 'start.cmdWatch'))}`,
-    `<code>/open &lt;url&gt;</code> | ${escapeHtml(t(lang, 'start.cmdOpen'))}`,
-    `<code>/token &lt;auth_token&gt;</code> | ${escapeHtml(t(lang, 'start.cmdToken'))}`,
-    `<code>/cookie &lt;url&gt; &lt;cookie&gt;</code> | ${escapeHtml(t(lang, 'start.cmdCookie'))}`,
-    `<code>/status</code> | ${escapeHtml(t(lang, 'start.cmdStatus'))}`,
-    `<code>/usage</code> | ${escapeHtml(t(lang, 'start.cmdUsage'))}`,
-    `<code>/stop</code> | ${escapeHtml(t(lang, 'start.cmdStop'))}`,
-    `<code>/logout</code> | ${escapeHtml(t(lang, 'start.cmdLogout'))}`,
+    {
+      command: `<code>/watch &lt;channel&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdWatch')),
+    },
+    {
+      command: `<code>/open &lt;url&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdOpen')),
+    },
+    {
+      command: `<code>/token &lt;auth_token&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdToken')),
+    },
+    {
+      command: `<code>/cookie &lt;url&gt; &lt;cookie&gt;</code>`,
+      description: escapeHtml(t(lang, 'start.cmdCookie')),
+    },
+    { command: '<code>/status</code>', description: escapeHtml(t(lang, 'start.cmdStatus')) },
+    { command: '<code>/usage</code>', description: escapeHtml(t(lang, 'start.cmdUsage')) },
+    { command: '<code>/stop</code>', description: escapeHtml(t(lang, 'start.cmdStop')) },
+    {
+      command: '<code>/logout</code>',
+      description: escapeHtml(t(lang, 'start.cmdLogout')),
+    },
   ];
 
   return [
@@ -143,7 +158,12 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
     '</ul>',
     `<p><b>${escapeHtml(t(lang, 'start.commandsTitle'))}</b></p>`,
-    `<p>${commands.join('<br>')}</p>`,
+    '<table bordered>',
+    ...commands.map(
+      ({ command, description }) =>
+        `<tr><td align="left" valign="top">${command}</td><td align="left" valign="top">${description}</td></tr>`
+    ),
+    '</table>',
     '',
     '<tg-button-row align="center">',
     `  ${miniAppButton(lang, webAppUrl)}`,
