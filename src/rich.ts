@@ -157,8 +157,8 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     '<ul>',
     ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
     '</ul>',
-    `<p><b>${escapeHtml(t(lang, 'start.commandsTitle'))}</b></p>`,
     '<table bordered>',
+    `<caption><b>${escapeHtml(t(lang, 'start.commandsTitle'))}</b></caption>`,
     ...commands.map(
       ({ command, description }) =>
         `<tr><td align="left" valign="top">${command}</td><td align="left" valign="top">${description}</td></tr>`
