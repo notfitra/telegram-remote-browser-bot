@@ -55,6 +55,8 @@ export const en: Partial<Dictionary> = {
     step1: 'Log in to Twitch or another website directly in the server browser (supports 2FA & CAPTCHA).',
     step2: 'Choose a Twitch channel or website and close the Mini App — the server browser keeps running in the background.',
     step3: 'Use the quick commands below for quick actions.',
+    commandsTitle: "Quick Commands",
+
     cmdWatch: 'Watch a Twitch channel in the background',
     cmdOpen: 'Open a website in the background 24/7',
     cmdToken: 'Instant Twitch login via cookie (no blocking)',

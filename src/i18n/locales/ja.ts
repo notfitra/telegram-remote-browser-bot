@@ -55,6 +55,8 @@ export const ja: Partial<Dictionary> = {
     step1: "サーバーブラウザから直接Twitchまたは別のウェブサイトにログイン（2FA対応）",
     step2: "Twitchチャンネルまたはウェブサイトを選択し、ミニアプリを閉じます。サーバーブラウザはバックグラウンドで実行されたままになります。",
     step3: "クイックアクションを実行するには、以下のクイックコマンドを使用します。",
+    commandsTitle: "クイックコマンド",
+
     cmdWatch: "バックグラウンドでTwitchチャンネルを視聴する",
     cmdOpen: "バックグラウンドでウェブサイトを24時間年中無休で開く",
     cmdToken: "Cookieを介したTwitchへの即時ログイン（ブロックなし）",

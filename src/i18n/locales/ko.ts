@@ -55,6 +55,8 @@ export const ko: Partial<Dictionary> = {
     step1: "서버 브라우저에서 Twitch 또는 다른 웹사이트에 직접 로그인(2단계 인증 지원)",
     step2: "Twitch 채널 또는 웹사이트를 선택하고 미니 앱을 닫으세요. 서버 브라우저가 백그라운드에서 계속 실행됩니다.",
     step3: "빠른 작업을 수행하려면 아래의 빠른 명령을 사용하세요.",
+    commandsTitle: "빠른 명령",
+
     cmdWatch: "백그라운드에서 Twitch 채널 시청하기",
     cmdOpen: "백그라운드에서 웹사이트를 연중무휴로 열어 둡니다.",
     cmdToken: "쿠키를 통한 즉시 Twitch 로그인(차단 없음)",

@@ -55,6 +55,8 @@ export const pt: Partial<Dictionary> = {
     step1: "Faça login no Twitch ou em outro site diretamente no navegador do servidor (compatível com autenticação de dois fatores)",
     step2: "Escolha um canal ou site do Twitch e feche o Miniapp — o navegador do servidor continua funcionando em segundo plano.",
     step3: "Use os comandos rápidos abaixo para realizar ações rápidas.",
+    commandsTitle: "Comandos Rápidos",
+
     cmdWatch: "Assista a um canal da Twitch em segundo plano",
     cmdOpen: "Abra um site em segundo plano 24h",
     cmdToken: "Login instantâneo na Twitch por meio de cookie (sem bloqueio)",

@@ -55,6 +55,8 @@ export const zh: Partial<Dictionary> = {
     step1: "直接在服务器浏览器中登录 Twitch 或其他网站（支持 2FA 和验证码）。",
     step2: "选择一个 Twitch 频道或网站并关闭迷你应用程序 - 服务器浏览器将在后台继续运行。",
     step3: "使用下面的快速命令进行快速操作。",
+    commandsTitle: "快速命令",
+
     cmdWatch: "在后台观看 Twitch 频道",
     cmdOpen: "24/7 在后台打开网站",
     cmdToken: "通过 cookie 即时 Twitch 登录（无阻止）",

@@ -50,11 +50,13 @@ export const id: Partial<Dictionary> = {
     changed: "Berubah",
   },
   start: {
-    title: "Browser Jarak Jauh & Bot Twitch Drops",
-    intro: "Gunakan Aplikasi Mini untuk:",
+    title: "Remote Browser & Twitch Drops Bot",
+    intro: "Gunakan Mini App untuk:",
     step1: "Masuk ke Twitch atau situs web lain langsung di browser server (mendukung 2FA & CAPTCHA).",
     step2: "Pilih saluran atau situs web Twitch dan tutup Aplikasi Mini — browser server tetap berjalan di latar belakang.",
     step3: "Gunakan perintah cepat di bawah ini untuk tindakan cepat.",
+    commandsTitle: "Perintah Cepat",
+
     cmdWatch: "Tonton saluran Twitch di latar belakang",
     cmdOpen: "Buka situs web di latar belakang 24/7",
     cmdToken: "Login Twitch instan melalui cookie (tanpa pemblokiran)",

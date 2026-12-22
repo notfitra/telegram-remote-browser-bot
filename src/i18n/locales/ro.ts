@@ -55,6 +55,8 @@ export const ro: Partial<Dictionary> = {
     step1: "Conectați-vă la Twitch sau la un alt site direct în browserul serverului (suportă 2FA și CAPTCHA).",
     step2: "Alegeți un canal sau un site web Twitch și închideți aplicația Mini - browserul serverului continuă să ruleze în fundal.",
     step3: "Utilizați comenzile rapide de mai jos pentru acțiuni rapide.",
+    commandsTitle: "Comandele Rapide",
+
     cmdWatch: "Urmărește un canal Twitch în fundal",
     cmdOpen: "Deschideți un site web în fundal 24/7",
     cmdToken: "Conectare Twitch instantanee prin cookie (fără blocare)",

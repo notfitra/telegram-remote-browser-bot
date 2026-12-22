@@ -55,6 +55,8 @@ export const uz: Partial<Dictionary> = {
     step1: "Twitch yoki boshqa veb-saytga to'g'ridan-to'g'ri server brauzerida kiring (2FA ni qo'llab-quvvatlaydi)",
     step2: "Twitch kanalini yoki veb-saytini tanlang va Mini ilovasini yoping — server brauzeri fonda ishlashda davom etadi.",
     step3: "Tezkor harakatlar uchun quyidagi tezkor buyruqlardan foydalaning.",
+    commandsTitle: "Tezkor buyruqlar",
+
     cmdWatch: "Orqa fonda Twitch kanalini tomosha qiling",
     cmdOpen: "Veb-saytni fon rejimida 24/7 oching",
     cmdToken: "Cookie orqali tezkor Twitch tizimiga kirish (blokirovkasiz)",

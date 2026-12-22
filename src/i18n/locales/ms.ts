@@ -55,6 +55,8 @@ export const ms: Partial<Dictionary> = {
     step1: "Log masuk ke Twitch atau tapak web lain terus dalam penyemak imbas pelayan (menyokong 2FA & CAPTCHA).",
     step2: "Pilih saluran atau tapak web Twitch dan tutup Apl Mini — penyemak imbas pelayan terus berjalan di latar belakang.",
     step3: "Gunakan arahan pantas di bawah untuk tindakan pantas.",
+    commandsTitle: "Perintah Cepat",
+
     cmdWatch: "Tonton saluran Twitch di latar belakang",
     cmdOpen: "Buka tapak web di latar belakang 24/7",
     cmdToken: "Log masuk Instant Twitch melalui kuki (tiada sekatan)",

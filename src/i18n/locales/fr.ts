@@ -55,6 +55,8 @@ export const fr: Partial<Dictionary> = {
     step1: "Connectez-vous à Twitch ou à un autre site Web directement dans le navigateur du serveur (prend en charge l’authentification à deux facteurs et les CAPTCHA).",
     step2: "Choisissez une chaîne Twitch ou un site Web et fermez la mini-application : le navigateur de serveurs continue de fonctionner en arrière-plan.",
     step3: "Utilisez les commandes rapides ci-dessous pour effectuer des actions rapides.",
+    commandsTitle: "Commandes Rapides",
+
     cmdWatch: "Regarder une chaîne Twitch en arrière-plan",
     cmdOpen: "Ouvrir un site Web en arrière-plan 24 h/24 et 7 j/7",
     cmdToken: "Connexion instantanée à Twitch via un cookie (pas de blocage)",

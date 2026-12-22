@@ -55,6 +55,8 @@ export const tr: Partial<Dictionary> = {
     step1: "Doğrudan sunucu tarayıcısında Twitch'e veya başka bir web sitesine giriş yapın (2FA'yı destekler",
     step2: "Bir Twitch kanalı veya web sitesi seçin ve Mini Uygulamayı kapatın. Sunucu tarayıcısı arka planda çalışmaya devam eder.",
     step3: "Hızlı işlemler için aşağıdaki hızlı komutları kullanın.",
+    commandsTitle: "Hızlı Komandlar",
+
     cmdWatch: "Arka planda bir Twitch kanalını izleyin",
     cmdOpen: "Bir web sitesini arka planda 7/24 açık tutun",
     cmdToken: "Çerezle anında Twitch girişi (engel yok)",

@@ -55,6 +55,8 @@ export const pt_pt: Partial<Dictionary> = {
     step1: "Inicie sessão no Twitch ou noutro site diretamente no navegador do servidor (suporta 2FA)",
     step2: "Escolha um canal ou site do Twitch e feche a Mini App — o navegador de servidores continua a funcionar em segundo plano.",
     step3: "Use os comandos rápidos abaixo para ações rápidas.",
+    commandsTitle: "Comandos Rápidos",
+
     cmdWatch: "Ver um canal do Twitch em segundo plano",
     cmdOpen: "Abrir um site em segundo plano 24 horas por dia, 7 dias por semana",
     cmdToken: "Início de sessão instantâneo na Twitch através de cookie (sem bloqueio)",
