@@ -5,7 +5,9 @@ import { formatUptime, type SystemStats } from './systemStats';
 import type { BrowserState, WatchSessionDoc } from './types';
 
 const PENCIL_EMOJI_ID = '5334673106202010226';
+const ROBOT_EMOJI_ID = '5372981976804366741';
 const PREMIUM_PENCIL = `<tg-emoji emoji-id="${PENCIL_EMOJI_ID}">✏️</tg-emoji>`;
+const PREMIUM_ROBOT = `<tg-emoji emoji-id="${ROBOT_EMOJI_ID}">🤖</tg-emoji>`;
 
 export interface RichStatusInput {
   lang: Lang;
@@ -155,7 +157,7 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
   ];
 
   return [
-    `<p><b>🤖 ${escapeHtml(t(lang, 'start.title'))}</b></p>`,
+    `<p><b>${PREMIUM_ROBOT} ${escapeHtml(t(lang, 'start.title'))}</b></p>`,
     '<details>',
     `<summary>${PREMIUM_PENCIL} ${escapeHtml(t(lang, 'start.intro'))}</summary>`,
     '<ul>',
