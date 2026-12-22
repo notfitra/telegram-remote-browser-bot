@@ -4,13 +4,13 @@ import { getWatchSession, getUserLanguage, setUserLanguage } from './db';
 import { formatUptime, getSystemStats } from './systemStats';
 import { t, type Lang } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
-
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+import { escapeHtml } from './html';
+import {
+  richDemoHtml,
+  startRichHtml,
+  statusRichHtml,
+  type RichStatusInput,
+} from './rich';
 
 function languageKeyboard(): InlineKeyboard {
   const keyboard = new InlineKeyboard();
@@ -30,25 +30,17 @@ async function langFor(ctx: Context): Promise<Lang> {
   }
 }
 
-async function showLanguageMenu(
-  ctx: Context,
-  current: Lang,
-  fromCallback = false
-): Promise<void> {
+async function showLanguageMenu(ctx: Context, current: Lang): Promise<void> {
   const text = [
     `<b>${escapeHtml(t(current, 'lang.title'))}</b>`,
     '',
     escapeHtml(t(current, 'lang.selectPrompt')),
   ].join('\n');
 
-  if (fromCallback) {
-    await ctx.editMessageText(text, { reply_markup: languageKeyboard() });
-  } else {
-    await ctx.reply(text, {
-      reply_markup: languageKeyboard(),
-      link_preview_options: { is_disabled: true },
-    });
-  }
+  await ctx.reply(text, {
+    reply_markup: languageKeyboard(),
+    link_preview_options: { is_disabled: true },
+  });
 }
 
 export function createBot(
@@ -70,33 +62,7 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
 
-    const keyboard = new InlineKeyboard()
-      .webApp(t(lang, 'common.open'), webAppUrl)
-      .text(t(lang, 'common.language'), 'lang_menu');
-
-    const lines = [
-      `<b>${escapeHtml(t(lang, 'start.title'))}</b>`,
-      '',
-      escapeHtml(t(lang, 'start.intro')),
-      `1. ${escapeHtml(t(lang, 'start.step1'))}`,
-      `2. ${escapeHtml(t(lang, 'start.step2'))}`,
-      `3. ${escapeHtml(t(lang, 'start.step3'))}`,
-      '',
-      t(lang, 'start.cmdWatch').length ? `• /watch ${t(lang, 'start.cmdWatch')}` : '',
-      `• /open ${t(lang, 'start.cmdOpen')}`,
-      `• /token ${t(lang, 'start.cmdToken')}`,
-      `• /cookie ${t(lang, 'start.cmdCookie')}`,
-      `• /status — ${t(lang, 'start.cmdStatus')}`,
-      `• /usage — ${t(lang, 'start.cmdUsage')}`,
-      `• /stop — ${t(lang, 'start.cmdStop')}`,
-      `• /logout — ${t(lang, 'start.cmdLogout')}`,
-    ].filter(Boolean);
-
-    await ctx.reply(lines.join('\n'), {
-      parse_mode: 'HTML',
-      reply_markup: keyboard,
-      link_preview_options: { is_disabled: true },
-    });
+    await ctx.replyWithRichMessage({ html: startRichHtml(lang, webAppUrl) });
   });
 
   bot.command('language', async (ctx) => {
@@ -109,7 +75,7 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     await ctx.answerCallbackQuery();
-    await showLanguageMenu(ctx, lang, true);
+    await showLanguageMenu(ctx, lang);
   });
 
   for (const option of LANG_OPTIONS) {
@@ -343,37 +309,40 @@ export function createBot(
     const live = browserManager.getState(ctx.from.id);
     const dbDoc = await getWatchSession(ctx.from.id);
 
-    const formattedHeartbeat = dbDoc?.lastHeartbeatAt
-      ? escapeHtml(
-          dbDoc.lastHeartbeatAt.toLocaleString('en-GB', {
-            timeZone: 'Asia/Jakarta',
-          })
-        ) + ' WIB'
-      : null;
+    const input: RichStatusInput = {
+      lang,
+      state: live,
+      session: dbDoc,
+      webAppUrl,
+    };
 
-    const statusText = [
-      `<b>${escapeHtml(t(lang, 'statusCommand.title'))}</b>`,
-      `${escapeHtml(t(lang, 'statusCommand.statusLabel'))} <b>${escapeHtml(t(lang, 'status.' + live.status))}</b>`,
-      `${escapeHtml(t(lang, 'statusCommand.urlLabel'))} <code>${escapeHtml(live.currentUrl)}</code>`,
-      live.channelName
-        ? `${escapeHtml(t(lang, 'statusCommand.channelLabel'))} <b>${escapeHtml(live.channelName)}</b>`
-        : null,
-      formattedHeartbeat
-        ? `${escapeHtml(t(lang, 'statusCommand.heartbeatLabel'))} ${formattedHeartbeat}`
-        : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
+    await ctx.replyWithRichMessage({ html: statusRichHtml(input) });
+  });
 
-    const keyboard = new InlineKeyboard()
-      .webApp(t(lang, 'statusCommand.openMiniApp'), webAppUrl)
-      .text(t(lang, 'common.language'), 'lang_menu');
+  bot.callbackQuery('status_refresh', async (ctx) => {
+    if (!ctx.from) return;
+    await ctx.answerCallbackQuery();
+    try {
+      const lang = await langFor(ctx);
+      const live = browserManager.getState(ctx.from.id);
+      const dbDoc = await getWatchSession(ctx.from.id);
+      await ctx.editMessageText({
+        html: statusRichHtml({
+          lang,
+          state: live,
+          session: dbDoc,
+          webAppUrl,
+        }),
+      });
+    } catch (err) {
+      console.error('[status_refresh] failed:', err);
+    }
+  });
 
-    await ctx.reply(statusText, {
-      parse_mode: 'HTML',
-      reply_markup: keyboard,
-      link_preview_options: { is_disabled: true },
-    });
+  bot.command('rich', async (ctx) => {
+    if (!ctx.from) return;
+    const lang = await langFor(ctx);
+    await ctx.replyWithRichMessage({ html: richDemoHtml(lang, webAppUrl) });
   });
 
   bot.command(['usage', 'stats'], async (ctx) => {

@@ -113,7 +113,7 @@ async function main() {
     try {
       await bot.api.setWebhook(webhookUrl, {
         drop_pending_updates: true,
-        allowed_updates: ['message'],
+        allowed_updates: ['message', 'callback_query'],
         secret_token: webhookSecret,
       });
       const botInfo = await bot.api.getMe();

@@ -1,0 +1,147 @@
+import { t, type Lang } from './i18n';
+import { escapeHtml } from './html';
+import type { BrowserState, WatchSessionDoc } from './types';
+
+export interface RichStatusInput {
+  lang: Lang;
+  state: BrowserState;
+  session: WatchSessionDoc | null;
+  webAppUrl: string;
+}
+
+function miniAppButton(lang: Lang, webAppUrl: string): string {
+  return `<tg-button type="web_app" url="${escapeHtml(webAppUrl)}">${escapeHtml(
+    t(lang, 'statusCommand.openMiniApp')
+  )}</tg-button>`;
+}
+
+function languageButton(lang: Lang): string {
+  return `<tg-button type="callback_data" data="lang_menu">${escapeHtml(
+    t(lang, 'common.language')
+  )}</tg-button>`;
+}
+
+function refreshButton(lang: Lang): string {
+  return `<tg-button type="callback_data" data="status_refresh">${escapeHtml(
+    t(lang, 'common.refresh')
+  )}</tg-button>`;
+}
+
+function statusTable(input: RichStatusInput): string {
+  const { lang, state, session } = input;
+  const heartbeat = session?.lastHeartbeatAt
+    ? escapeHtml(
+        session.lastHeartbeatAt.toLocaleString('en-GB', {
+          timeZone: 'Asia/Jakarta',
+        })
+      ) + ' WIB'
+    : null;
+
+  const rows: Array<[string, string]> = [
+    [
+      t(lang, 'statusCommand.statusLabel'),
+      `<b>${escapeHtml(t(lang, `status.${state.status}`))}</b>`,
+    ],
+    [
+      t(lang, 'statusCommand.urlLabel'),
+      `<code>${escapeHtml(state.currentUrl)}</code>`,
+    ],
+  ];
+
+  if (state.channelName) {
+    rows.push([
+      t(lang, 'statusCommand.channelLabel'),
+      `<b>${escapeHtml(state.channelName)}</b>`,
+    ]);
+  }
+  if (heartbeat) {
+    rows.push([t(lang, 'statusCommand.heartbeatLabel'), heartbeat]);
+  }
+
+  return [
+    '<table bordered>',
+    ...rows.map(
+      ([label, value]) =>
+        `<tr><th align="left" valign="top">${label}</th><td align="left" valign="top">${value}</td></tr>`
+    ),
+    '</table>',
+  ].join('\n');
+}
+
+export function statusRichHtml(input: RichStatusInput): string {
+  return [
+    `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
+    '',
+    statusTable(input),
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(input.lang, input.webAppUrl)}`,
+    `  ${refreshButton(input.lang)}`,
+    `  ${languageButton(input.lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function startRichHtml(lang: Lang, webAppUrl: string): string {
+  const steps = [
+    t(lang, 'start.step1'),
+    t(lang, 'start.step2'),
+  ];
+  const commands = [
+    `/watch — ${t(lang, 'start.cmdWatch')}`,
+    `/open — ${t(lang, 'start.cmdOpen')}`,
+    `/token — ${t(lang, 'start.cmdToken')}`,
+    `/cookie — ${t(lang, 'start.cmdCookie')}`,
+    `/status — ${t(lang, 'start.cmdStatus')}`,
+    `/usage — ${t(lang, 'start.cmdUsage')}`,
+    `/stop — ${t(lang, 'start.cmdStop')}`,
+    `/logout — ${t(lang, 'start.cmdLogout')}`,
+  ];
+
+  return [
+    `<b>${escapeHtml(t(lang, 'start.title'))}</b>`,
+    '',
+    `<p>${escapeHtml(t(lang, 'start.intro'))}</p>`,
+    '<ul>',
+    ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
+    '</ul>',
+    '<details>',
+    `<summary>${escapeHtml(t(lang, 'start.step3'))}</summary>`,
+    '<ul>',
+    ...commands.map((command) => `<li>${escapeHtml(command)}</li>`),
+    '</ul>',
+    '</details>',
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(lang, webAppUrl)}`,
+    `  ${languageButton(lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function richDemoHtml(lang: Lang, webAppUrl: string): string {
+  return [
+    `<b>${escapeHtml(t(lang, 'statusCommand.title'))}</b>`,
+    '',
+    `<p>${escapeHtml(t(lang, 'start.intro'))}</p>`,
+    '<table bordered>',
+    `<tr><th align="left" valign="top">${escapeHtml(
+      t(lang, 'statusCommand.statusLabel')
+    )}</th><td align="left" valign="top"><b>${escapeHtml(
+      t(lang, 'status.watching')
+    )}</b></td></tr>`,
+    `<tr><th align="left" valign="top">${escapeHtml(
+      t(lang, 'statusCommand.urlLabel')
+    )}</th><td align="left" valign="top"><code>https://example.com</code></td></tr>`,
+    '</table>',
+    '<details>',
+    `<summary>${escapeHtml(t(lang, 'start.step3'))}</summary>`,
+    `<p>${escapeHtml(t(lang, 'start.step2'))}</p>`,
+    '</details>',
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(lang, webAppUrl)}`,
+    `  ${languageButton(lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
