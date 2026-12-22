@@ -1,4 +1,4 @@
-import { Bot, InlineKeyboard, type Context } from 'grammy';
+import { Bot, type Context } from 'grammy';
 import { BrowserManager } from './browserManager';
 import { getWatchSession, getUserLanguage, setUserLanguage } from './db';
 import { formatUptime, getSystemStats } from './systemStats';
@@ -6,19 +6,13 @@ import { t, type Lang } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import { escapeHtml } from './html';
 import {
+  languageMenuRich,
+  langChangedRich,
   richDemoHtml,
   startRichHtml,
   statusRichHtml,
   type RichStatusInput,
 } from './rich';
-
-function languageKeyboard(): InlineKeyboard {
-  const keyboard = new InlineKeyboard();
-  for (const option of LANG_OPTIONS) {
-    keyboard.text(`${option.flag} ${option.label}`, option.callback);
-  }
-  return keyboard;
-}
 
 async function langFor(ctx: Context): Promise<Lang> {
   if (!ctx.from) return 'en';
@@ -28,19 +22,6 @@ async function langFor(ctx: Context): Promise<Lang> {
     console.error('[i18n] getUserLanguage failed:', err);
     return 'en';
   }
-}
-
-async function showLanguageMenu(ctx: Context, current: Lang): Promise<void> {
-  const text = [
-    `<b>${escapeHtml(t(current, 'lang.title'))}</b>`,
-    '',
-    escapeHtml(t(current, 'lang.selectPrompt')),
-  ].join('\n');
-
-  await ctx.reply(text, {
-    reply_markup: languageKeyboard(),
-    link_preview_options: { is_disabled: true },
-  });
 }
 
 export function createBot(
@@ -68,14 +49,25 @@ export function createBot(
   bot.command('language', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-    await showLanguageMenu(ctx, lang);
+    await ctx.replyWithRichMessage({ html: languageMenuRich(lang) });
   });
 
   bot.callbackQuery('lang_menu', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     await ctx.answerCallbackQuery();
-    await showLanguageMenu(ctx, lang);
+    await ctx.editMessageText({ html: languageMenuRich(lang) });
+  });
+
+  bot.callbackQuery('start', async (ctx) => {
+    if (!ctx.from) return;
+    const lang = await langFor(ctx);
+    await ctx.answerCallbackQuery();
+    try {
+      await ctx.editMessageText({ html: startRichHtml(lang, webAppUrl) });
+    } catch (err) {
+      console.error('[start] failed:', err);
+    }
   });
 
   for (const option of LANG_OPTIONS) {
@@ -90,18 +82,15 @@ export function createBot(
           ctx.from.first_name ?? null,
           ctx.from.username ?? null
         );
-        await ctx.answerCallbackQuery(t(lang, 'lang.changed'));
-        await ctx.editMessageText(
-          [
-            escapeHtml(t(lang, 'lang.changed')),
-            '',
-            escapeHtml(t(lang, 'lang.nowIn', { language: option.label })),
-          ].join('\n'),
-          { reply_markup: languageKeyboard() }
-        );
+        await ctx.answerCallbackQuery();
+        await ctx.editMessageText({ html: langChangedRich(lang, option) });
       } catch (err) {
         console.error(`${option.callback} failed:`, err);
-        await ctx.answerCallbackQuery(t('en', 'errors.dbError'));
+        try {
+          await ctx.answerCallbackQuery(t('en', 'errors.dbError'));
+        } catch {
+          // Callback query already answered or expired.
+        }
       }
     });
   }

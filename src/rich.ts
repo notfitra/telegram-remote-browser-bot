@@ -1,4 +1,5 @@
 import { t, type Lang } from './i18n';
+import { LANG_OPTIONS, type LanguageOption } from './i18n/languages';
 import { escapeHtml } from './html';
 import type { BrowserState, WatchSessionDoc } from './types';
 
@@ -142,6 +143,50 @@ export function richDemoHtml(lang: Lang, webAppUrl: string): string {
     '<tg-button-row align="center">',
     `  ${miniAppButton(lang, webAppUrl)}`,
     `  ${languageButton(lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function languageMenuRich(lang: Lang): string {
+  const parts: string[] = [
+    `<h3>🌈 ${escapeHtml(t(lang, 'lang.title'))}</h3>`,
+    `<p>${escapeHtml(t(lang, 'lang.selectPrompt'))}</p>`,
+  ];
+
+  for (let i = 0; i < LANG_OPTIONS.length; i += 2) {
+    const row = LANG_OPTIONS.slice(i, i + 2)
+      .map(
+        (option) =>
+          `  <tg-button type="callback_data" data="${option.callback}" style="${
+            option.code === lang ? 'success' : 'primary'
+          }">${escapeHtml(option.flag)} ${escapeHtml(option.label)}</tg-button>`
+      )
+      .join('\n');
+    parts.push(`<tg-button-row align="center">\n${row}\n</tg-button-row>`);
+  }
+
+  parts.push(
+    '<tg-button-row align="center">\n' +
+      `  <tg-button type="callback_data" data="start" style="primary">${escapeHtml(
+        t(lang, 'common.back')
+      )}</tg-button>\n` +
+      '</tg-button-row>'
+  );
+
+  return parts.join('\n\n');
+}
+
+export function langChangedRich(lang: Lang, option: LanguageOption): string {
+  return [
+    `<h3>✅ ${escapeHtml(t(lang, 'lang.changed'))}</h3>`,
+    `<p>${escapeHtml(
+      t(lang, 'lang.nowIn', { language: option.label })
+    )}</p>`,
+    '',
+    '<tg-button-row align="center">',
+    `  <tg-button type="callback_data" data="start" style="primary">${escapeHtml(
+      t(lang, 'common.back')
+    )}</tg-button>`,
     '</tg-button-row>',
   ].join('\n');
 }
