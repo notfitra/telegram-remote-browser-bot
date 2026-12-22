@@ -110,6 +110,8 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     '',
     '<tg-button-row align="center">',
     `  ${miniAppButton(lang, webAppUrl)}`,
+    '</tg-button-row>',
+    '<tg-button-row align="center">',
     `  ${languageButton(lang)}`,
     '</tg-button-row>',
   ].join('\n');
