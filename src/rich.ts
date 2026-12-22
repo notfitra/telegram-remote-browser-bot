@@ -153,7 +153,7 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
 
   return [
     `<p><b>🤖 ${escapeHtml(t(lang, 'start.title'))}</b></p>`,
-    '<details>',
+    '<details open>',
     `<summary>✏️ ${escapeHtml(t(lang, 'start.intro'))}</summary>`,
     '<ul>',
     ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
