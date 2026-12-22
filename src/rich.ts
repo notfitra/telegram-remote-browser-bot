@@ -1,6 +1,7 @@
 import { t, type Lang } from './i18n';
 import { LANG_OPTIONS, type LanguageOption } from './i18n/languages';
 import { escapeHtml } from './html';
+import { formatUptime, type SystemStats } from './systemStats';
 import type { BrowserState, WatchSessionDoc } from './types';
 
 export interface RichStatusInput {
@@ -80,6 +81,42 @@ export function statusRichHtml(input: RichStatusInput): string {
     `  ${refreshButton(input.lang)}`,
     `  ${languageButton(input.lang)}`,
     '</tg-button-row>',
+  ].join('\n');
+}
+
+export function usageRichHtml(lang: Lang, stats: SystemStats): string {
+  const rows: Array<[string, string]> = [
+    [
+      t(lang, 'usage.cpu'),
+      `<b>${stats.cpuUsagePercent}%</b> (${stats.cpuCores} core, load 1m: ${stats.loadAvg1m})`,
+    ],
+    [
+      t(lang, 'usage.ramUsed'),
+      `<b>${stats.memUsedMB} MB / ${stats.memTotalMB} MB</b> (${stats.memUsagePercent}%)`,
+    ],
+    [t(lang, 'usage.ramFree'), `<b>${stats.memFreeMB} MB</b>`],
+    [
+      t(lang, 'usage.storageUsed'),
+      `<b>${stats.diskUsedGB} GB / ${stats.diskTotalGB} GB</b> (${stats.diskUsagePercent}%)`,
+    ],
+    [t(lang, 'usage.storageFree'), `<b>${stats.diskFreeGB} GB</b>`],
+    [t(lang, 'usage.process'), `<b>${stats.processRssMB} MB</b>`],
+    [
+      t(lang, 'usage.browserSessions'),
+      `<b>${stats.activeBrowserSessions}</b>`,
+    ],
+    [t(lang, 'usage.uptime'), `<b>${formatUptime(stats.uptimeSeconds)}</b>`],
+  ];
+
+  return [
+    `<b>${escapeHtml(t(lang, 'usage.title'))}</b>`,
+    '',
+    '<table bordered>',
+    ...rows.map(
+      ([label, value]) =>
+        `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td align="left" valign="top">${value}</td></tr>`
+    ),
+    '</table>',
   ].join('\n');
 }
 

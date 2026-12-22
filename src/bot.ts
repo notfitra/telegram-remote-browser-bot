@@ -1,7 +1,7 @@
 import { Bot, type Context } from 'grammy';
 import { BrowserManager } from './browserManager';
 import { getWatchSession, getUserLanguage, setUserLanguage } from './db';
-import { formatUptime, getSystemStats } from './systemStats';
+import { getSystemStats } from './systemStats';
 import { t, type Lang } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import { escapeHtml } from './html';
@@ -11,6 +11,7 @@ import {
   richDemoHtml,
   startRichHtml,
   statusRichHtml,
+  usageRichHtml,
   type RichStatusInput,
 } from './rich';
 
@@ -332,22 +333,7 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     const stats = await getSystemStats(browserManager.getActiveSessionCount());
-    const msg = [
-      `<b>${escapeHtml(t(lang, 'usage.title'))}</b>`,
-      `${escapeHtml(t(lang, 'usage.cpu'))} <b>${stats.cpuUsagePercent}%</b> (${stats.cpuCores} core, load 1m: ${stats.loadAvg1m})`,
-      `${escapeHtml(t(lang, 'usage.ramUsed'))} <b>${stats.memUsedMB} MB / ${stats.memTotalMB} MB</b> (${stats.memUsagePercent}%)`,
-      `${escapeHtml(t(lang, 'usage.ramFree'))} <b>${stats.memFreeMB} MB</b>`,
-      `${escapeHtml(t(lang, 'usage.storageUsed'))} <b>${stats.diskUsedGB} GB / ${stats.diskTotalGB} GB</b> (${stats.diskUsagePercent}%)`,
-      `${escapeHtml(t(lang, 'usage.storageFree'))} <b>${stats.diskFreeGB} GB</b>`,
-      `${escapeHtml(t(lang, 'usage.process'))} <b>${stats.processRssMB} MB</b>`,
-      `${escapeHtml(t(lang, 'usage.browserSessions'))} <b>${stats.activeBrowserSessions}</b>`,
-      `${escapeHtml(t(lang, 'usage.uptime'))} <b>${formatUptime(stats.uptimeSeconds)}</b>`,
-    ].join('\n');
-
-    await ctx.reply(msg, {
-      parse_mode: 'HTML',
-      link_preview_options: { is_disabled: true },
-    });
+    await ctx.replyWithRichMessage({ html: usageRichHtml(lang, stats) });
   });
 
   bot.command('stop', async (ctx) => {
