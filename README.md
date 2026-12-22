@@ -1,21 +1,21 @@
 # Telegram Remote Browser Bot
 
-Bot Telegram (grammY) + Mini App untuk login web persisten dan menonton Twitch Drops di background, memakai Chrome headful di Xvfb per user dan noVNC untuk melihat layar browser. Sesi dan bookmark disimpan di MongoDB.
+A Telegram bot (grammY) + Mini App for persistent web login and background Twitch Drops watching. It uses per-user headful Chrome under Xvfb and noVNC to view the browser screen. Sessions and bookmarks are stored in MongoDB.
 
-## Fitur
+## Features
 
-- Mini App Telegram: dashboard, layar browser remote (noVNC), riwayat/bookmark.
-- Login web di browser server (mendukung 2FA & CAPTCHA), termasuk login Twitch via cookie `auth-token`.
-- Menonton channel Twitch di background 24/7 dengan auto-resume setelah restart.
-- Isolasi per Telegram ID: Xvfb (`:100+`), x11vnc (`5900+`), websockify/noVNC (`6080+`).
+- Telegram Mini App: dashboard, remote browser screen (noVNC), history/bookmarks.
+- Server-side web login (supports 2FA & CAPTCHA), including Twitch login via the `auth-token` cookie.
+- 24/7 background Twitch channel watching with auto-resume after restart.
+- Isolation per Telegram ID: Xvfb (`:100+`), x11vnc (`5900+`), websockify/noVNC (`6080+`).
 
-## Menjalankan
+## Running
 
 Local/development:
 
 ```bash
 cp .env.example .env
-# isi BOT_TOKEN, WEBAPP_URL, PORT, ALLOWED_TELEGRAM_IDS, MONGODB_URI
+# fill in BOT_TOKEN, WEBAPP_URL, PORT, ALLOWED_TELEGRAM_IDS, MONGODB_URI
 npm install
 npm run build
 npm start
@@ -28,52 +28,56 @@ podman-compose pull
 podman-compose up -d
 ```
 
-Variabel wajib di `.env`:
+Required `.env` variables:
 
-- `BOT_TOKEN` — token bot dari @BotFather.
-- `WEBAPP_URL` — URL HTTPS publik Mini App. Wajib HTTPS dan dapat diakses dari Telegram.
-- `PORT` — port server Express (Mini App + API + proxy noVNC).
-- `ALLOWED_TELEGRAM_IDS` — ID Telegram yang diizinkan, dipisah koma.
-- `MONGODB_URI` — MongoDB lokal atau MongoDB Atlas.
+- `BOT_TOKEN` — bot token from @BotFather.
+- `WEBAPP_URL` — public HTTPS Mini App URL. Must be HTTPS and reachable from Telegram.
+- `PORT` — Express server port (Mini App + API + noVNC proxy).
+- `ALLOWED_TELEGRAM_IDS` — allowed Telegram IDs, comma-separated.
+- `MONGODB_URI` — local MongoDB or MongoDB Atlas.
 
-Catatan: halaman Mini App sengaja menolak dibuka langsung di browser luar Telegram; buka lewat tombol Mini App di bot (`/start` atau `/status`).
+Note: Mini App pages intentionally reject being opened directly in a browser outside Telegram; open them through the Mini App button in the bot (`/start` or `/status`).
 
-## Pengujian yang sudah berhasil
+## Verified tests
 
-- Build lokal (`npm run build`, `npm run typecheck`) dan `podman build` dari `Containerfile` dengan Playwright 1.66.1; smoke test Chrome headless dan headful via Xvfb.
-- Stack test `test-offline.sh`: build image `localhost/fitra17/tg-remote-browser-bot:test-offline`, start dengan `compose.yaml` + `compose.test.yaml`, `/health` 200, Playwright 1.66.1, log startup bersih.
-- Runtime: MongoDB terhubung, webhook Telegram terdaftar, Mini App/API port 3003, Chrome/Xvfb/x11vnc/websockify berjalan; sesi Twitch `watching` dengan heartbeat; notifikasi auto-stop terkirim.
-- `/watch <channel offline>` → ditolak dengan pesan offline, tidak membuat sesi `watching`.
-- `/watch <channel live>` → berhasil, sesi `watching` dan heartbeat; `/stop` saat live → `idle`/`about:blank`.
-- Auto-stop saat channel berubah/raid: terbukti; contoh `hadi_ow` → `soapy?referrer=raid`, browser ditutup, notifikasi Telegram terkirim.
-- Timeout webhook diperluas ke 30 detik; `/watch` lambat tidak lagi menghasilkan crash `Request timed out` 10 detik (yang diuji).
+- Local build (`npm run build`, `npm run typecheck`) and `podman build` from `Containerfile` with Playwright 1.66.1; smoke-tested headless and headful Chrome via Xvfb.
+- `test-offline.sh` stack test: built image `localhost/fitra17/tg-remote-browser-bot:test-offline`, started with `compose.yaml` + `compose.test.yaml`, `/health` 200, Playwright 1.66.1, clean startup logs.
+- Runtime: MongoDB connected, Telegram webhook registered, Mini App/API port 3003, Chrome/Xvfb/x11vnc/websockify running; Twitch sessions `watching` with heartbeat; auto-stop notifications sent.
+- `/watch <offline channel>` → rejected with an offline message, no `watching` session created.
+- `/watch <live channel>` → succeeded, `watching` session and heartbeat; `/stop` while live → `idle`/`about:blank`.
+- Auto-stop on channel change/raid: verified; for example `hadi_ow` → `soapy?referrer=raid`, browser closed, Telegram notification sent.
+- Webhook timeout extended to 30 seconds; slow `/watch` no longer causes the 10-second `Request timed out` crash (that case was tested).
 
-## Yang masih belum teruji penuh
+## Not fully tested yet
 
-- `/stop` saat channel masih offline/berubah tapi sebelum auto-stop jalan (kasus timing/race).
-- Uji panjang 2 jam dengan channel tetap live, kalau Anda mau memastikan heartbeat terus.
-- Notifikasi untuk `/stop` manual (kecuali Anda mau ditambahkan).
+- `/stop` while a channel is still offline/changed but before auto-stop runs (timing/race).
+- A 2-hour test with a channel staying live, if you want to confirm the heartbeat keeps running.
+- Manual `/stop` notification (unless you add it).
 
-## Catatan: Mini App blank di bot lain (bukan issue repo ini)
+## Note: blank Mini App in other bots (not an issue in this repo)
 
-**Status:** Bukan issue repo ini. Muncul saat membuka Mini App milik bot lain melalui `web.telegram.org/k/`; belum terselesaikan/diperiksa di bot tersebut.
+**Status:** Not an issue in this repository. It occurs when opening the Mini App of another bot through `web.telegram.org/k/`; it has not been resolved or investigated in that other bot.
 
-**Gejala yang dilaporkan:**
-1. Pemilik/ID yang diizinkan membuka Mini App (repo ini).
-2. Buka `web.telegram.org/k/`.
-3. Buka bot lain yang memiliki Mini App (bukan bot ini).
-4. Mini App bot lain tampil blank dan tidak ada proses lanjut/respons berikutnya.
+**Reported symptoms:**
+1. The owner/allowed ID opens the Mini App of this repository.
+2. They open `web.telegram.org/k/`.
+3. They open another bot's Mini App (not this bot).
+4. The other bot's Mini App appears blank and no further process/response follows.
 
-**Kondisi repo ini saat ini:** Mini App repo ini berjalan normal — `/health` 200, webhook terdaftar, Playwright 1.66.1, Chrome dan VNC berjalan untuk sesi yang dipakai. Jadi jangan mengaitkan blank di bot lain dengan perubahan repo ini.
+**Current state of this repository:** This repository's Mini App runs normally — `/health` 200, webhook registered, Playwright 1.66.1, Chrome and VNC running for the active session. Do not attribute the blank screen in another bot to changes in this repository.
 
-**Catatan investigasi sebelumnya (repo ini):**
-- `rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* /ms-playwright/chromium-*` di `Containerfile` **bukan** penjelas blank. Baris itu menghapus browser bawaan Playwright; aplikasi memakai `channel: 'chrome'` (Chrome channel), bukan Chromium bawaan Playwright. Kalau Chrome hilang, gejala umumnya error saat navigasi atau layar VNC kosong, bukan halaman Mini App blank.
-- Guard keamanan di `public/index.html` (commit `a01c0aa`) menolak halaman bila `Telegram.WebApp.initData` kosong dan tidak ada hash `tgWebAppData`, dan bisa menampilkan 403 "Akses Ditolak" atau "Akses Terkunci". Itu tidak menjelaskan blank murni pada bot lain.
+**Previous investigation notes (this repository):**
+- The `rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* /ms-playwright/chromium-*` line in `Containerfile` is **not** the explanation for the blank page. That line removes Playwright's bundled browsers; the application uses `channel: 'chrome'` (Chrome channel), not Playwright's bundled Chromium. If Chrome were missing, the usual symptom would be an error during navigation or an empty VNC screen, not a blank Mini App page.
+- The security guard in `public/index.html` (commit `a01c0aa`) rejects the page when `Telegram.WebApp.initData` is empty and there is no `tgWebAppData` hash; it can show a 403 "Access Denied" or "Access Locked". That does not explain a pure blank page in another bot.
 
-**Kalau Mini App repo ini ternyata blank:**
-1. Buka `https://<WEBAPP_URL>/` langsung di browser; bedakan blank, layar 403/lock, dan halaman normal.
-2. Cek log server (mis. `podman logs -f tg-remote-browser-bot`) apakah request `GET /` masuk dan ada error.
-3. Cek Network/Console di klien Telegram bila memungkinkan.
-4. Pastikan tombol Mini App memakai `WEBAPP_URL` yang benar; setelah mengubah env, restart container dan kirim `/start` ulang.
+**If this repository's Mini App is blank:**
+1. Open `https://<WEBAPP_URL>/` directly in a browser; distinguish a blank page, a 403/locked page, and a normal page.
+2. Check server logs (e.g. `podman logs -f tg-remote-browser-bot`) to see whether `GET /` arrives and whether there are errors.
+3. Check the Network/Console in the Telegram client if possible.
+4. Make sure the Mini App button uses the correct `WEBAPP_URL`; after changing the env, restart the container and send `/start` again.
 
-Penyebab blank di bot lain belum dipastikan (klien web K, Mini App bot tersebut, atau konfigurasi bot itu). Perlu dicek di bot itu, bukan di repo ini.
+The cause of the blank page in the other bot has not been determined (Telegram web K, that bot's Mini App, or that bot's configuration). It needs to be checked in that bot, not in this repository.
+
+## License
+
+GNU General Public License v3.0 (`GPL-3.0-only`). See [LICENSE](LICENSE).
