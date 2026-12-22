@@ -184,6 +184,13 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     ),
     `<tr><th colspan="2" align="center" valign="middle"><tg-button type="url" style="success" url="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} Source Code</tg-button></th></tr>`,
     '</table>',
+    '',
+    '<tg-button-row align="center">',
+    `  ${miniAppButton(lang, webAppUrl)}`,
+    '</tg-button-row>',
+    '<tg-button-row align="center">',
+    `  ${languageButton(lang)}`,
+    '</tg-button-row>',
   ].join('\n');
 }
 
