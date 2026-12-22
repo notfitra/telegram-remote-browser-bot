@@ -80,7 +80,7 @@ The cause of the blank page in the other bot has not been determined (Telegram w
 
 ## Rich Messages
 
-`/start` and `/status` send Telegram Rich Messages with embedded rich buttons: Open Mini App, Refresh (status), and Language. The Language button opens a rich 23-language menu (two per row); choosing a language edits that message into a rich confirmation with a Back button. `/start` lists commands in a rich two-column table. `/usage` sends a Rich Message with a bordered table for CPU, RAM, storage, process, active browser sessions, and uptime. `/rich` sends a demo Rich Message with a table and collapsible details. Buttons use `<tg-button-row>` / `<tg-button>`, not the classic inline keyboard.
+`/start` and `/status` send Telegram Rich Messages with embedded rich buttons: Open Mini App, Refresh (status), and Language. The Language button opens a rich 23-language menu (two per row); choosing a language edits that message into a rich confirmation with a Back button. `/start` uses a collapsible details section and a bordered command table ending with a Source Code rich button. `/usage` sends a Rich Message with a bordered table for CPU, RAM, storage, process, active browser sessions, and uptime. `/rich` sends a demo Rich Message with a table and collapsible details. Buttons use `<tg-button-row>` / `<tg-button>`, not the classic inline keyboard.
 
 ## Languages
 

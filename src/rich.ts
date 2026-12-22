@@ -4,12 +4,14 @@ import { escapeHtml } from './html';
 import { formatUptime, type SystemStats } from './systemStats';
 import type { BrowserState, WatchSessionDoc } from './types';
 
-const PENCIL_EMOJI_ID = '5334673106202010226';
+const PENCIL_EMOJI_ID = '5395444784611480792';
 const ROBOT_EMOJI_ID = '5372981976804366741';
+const SOURCE_CODE_EMOJI_ID = '6318902906900711458';
 const MINI_APP_EMOJI_ID = '5447410659077661506';
 const LANGUAGE_EMOJI_ID = '5271992628362099242';
 const PREMIUM_PENCIL = `<tg-emoji emoji-id="${PENCIL_EMOJI_ID}">✏️</tg-emoji>`;
 const PREMIUM_ROBOT = `<tg-emoji emoji-id="${ROBOT_EMOJI_ID}">🤖</tg-emoji>`;
+const PREMIUM_SOURCE_CODE = `<tg-emoji emoji-id="${SOURCE_CODE_EMOJI_ID}">🌐</tg-emoji>`;
 const PREMIUM_MINI_APP = `<tg-emoji emoji-id="${MINI_APP_EMOJI_ID}">🌐</tg-emoji>`;
 const PREMIUM_LANGUAGE = `<tg-emoji emoji-id="${LANGUAGE_EMOJI_ID}">🏳️‍🌈</tg-emoji>`;
 
@@ -161,27 +163,27 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
   ];
 
   return [
-    `<p><b>${PREMIUM_ROBOT} ${escapeHtml(t(lang, 'start.title'))}</b></p>`,
     '<details>',
-    `<summary>${PREMIUM_PENCIL} ${escapeHtml(t(lang, 'start.intro'))}</summary>`,
+    `<summary>${PREMIUM_ROBOT} <b>${escapeHtml(t(lang, 'start.title'))}</b></summary>`,
+    `<p>${PREMIUM_PENCIL} ${escapeHtml(t(lang, 'start.intro'))}</p>`,
     '<ul>',
-    ...steps.map((step) => `<li>${escapeHtml(step)}</li>`),
+    ...steps.map(
+      (step) =>
+        `<li><input type="checkbox" checked><p>${escapeHtml(step)}</p></li>`
+    ),
     '</ul>',
     '</details>',
-    `<p><b>${escapeHtml(t(lang, 'start.commandsTitle'))}</b></p>`,
+    '',
     '<table bordered>',
+    `<tr><th colspan="2" align="center" valign="middle">${escapeHtml(
+      t(lang, 'start.commandsTitle')
+    )}</th></tr>`,
     ...commands.map(
       ({ command, description }) =>
-        `<tr><td align="left" valign="top">${command}</td><td align="left" valign="top">${description}</td></tr>`
+        `<tr><td align="left" valign="middle">${command}</td><td align="left" valign="middle">${description}</td></tr>`
     ),
+    `<tr><th colspan="2" align="center" valign="middle"><tg-button type="url" style="success" url="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} Source Code</tg-button></th></tr>`,
     '</table>',
-    '',
-    '<tg-button-row align="center">',
-    `  ${miniAppButton(lang, webAppUrl)}`,
-    '</tg-button-row>',
-    '<tg-button-row align="center">',
-    `  ${languageButton(lang)}`,
-    '</tg-button-row>',
   ].join('\n');
 }
 
