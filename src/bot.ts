@@ -46,12 +46,6 @@ export function createBot(
     await ctx.replyWithRichMessage({ html: startRichHtml(lang, webAppUrl) });
   });
 
-  bot.command('language', async (ctx) => {
-    if (!ctx.from) return;
-    const lang = await langFor(ctx);
-    await ctx.replyWithRichMessage({ html: languageMenuRich(lang) });
-  });
-
   bot.callbackQuery('lang_menu', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
