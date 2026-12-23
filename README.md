@@ -1,97 +1,91 @@
 # Telegram Remote Browser Bot
 
-A Telegram bot (grammY) + Mini App for persistent web login and background Twitch Drops watching. It uses per-user headful Chrome under Xvfb and noVNC to view the browser screen. Sessions and bookmarks are stored in MongoDB.
+A Telegram bot + Mini App that runs a real browser on a server. You can log in to websites from Telegram (including Twitch, with 2FA/CAPTCHA where the site allows it), watch Twitch channels in the background, and view the browser screen remotely through the Mini App.
+
+Sessions and bookmarks are stored per Telegram user in MongoDB.
 
 ## Features
 
-- Telegram Mini App: dashboard, remote browser screen (noVNC), history/bookmarks.
-- Server-side web login (supports 2FA & CAPTCHA), including Twitch login via the `auth-token` cookie.
-- 24/7 background Twitch channel watching with auto-resume after restart.
-- Isolation per Telegram ID: Xvfb (`:100+`), x11vnc (`5900+`), websockify/noVNC (`6080+`).
+- **Mini App dashboard** — start/stop background browsing, watch Twitch, open a saved site, and view the remote browser screen.
+- **Server-side login** — sign in to websites from the server, including 2FA and CAPTCHA where supported. Twitch can also be signed in with an auth-token cookie.
+- **Background Twitch watching** — keep watching a channel while you close Telegram; the server browser keeps running.
+- **Remote browser screen** — view the active browser through noVNC and interact with it.
+- **Per-user isolation** — each Telegram user gets their own browser process and display.
+- **Persistent sessions** — logged-in profiles and bookmarks can be saved and reused.
+- **Language support** — Telegram UI available in 23 languages; choose it from the Language button on `/start`.
 
-## Running
+## Requirements
 
-Local/development:
+- A Telegram account.
+- A bot token from [@BotFather](https://t.me/BotFather).
+- Node.js and npm, or Docker/Podman.
+- MongoDB, either local or MongoDB Atlas.
+- A public HTTPS URL for the Mini App. It must be reachable from Telegram.
+
+## Quick start
+
+### Docker / Podman
+
+```bash
+# Adjust the command to your runtime if needed.
+podman-compose pull
+podman-compose up -d
+```
+
+### From source
 
 ```bash
 cp .env.example .env
-# fill in BOT_TOKEN, WEBAPP_URL, PORT, ALLOWED_TELEGRAM_IDS, MONGODB_URI
+# edit .env and fill in the values below
 npm install
 npm run build
 npm start
 ```
 
-Docker/Podman:
+## Configuration
 
-```bash
-podman-compose pull
-podman-compose up -d
-```
+Required or important environment variables:
 
-Required `.env` variables:
+- `BOT_TOKEN` — token from @BotFather.
+- `WEBAPP_URL` — public HTTPS URL of the Mini App. It must be reachable from Telegram.
+- `PORT` — port for the web server (Mini App, API, and noVNC proxy).
+- `ALLOWED_TELEGRAM_IDS` — comma-separated Telegram user IDs allowed to use the bot.
+- `MONGODB_URI` — MongoDB connection string (local or Atlas).
 
-- `BOT_TOKEN` — bot token from @BotFather.
-- `WEBAPP_URL` — public HTTPS Mini App URL. Must be HTTPS and reachable from Telegram.
-- `PORT` — Express server port (Mini App + API + noVNC proxy).
-- `ALLOWED_TELEGRAM_IDS` — allowed Telegram IDs, comma-separated.
-- `MONGODB_URI` — local MongoDB or MongoDB Atlas.
+Mini App pages are intended to be opened inside Telegram. They reject direct browser access, so open them through the Mini App button in the bot (`/start` or `/status`).
 
-Note: Mini App pages intentionally reject being opened directly in a browser outside Telegram; open them through the Mini App button in the bot (`/start` or `/status`).
+## Using the bot
 
-## Verified tests
+1. Open the bot in Telegram and send `/start`.
+2. Open the Mini App from the bot's buttons.
+3. Log in to the website or Twitch channel you want.
+4. Leave the browser running in the background if you want the session to continue.
 
-- Local build (`npm run build`, `npm run typecheck`) and `podman build` from `Containerfile` with Playwright 1.66.1; smoke-tested headless and headful Chrome via Xvfb.
-- `test-offline.sh` stack test: built image `localhost/fitra17/tg-remote-browser-bot:test-offline`, started with `compose.yaml` + `compose.test.yaml`, `/health` 200, Playwright 1.66.1, clean startup logs.
-- Runtime: MongoDB connected, Telegram webhook registered, Mini App/API port 3003, Chrome/Xvfb/x11vnc/websockify running; Twitch sessions `watching` with heartbeat; auto-stop notifications sent.
-- `/watch <offline channel>` → rejected with an offline message, no `watching` session created.
-- `/watch <live channel>` → succeeded, `watching` session and heartbeat; `/stop` while live → `idle`/`about:blank`.
-- Auto-stop on channel change/raid: verified; for example `hadi_ow` → `soapy?referrer=raid`, browser closed, Telegram notification sent.
-- Webhook timeout extended to 30 seconds; slow `/watch` no longer causes the 10-second `Request timed out` crash (that case was tested).
+Useful commands:
 
-## Not fully tested yet
+| Command | What it does |
+| --- | --- |
+| `/watch <channel>` | Watch a Twitch channel in the background. |
+| `/open <url>` | Open a website in the background. |
+| `/token <auth_token>` | Log in to Twitch quickly with an auth token. |
+| `/cookie <url> <cookie>` | Log in to a site with cookies or cookie JSON. |
+| `/status` | Show the current browser/session status. |
+| `/usage` | Show server CPU, RAM, storage, process, and uptime. |
+| `/stop` | Stop watching; the saved login profile stays. |
+| `/logout` | Log out and delete the browser profile/data. |
 
-- `/stop` while a channel is still offline/changed but before auto-stop runs (timing/race).
-- A 2-hour test with a channel staying live, if you want to confirm the heartbeat keeps running.
-- Manual `/stop` notification (unless you add it).
-
-## Note: blank Mini App in other bots (not an issue in this repo)
-
-**Status:** Not an issue in this repository. It occurs when opening the Mini App of another bot through `web.telegram.org/k/`; it has not been resolved or investigated in that other bot.
-
-**Reported symptoms:**
-1. The owner/allowed ID opens the Mini App of this repository.
-2. They open `web.telegram.org/k/`.
-3. They open another bot's Mini App (not this bot).
-4. The other bot's Mini App appears blank and no further process/response follows.
-
-**Current state of this repository:** This repository's Mini App runs normally — `/health` 200, webhook registered, Playwright 1.66.1, Chrome and VNC running for the active session. Do not attribute the blank screen in another bot to changes in this repository.
-
-**Previous investigation notes (this repository):**
-- The `rm -rf /ms-playwright/firefox-* /ms-playwright/webkit-* /ms-playwright/chromium-*` line in `Containerfile` is **not** the explanation for the blank page. That line removes Playwright's bundled browsers; the application uses `channel: 'chrome'` (Chrome channel), not Playwright's bundled Chromium. If Chrome were missing, the usual symptom would be an error during navigation or an empty VNC screen, not a blank Mini App page.
-- The security guard in `public/index.html` (commit `a01c0aa`) rejects the page when `Telegram.WebApp.initData` is empty and there is no `tgWebAppData` hash; it can show a 403 "Access Denied" or "Access Locked". That does not explain a pure blank page in another bot.
-
-**If this repository's Mini App is blank:**
-1. Open `https://<WEBAPP_URL>/` directly in a browser; distinguish a blank page, a 403/locked page, and a normal page.
-2. Check server logs (e.g. `podman logs -f tg-remote-browser-bot`) to see whether `GET /` arrives and whether there are errors.
-3. Check the Network/Console in the Telegram client if possible.
-4. Make sure the Mini App button uses the correct `WEBAPP_URL`; after changing the env, restart the container and send `/start` again.
-
-The cause of the blank page in the other bot has not been determined (Telegram web K, that bot's Mini App, or that bot's configuration). It needs to be checked in that bot, not in this repository.
-
-## Rich Messages
-
-`/start` and `/status` send Telegram Rich Messages with embedded rich buttons: Open Mini App, Refresh (status), and Language. The Language button opens a rich 23-language menu (two per row); choosing a language edits that message into a rich confirmation with a Back button. `/start` uses a collapsible details section and a bordered command table ending with a Source Code rich button, plus separate Mini App and Language rich button rows. `/usage` sends a Rich Message with a bordered table for CPU, RAM, storage, process, active browser sessions, and uptime. `/rich` sends a demo Rich Message with a table and collapsible details. Buttons use `<tg-button-row>` / `<tg-button>`, not the classic inline keyboard.
+The `/start` menu also has buttons for the Mini App and language. `/status` has buttons for the Mini App and refresh.
 
 ## Languages
 
-The bot and Mini App support 23 languages, using the same language menu flow as `donghuabot-full`:
+The bot and Mini App support 23 languages. Choose the language from the Language button on `/start`; if no choice is saved, the device language is used when supported, with English as the fallback.
 
-- Telegram: the **Language** button on `/start` and `/status` (no `/language` command).
-- Mini App: the language selector in the top bar.
-- Stored per user in MongoDB; if no choice is saved, the device language is used when supported.
-- Fallback: English (`en`) for missing keys or unsupported languages.
+## Troubleshooting
 
-Supported codes: `id`, `en`, `ms`, `zh`, `zht`, `ja`, `ko`, `ru`, `uk`, `es`, `pt`, `pt_pt`, `fr`, `de`, `it`, `tr`, `ro`, `ar`, `fa`, `hi`, `ml`, `kk`, `uz`.
+- **Mini App is blank:** open it through the Mini App button in Telegram, not directly in a browser. Check that `WEBAPP_URL` is public HTTPS and correct, then restart the bot/container and send `/start` again.
+- **Check the server logs** after sending `/start` or opening the Mini App; look for request errors or a missing webhook.
+- **Nothing happens:** confirm the Telegram user ID is in `ALLOWED_TELEGRAM_IDS` and the bot token is valid.
+- **Browser not starting:** confirm MongoDB is reachable and the container/service has enough resources.
 
 ## License
 
