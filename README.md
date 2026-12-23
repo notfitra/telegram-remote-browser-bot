@@ -87,6 +87,10 @@ The bot and Mini App support 23 languages. Choose the language from the Language
 - **Nothing happens:** confirm the Telegram user ID is in `ALLOWED_TELEGRAM_IDS` and the bot token is valid.
 - **Browser not starting:** confirm MongoDB is reachable and the container/service has enough resources.
 
+## To do
+
+1. **Payment via Gram Bot API widget** — currently disabled on the production server, so the payment flow cannot be tested yet.
+
 ## Issues
 
 Use GitHub Issues for bugs, setup problems, and feature requests. Include the bot command/action, your Telegram user ID if relevant, the Mini App URL, and relevant server logs. Do not post tokens, cookies, or credentials.

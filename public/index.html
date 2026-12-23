@@ -683,11 +683,39 @@
     <div id="bookmark-list" class="bookmark-list"></div>
   </section>
 
+  <!-- VIEW 4: BLACKLIST MANAGEMENT (ADMIN) -->
+  <section id="view-blacklist" class="view">
+    <div class="header-bar">
+      <div class="header-title" data-i18n="mini.blacklistTitle">Blacklist Management</div>
+      <button class="btn secondary" onclick="fetchBlacklist()" data-i18n="mini.blacklistSearch">Refresh</button>
+    </div>
+
+    <div class="bento-card span-2">
+      <div class="card-label" data-i18n="mini.blacklistAddTitle">Add Blacklist</div>
+      <div class="input-row">
+        <input id="blacklist-id-input" type="number" min="1" placeholder="Telegram User ID" />
+        <input id="blacklist-note-input" type="text" placeholder="Reason (optional)" />
+        <button class="btn" onclick="addBlacklist()" data-i18n="mini.blacklistAdd">Add</button>
+      </div>
+    </div>
+
+    <div class="bento-card span-2">
+      <div class="card-label" data-i18n="mini.blacklistSearchTitle">Search Blacklist</div>
+      <div class="input-row">
+        <input id="blacklist-search-input" type="text" placeholder="ID or reason" />
+        <button class="btn secondary" onclick="fetchBlacklist()" data-i18n="mini.blacklistSearch">Search</button>
+      </div>
+    </div>
+
+    <div id="blacklist-list" class="bookmark-list"></div>
+  </section>
+
     <!-- FLOATING PILL BOTTOM NAVIGATION -->
     <nav class="bottom-pill-nav">
       <button class="nav-pill active" data-view="dashboard" onclick="switchView('dashboard')" data-i18n="common.dashboard">Dashboard</button>
       <button class="nav-pill" data-view="browser" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
       <button class="nav-pill" data-view="sessions" onclick="switchView('sessions')" data-i18n="common.sessions">Sessions</button>
+      <button class="nav-pill" data-view="blacklist" onclick="switchView('blacklist')" data-i18n="common.blacklist">Blacklist</button>
     </nav>
   </div>
 
@@ -821,6 +849,10 @@
         if (!vncLoaded || !currentVncToken) {
           reloadVnc();
         }
+      }
+
+      if (name === 'blacklist') {
+        fetchBlacklist();
       }
     }
 
@@ -1026,6 +1058,85 @@
           body: JSON.stringify({ url }),
         });
         await fetchStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function fetchBlacklist() {
+      const q =
+        document.getElementById('blacklist-search-input')?.value.trim() || '';
+      try {
+        const data = await api(
+          q ? `/api/blacklist?q=${encodeURIComponent(q)}` : '/api/blacklist'
+        );
+        renderBlacklist(data.items || []);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderBlacklist(items) {
+      const container = document.getElementById('blacklist-list');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="bento-card"><div class="card-sub">${escapeHtml(
+          t('mini.blacklistEmpty')
+        )}</div></div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map(
+          (item) => `
+        <div class="bookmark-item">
+          <div class="bookmark-meta">
+            <div class="bookmark-title">#${escapeHtml(String(item.telegramId))}</div>
+            <div class="bookmark-url">${escapeHtml(item.note || '—')}</div>
+          </div>
+          <div class="bookmark-actions">
+            <button class="btn danger" onclick="removeBlacklistEntry('${escapeAttr(String(item.telegramId))}')">${escapeHtml(
+              t('common.delete')
+            )}</button>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    async function addBlacklist() {
+      const id = Number(
+        document.getElementById('blacklist-id-input')?.value
+      );
+      const note =
+        document.getElementById('blacklist-note-input')?.value.trim() || '';
+      if (!Number.isFinite(id) || id <= 0) {
+        return showToast(t('mini.blacklistInvalid'));
+      }
+
+      try {
+        await api('/api/blacklist', {
+          method: 'POST',
+          body: JSON.stringify({ telegramId: id, note }),
+        });
+        document.getElementById('blacklist-id-input').value = '';
+        document.getElementById('blacklist-note-input').value = '';
+        document.getElementById('blacklist-search-input').value = '';
+        showToast(t('mini.blacklistAdded'));
+        await fetchBlacklist();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function removeBlacklistEntry(telegramId) {
+      if (!window.confirm(t('mini.blacklistRemoveConfirm'))) return;
+      try {
+        await api('/api/blacklist', {
+          method: 'DELETE',
+          body: JSON.stringify({ telegramId: Number(telegramId) }),
+        });
+        showToast(t('mini.blacklistRemoved'));
+        await fetchBlacklist();
       } catch (err) {
         showToast(err.message);
       }

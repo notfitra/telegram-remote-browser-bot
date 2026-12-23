@@ -1,6 +1,11 @@
 import { Bot, type Context } from 'grammy';
+import { addBlacklistCached, isBlacklistedCached } from './blacklistCache';
 import { BrowserManager } from './browserManager';
-import { getWatchSession, getUserLanguage, setUserLanguage } from './db';
+import {
+  getWatchSession,
+  getUserLanguage,
+  setUserLanguage,
+} from './db';
 import { getSystemStats } from './systemStats';
 import { t, type Lang } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
@@ -26,6 +31,17 @@ async function langFor(ctx: Context): Promise<Lang> {
   }
 }
 
+async function blacklistUser(
+  telegramId: number,
+  note: string
+): Promise<void> {
+  try {
+    await addBlacklistCached(telegramId, 'user', note);
+  } catch (err) {
+    console.error('[Blacklist] Gagal menambahkan user:', err);
+  }
+}
+
 type ReplyExtra = Parameters<Context['reply']>[1];
 
 async function replyProtected(
@@ -45,6 +61,54 @@ export function createBot(
   const bot = new Bot(token);
 
   bot.use(async (ctx, next) => {
+    if (ctx.myChatMember) {
+      const chat = ctx.myChatMember.chat;
+      if (chat.type === 'private' && chat.id > 0) {
+        if (ctx.myChatMember.new_chat_member.status === 'kicked') {
+          await blacklistUser(
+            chat.id,
+            'Bot diblokir oleh user (my_chat_member)'
+          );
+        }
+      }
+      return;
+    }
+
+    if (ctx.message && ctx.message.from) {
+      const msg = ctx.message as unknown as {
+        from?: { id: number; is_bot?: boolean; username?: string };
+        chat?: { type?: string; id?: number };
+        forward_origin?: unknown;
+        forward_from?: unknown;
+        forward_from_chat?: unknown;
+        forward_sender_name?: unknown;
+        forward_date?: unknown;
+        via_bot?: { username?: string; id?: number } | undefined;
+      };
+
+      if (msg.from && !msg.from.is_bot && msg.chat?.type === 'private') {
+        if (await isBlacklistedCached(msg.from.id)) return;
+
+        const isForward = Boolean(
+          msg.forward_origin ||
+            msg.forward_from ||
+            msg.forward_from_chat ||
+            msg.forward_sender_name ||
+            msg.forward_date
+        );
+        if (isForward || msg.via_bot) {
+          const reason = msg.via_bot
+            ? `Via Bot (@${msg.via_bot.username || msg.via_bot.id})`
+            : 'Forward';
+          await blacklistUser(msg.from.id, reason);
+        }
+      }
+    }
+
+    if (ctx.callbackQuery && ctx.from && (await isBlacklistedCached(ctx.from.id))) {
+      return;
+    }
+
     if (!ctx.from || !allowedIds.includes(ctx.from.id)) {
       return;
     }
