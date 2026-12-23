@@ -21,6 +21,14 @@ export interface SavedBookmarkDoc {
   createdAt: Date;
 }
 
+export interface BlacklistDoc {
+  _id?: string;
+  telegramId: number;
+  type: 'user' | 'group';
+  note?: string;
+  createdAt: Date;
+}
+
 export interface BrowserState {
   running: boolean;
   currentUrl: string;

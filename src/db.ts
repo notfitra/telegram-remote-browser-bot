@@ -1,5 +1,10 @@
-import { Collection, Db, MongoClient } from 'mongodb';
-import { SavedBookmarkDoc, WatchSessionDoc } from './types';
+import {
+  Collection,
+  Db,
+  MongoClient,
+  MongoServerError,
+} from 'mongodb';
+import { BlacklistDoc, SavedBookmarkDoc, WatchSessionDoc } from './types';
 import type { Lang } from './i18n/types';
 import { normalizeLang } from './i18n/types';
 
@@ -26,6 +31,10 @@ export async function connectDb(uri: string): Promise<Db> {
     { unique: true }
   );
   await db.collection('users').createIndex({ telegramId: 1 }, { unique: true });
+  await db.collection<BlacklistDoc>('blacklist').createIndex(
+    { telegramId: 1, type: 1 },
+    { unique: true }
+  );
 
   console.log('[MongoDB] Terhubung ke database:', db.databaseName);
   return db;
@@ -50,6 +59,11 @@ function getUsersCollection(): Collection<{
 }> {
   if (!db) throw new Error('Database belum terhubung');
   return db.collection('users');
+}
+
+function getBlacklistCollection(): Collection<BlacklistDoc> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection<BlacklistDoc>('blacklist');
 }
 
 export async function getUserLanguage(
@@ -180,6 +194,64 @@ export async function listBookmarks(telegramId: number): Promise<SavedBookmarkDo
 
 export async function deleteBookmark(telegramId: number, url: string): Promise<void> {
   await getBookmarksCollection().deleteOne({ telegramId, url });
+}
+
+export async function addBlacklist(
+  telegramId: number,
+  type: 'user' | 'group',
+  note?: string
+): Promise<boolean> {
+  const col = getBlacklistCollection();
+  try {
+    await col.insertOne({
+      telegramId,
+      type,
+      note,
+      createdAt: new Date(),
+    });
+    return true;
+  } catch (err) {
+    if (err instanceof MongoServerError && err.code === 11000) {
+      return false; // duplikat (unique telegramId+type)
+    }
+    throw err;
+  }
+}
+
+export async function isBlacklisted(
+  telegramId: number,
+  type: 'user' | 'group' = 'user'
+): Promise<boolean> {
+  return Boolean(
+    await getBlacklistCollection().findOne({ telegramId, type })
+  );
+}
+
+export async function listBlacklist(query = ''): Promise<BlacklistDoc[]> {
+  const term = query.trim();
+  const filter: Record<string, unknown> = {};
+  if (term) {
+    const numeric = Number(term);
+    const regex = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const or: Record<string, unknown>[] = [
+      { note: { $regex: regex, $options: 'i' } },
+    ];
+    if (Number.isFinite(numeric)) or.unshift({ telegramId: numeric });
+    filter.$or = or;
+  }
+  return getBlacklistCollection()
+    .find(filter)
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .toArray();
+}
+
+export async function removeBlacklist(
+  telegramId: number,
+  type: 'user' | 'group' = 'user'
+): Promise<boolean> {
+  return (await getBlacklistCollection().deleteOne({ telegramId, type }))
+    .deletedCount > 0;
 }
 
 export async function closeDb(): Promise<void> {

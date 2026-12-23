@@ -7,6 +7,7 @@ import { DisplayManager } from './displayManager';
 import {
   deleteBookmark,
   getWatchSession,
+  listBlacklist,
   listBookmarks,
   setUserLanguage,
 } from './db';
@@ -15,6 +16,8 @@ import { getSystemStats } from './systemStats';
 import { dictionary } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import type { Lang } from './i18n/types';
+
+import { addBlacklistCached, removeBlacklistCached } from './blacklistCache';
 
 interface TelegramUser {
   id: number;
@@ -442,6 +445,46 @@ export async function createServer(
       return;
     }
     await deleteBookmark(req.tgUser!.id, url);
+    res.json({ ok: true });
+  });
+
+  app.get('/api/blacklist', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const q = String(req.query.q ?? '').trim();
+    const items = await listBlacklist(q);
+    res.json({ items, admin: allowedIds.includes(req.tgUser!.id) });
+  });
+
+  app.post('/api/blacklist', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const body = req.body as { telegramId?: number | string; note?: string };
+    const telegramId = Number(body.telegramId);
+    if (!Number.isFinite(telegramId) || telegramId <= 0) {
+      res.status(400).json({ error: 'ID Telegram wajib diisi' });
+      return;
+    }
+    const added = await addBlacklistCached(
+      telegramId,
+      'user',
+      body.note?.trim() || 'Ditambahkan dari Mini App'
+    );
+    if (!added) {
+      res.status(409).json({ error: 'User sudah ada di blacklist' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  app.delete('/api/blacklist', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const body = req.body as { telegramId?: number | string };
+    const telegramId = Number(body.telegramId);
+    if (!Number.isFinite(telegramId) || telegramId <= 0) {
+      res.status(400).json({ error: 'ID Telegram wajib diisi' });
+      return;
+    }
+    const removed = await removeBlacklistCached(telegramId, 'user');
+    if (!removed) {
+      res.status(404).json({ error: 'User tidak ada di blacklist' });
+      return;
+    }
     res.json({ ok: true });
   });
 
