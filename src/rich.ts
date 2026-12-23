@@ -90,7 +90,6 @@ export function statusRichHtml(input: RichStatusInput): string {
     '<tg-button-row align="center">',
     `  ${miniAppButton(input.lang, input.webAppUrl)}`,
     `  ${refreshButton(input.lang)}`,
-    `  ${languageButton(input.lang)}`,
     '</tg-button-row>',
   ].join('\n');
 }
