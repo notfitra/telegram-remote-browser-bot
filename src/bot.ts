@@ -5,6 +5,7 @@ import { getSystemStats } from './systemStats';
 import { t, type Lang } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import { escapeHtml } from './html';
+import { BOT_MESSAGE_OPTIONS } from './telegramOptions';
 import {
   languageMenuRich,
   langChangedRich,
@@ -23,6 +24,16 @@ async function langFor(ctx: Context): Promise<Lang> {
     console.error('[i18n] getUserLanguage failed:', err);
     return 'en';
   }
+}
+
+type ReplyExtra = Parameters<Context['reply']>[1];
+
+async function replyProtected(
+  ctx: Context,
+  text: string,
+  extra?: ReplyExtra
+) {
+  return ctx.reply(text, { ...extra, ...BOT_MESSAGE_OPTIONS });
 }
 
 export function createBot(
@@ -44,7 +55,10 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
 
-    await ctx.replyWithRichMessage({ html: startRichHtml(lang, webAppUrl) });
+    await ctx.replyWithRichMessage(
+      { html: startRichHtml(lang, webAppUrl) },
+      BOT_MESSAGE_OPTIONS
+    );
   });
 
   bot.callbackQuery('lang_menu', async (ctx) => {
@@ -95,7 +109,7 @@ export function createBot(
     const lang = await langFor(ctx);
     const channel = ctx.match?.trim();
     if (!channel) {
-      await ctx.reply(
+      await replyProtected(ctx,
         `${escapeHtml(t(lang, 'watch.usageLead'))}\n/watch CHANNEL`,
         {
           parse_mode: 'HTML',
@@ -106,7 +120,7 @@ export function createBot(
     }
 
     const safeChannel = escapeHtml(channel);
-    await ctx.reply(
+    await replyProtected(ctx,
       t(lang, 'watch.opening', { channel: safeChannel }),
       {
         parse_mode: 'HTML',
@@ -121,7 +135,7 @@ export function createBot(
         ctx.from.username
       );
       const safeTarget = escapeHtml(state.channelName || channel);
-      await ctx.reply(
+      await replyProtected(ctx,
         t(lang, 'watch.success', { target: safeTarget }),
         {
           parse_mode: 'HTML',
@@ -130,7 +144,7 @@ export function createBot(
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(
+      await replyProtected(ctx,
         t(lang, 'watch.error', { error: escapeHtml(msg) }),
         {
           link_preview_options: { is_disabled: true },
@@ -144,7 +158,7 @@ export function createBot(
     const lang = await langFor(ctx);
     const token = ctx.match?.trim();
     if (!token) {
-      await ctx.reply(
+      await replyProtected(ctx,
         `${escapeHtml(t(lang, 'token.usageLead'))}\n/token AUTH_TOKEN`,
         {
           parse_mode: 'HTML',
@@ -154,18 +168,18 @@ export function createBot(
       return;
     }
 
-    await ctx.reply(t(lang, 'token.installing'), {
+    await replyProtected(ctx, t(lang, 'token.installing'), {
       link_preview_options: { is_disabled: true },
     });
     try {
       await browserManager.setTwitchAuthToken(ctx.from.id, token);
-      await ctx.reply(t(lang, 'token.success'), {
+      await replyProtected(ctx, t(lang, 'token.success'), {
         parse_mode: 'HTML',
         link_preview_options: { is_disabled: true },
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(t(lang, 'token.error', { error: escapeHtml(msg) }), {
+      await replyProtected(ctx, t(lang, 'token.error', { error: escapeHtml(msg) }), {
         link_preview_options: { is_disabled: true },
       });
     }
@@ -176,7 +190,7 @@ export function createBot(
     const lang = await langFor(ctx);
     const match = ctx.match?.trim();
     if (!match) {
-      await ctx.reply(
+      await replyProtected(ctx,
         [
           `<b>${escapeHtml(t(lang, 'cookie.usageLead'))} /cookie URL COOKIE</b>`,
           '',
@@ -192,7 +206,7 @@ export function createBot(
 
     const firstSpace = match.indexOf(' ');
     if (firstSpace === -1) {
-      await ctx.reply(
+      await replyProtected(ctx,
         [
           escapeHtml(t(lang, 'errors.invalidCookie')),
           '',
@@ -209,7 +223,7 @@ export function createBot(
     const url = match.substring(0, firstSpace).trim();
     const cookieData = match.substring(firstSpace + 1).trim();
 
-    await ctx.reply(
+    await replyProtected(ctx,
       t(lang, 'cookie.installing', { url: escapeHtml(url) }),
       {
         parse_mode: 'HTML',
@@ -223,7 +237,7 @@ export function createBot(
         url,
         cookieData
       );
-      await ctx.reply(
+      await replyProtected(ctx,
         t(lang, 'cookie.success', { url: escapeHtml(state.currentUrl) }),
         {
           parse_mode: 'HTML',
@@ -232,7 +246,7 @@ export function createBot(
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(
+      await replyProtected(ctx,
         t(lang, 'cookie.error', { error: escapeHtml(msg) }),
         {
           link_preview_options: { is_disabled: true },
@@ -246,7 +260,7 @@ export function createBot(
     const lang = await langFor(ctx);
     const url = ctx.match?.trim();
     if (!url) {
-      await ctx.reply(
+      await replyProtected(ctx,
         `${escapeHtml(t(lang, 'open.usageLead'))}\n/open URL`,
         {
           parse_mode: 'HTML',
@@ -256,7 +270,7 @@ export function createBot(
       return;
     }
 
-    await ctx.reply(
+    await replyProtected(ctx,
       t(lang, 'open.opening', { url: escapeHtml(url) }),
       {
         parse_mode: 'HTML',
@@ -269,7 +283,7 @@ export function createBot(
         username: ctx.from.username,
         watchInBackground: true,
       });
-      await ctx.reply(
+      await replyProtected(ctx,
         t(lang, 'open.success', { url: escapeHtml(state.currentUrl) }),
         {
           parse_mode: 'HTML',
@@ -278,7 +292,7 @@ export function createBot(
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      await ctx.reply(
+      await replyProtected(ctx,
         t(lang, 'open.error', { error: escapeHtml(msg) }),
         {
           link_preview_options: { is_disabled: true },
@@ -300,7 +314,10 @@ export function createBot(
       webAppUrl,
     };
 
-    await ctx.replyWithRichMessage({ html: statusRichHtml(input) });
+    await ctx.replyWithRichMessage(
+      { html: statusRichHtml(input) },
+      BOT_MESSAGE_OPTIONS
+    );
   });
 
   bot.callbackQuery('status_refresh', async (ctx) => {
@@ -326,14 +343,20 @@ export function createBot(
   bot.command('rich', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-    await ctx.replyWithRichMessage({ html: richDemoHtml(lang, webAppUrl) });
+    await ctx.replyWithRichMessage(
+      { html: richDemoHtml(lang, webAppUrl) },
+      BOT_MESSAGE_OPTIONS
+    );
   });
 
   bot.command(['usage', 'stats'], async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     const stats = await getSystemStats(browserManager.getActiveSessionCount());
-    await ctx.replyWithRichMessage({ html: usageRichHtml(lang, stats) });
+    await ctx.replyWithRichMessage(
+      { html: usageRichHtml(lang, stats) },
+      BOT_MESSAGE_OPTIONS
+    );
   });
 
   bot.command('stop', async (ctx) => {
@@ -343,7 +366,7 @@ export function createBot(
     const reason = state.lastError
       ? t(lang, 'stop.reason', { reason: escapeHtml(state.lastError) })
       : '';
-    await ctx.reply(
+    await replyProtected(ctx,
       t(lang, 'stop.success') + reason,
       {
         link_preview_options: { is_disabled: true },
@@ -355,7 +378,7 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     const result = await browserManager.logoutAndPurge(ctx.from.id, true);
-    await ctx.reply(
+    await replyProtected(ctx,
       [
         `<b>${escapeHtml(t(lang, 'logout.success'))}</b>`,
         `• ${escapeHtml(t(lang, 'logout.browserClosed'))}`,
