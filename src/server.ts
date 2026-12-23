@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express, { NextFunction, Request, Response } from 'express';
-import { createProxyMiddleware } from 'http-proxy-middleware';
 import { Bot, webhookCallback } from 'grammy';
 import { BrowserManager } from './browserManager';
 import { DisplayManager } from './displayManager';
@@ -156,7 +155,7 @@ export function verifyVncAuth(
   return extractTelegramIdFromRequest(req, botToken, allowedIds) !== null;
 }
 
-export function createServer(
+export async function createServer(
   botToken: string,
   browserManager: BrowserManager,
   displayManager: DisplayManager,
@@ -187,6 +186,8 @@ export function createServer(
   } else {
     app.use('/api/telegram/webhook', webhookCallback(bot, 'express', 'throw', 30_000));
   }
+
+  const { createProxyMiddleware } = await import('http-proxy-middleware');
 
   const vncProxy = createProxyMiddleware({
     target: 'http://127.0.0.1:6080',
