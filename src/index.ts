@@ -59,7 +59,7 @@ async function main() {
   // Buat secret token 32 karakter untuk verifikasi update Telegram webhook
   const webhookSecret = crypto.createHash('sha256').update(botToken).digest('hex').substring(0, 32);
 
-  const { app } = createServer(botToken, browserManager, displayManager, allowedIds, bot, webhookSecret);
+  const { app } = await createServer(botToken, browserManager, displayManager, allowedIds, bot, webhookSecret);
   const server = http.createServer(app);
 
   // Dukung upgrade WebSocket untuk noVNC (/novnc/websockify) terisolasi per Telegram ID
