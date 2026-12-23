@@ -8,6 +8,7 @@ import { createBot } from './bot';
 import { closeDb, connectDb, getUserLanguage } from './db';
 import { createServer, extractTelegramIdFromRequest } from './server';
 import { t } from './i18n';
+import { BOT_MESSAGE_OPTIONS } from './telegramOptions';
 
 function getRequiredEnv(name: string): string {
   const val = process.env[name]?.trim();
@@ -48,7 +49,7 @@ async function main() {
   browserManager.setNotifier(async (telegramId, key, params) => {
     try {
       const lang = await getUserLanguage(telegramId);
-      await bot.api.sendMessage(telegramId, t(lang, key, params));
+      await bot.api.sendMessage(telegramId, t(lang, key, params), BOT_MESSAGE_OPTIONS);
     } catch (err: unknown) {
       console.error('[Notify] Gagal kirim notifikasi:', err);
     }
