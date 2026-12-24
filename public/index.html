@@ -917,6 +917,132 @@
       margin-bottom: 0;
     }
 
+    .revenue-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .revenue-stat {
+      padding: 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      background: var(--glass);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    .revenue-stat span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .revenue-stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .revenue-stat.income strong {
+      color: #6ee7b7;
+    }
+
+    .revenue-stat.outcome strong {
+      color: #fda4af;
+    }
+
+    .revenue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .revenue-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .revenue-icon {
+      display: grid;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .revenue-row.in .revenue-icon {
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .revenue-row.out .revenue-icon {
+      color: #fda4af;
+      background: rgba(251, 113, 133, 0.12);
+    }
+
+    .revenue-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .revenue-main strong {
+      display: block;
+      color: var(--text);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .revenue-main div {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .revenue-date {
+      font-size: 10px;
+    }
+
+    .revenue-amount {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .revenue-amount.in {
+      color: #6ee7b7;
+    }
+
+    .revenue-amount.out {
+      color: #fda4af;
+    }
+
+    .revenue-row .btn {
+      padding: 6px 8px;
+      font-size: 10px;
+    }
+
+    .revenue-empty {
+      padding: 18px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -1076,6 +1202,12 @@
           <span class="home-card-title">Allowed Users</span>
           <span class="home-card-desc">Manage users allowed to use the bot.</span>
         </button>
+
+        <button id="card-revenue" class="home-card admin-card" onclick="switchView('revenue')" style="display:none">
+          <span class="home-card-icon">💰</span>
+          <span class="home-card-title">Revenue</span>
+          <span class="home-card-desc">View Star income/outcome and refunds.</span>
+        </button>
       </div>
 
       <div class="panel-card">
@@ -1166,7 +1298,36 @@
       <div id="plan-list" class="plan-grid"></div>
     </section>
 
-    <!-- VIEW 4: REMOTE BROWSER (noVNC) -->
+    <!-- VIEW 4: REVENUE -->
+    <section id="view-revenue" class="view">
+      <div class="header-bar">
+        <div class="header-title">Revenue</div>
+        <button class="btn secondary" onclick="switchView('dashboard')" data-i18n="common.back">Back</button>
+      </div>
+
+      <div class="revenue-summary">
+        <div class="revenue-stat income">
+          <span>Income</span>
+          <strong id="revenue-income">-</strong>
+        </div>
+        <div class="revenue-stat outcome">
+          <span>Outcome</span>
+          <strong id="revenue-outcome">-</strong>
+        </div>
+        <div class="revenue-stat balance">
+          <span>Balance</span>
+          <strong id="revenue-balance">-</strong>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="card-label">Star Transactions</div>
+        <div class="card-sub">100 transaksi terbaru dari Telegram Stars. Refund hanya untuk transaksi masuk dari user.</div>
+        <div id="revenue-list" class="revenue-list">Loading...</div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: REMOTE BROWSER (noVNC) -->
   <section id="view-browser" class="view">
     <div class="header-bar">
       <div class="header-title" data-i18n="mini.browserScreen">Browser Screen</div>
@@ -1382,6 +1543,10 @@
         loadPlansView();
       }
 
+      if (name === 'revenue') {
+        fetchRevenue();
+      }
+
       if (name === 'allowed') {
         fetchAllowed();
       }
@@ -1414,9 +1579,11 @@
         const canManage = Boolean(data.canManage);
         const cardBlacklist = document.getElementById('card-blacklist');
         const cardAllowed = document.getElementById('card-allowed');
+        const cardRevenue = document.getElementById('card-revenue');
         if (cardBlacklist) cardBlacklist.style.display = canManage ? '' : 'none';
         if (cardAllowed) cardAllowed.style.display = canManage ? '' : 'none';
-        if (!canManage && (currentView === 'allowed' || currentView === 'blacklist')) {
+        if (cardRevenue) cardRevenue.style.display = canManage ? '' : 'none';
+        if (!canManage && (currentView === 'allowed' || currentView === 'blacklist' || currentView === 'revenue')) {
           switchView('dashboard');
         }
         const live = data.live;
@@ -1655,6 +1822,77 @@
     });
 
     document.getElementById('plan-cancel-edit')?.addEventListener('click', cancelEditPlan);
+
+    function formatStars(value) {
+      return Number(value || 0).toLocaleString('id-ID', {
+        maximumFractionDigits: 3,
+      });
+    }
+
+    async function fetchRevenue() {
+      try {
+        const data = await api('/api/revenue?limit=100&offset=0');
+        renderRevenue(data);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderRevenue(data) {
+      const summary = data.summary || { incomeStars: 0, outcomeStars: 0, balanceStars: 0 };
+      document.getElementById('revenue-income').textContent = `${formatStars(summary.incomeStars)} ⭐`;
+      document.getElementById('revenue-outcome').textContent = `${formatStars(summary.outcomeStars)} ⭐`;
+      document.getElementById('revenue-balance').textContent = `${formatStars(summary.balanceStars)} ⭐`;
+
+      const container = document.getElementById('revenue-list');
+      if (!data.transactions.length) {
+        container.innerHTML = '<div class="revenue-empty">Belum ada transaksi Star.</div>';
+        return;
+      }
+
+      container.innerHTML = data.transactions
+        .map((tx) => {
+          const direction = tx.direction === 'in' ? 'in' : 'out';
+          const canRefund = direction === 'in' && tx.telegramId;
+          const date = new Date(tx.date * 1000).toLocaleString('id-ID');
+          return `
+            <div class="revenue-row ${direction}">
+              <div class="revenue-icon">${direction === 'in' ? '⬇' : '⬆'}</div>
+              <div class="revenue-main">
+                <strong>${escapeHtml(tx.partner)}</strong>
+                <div>${direction === 'in' ? 'Income' : 'Outcome'}${
+                  tx.telegramId ? ` • user ${tx.telegramId}` : ''
+                }</div>
+                <div class="revenue-date">${escapeHtml(date)}</div>
+              </div>
+              <div class="revenue-amount ${direction}">${
+                direction === 'in' ? '+' : ''
+              }${formatStars(tx.amountStars)} ⭐</div>
+              ${
+                canRefund
+                  ? `<button class="btn danger" onclick="refundTransaction(${tx.telegramId}, '${escapeAttr(tx.id)}')">Refund</button>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function refundTransaction(telegramId, chargeId) {
+      if (!window.confirm(`Refund ${chargeId} untuk user ${telegramId}?`)) return;
+
+      try {
+        await api('/api/revenue/refund', {
+          method: 'POST',
+          body: JSON.stringify({ telegramId, telegramPaymentChargeId: chargeId }),
+        });
+        showToast('Refund berhasil.');
+        await fetchRevenue();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
 
     function renderBookmarks(items) {
       const container = document.getElementById('bookmark-list');

@@ -626,6 +626,34 @@ function parsePlanInput(
   return out as PlanInput;
 }
 
+function describePartner(partner: any): string {
+  if (!partner) return 'Unknown';
+  switch (partner.type) {
+    case 'user':
+      return partner.user?.username
+        ? `@${partner.user.username}`
+        : partner.user?.first_name
+          ? partner.user.first_name
+          : `User ${partner.user?.id ?? ''}`;
+    case 'chat':
+      return partner.chat?.title || partner.chat?.username || `Chat ${partner.chat?.id ?? ''}`;
+    case 'fragment':
+      return 'Fragment';
+    case 'affiliate_program':
+      return 'Affiliate program';
+    case 'telegram_ads':
+      return 'Telegram Ads';
+    case 'telegram_api':
+      return 'Telegram API';
+    default:
+      return 'Other';
+  }
+}
+
+function roundStars(value: number): number {
+  return Math.round(value * 1_000_000_000) / 1_000_000_000;
+}
+
   app.get('/api/plans', requireTgAuth, async (req: AuthenticatedRequest, res) => {
     const canManage =
       req.tgUser!.role === 'owner' || req.tgUser!.role === 'sudo';
@@ -648,6 +676,79 @@ function parsePlanInput(
           }
         : null,
     });
+  });
+
+  app.get('/api/revenue', requireTgAuth, requireManage, async (req, res) => {
+    try {
+      const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 100));
+      const offset = Math.max(0, Number(req.query.offset) || 0);
+      const data = await bot.api.getStarTransactions({ limit, offset });
+
+      const transactions = data.transactions.map((tx) => {
+        const incoming = Boolean(tx.source);
+        const partner = incoming
+          ? describePartner(tx.source)
+          : describePartner(tx.receiver);
+        const telegramId =
+          incoming && tx.source?.type === 'user' ? tx.source.user.id : undefined;
+
+        return {
+          id: tx.id,
+          direction: incoming ? 'in' : 'out',
+          amountStars: roundStars(
+            tx.amount + (tx.nanostar_amount ?? 0) / 1_000_000_000
+          ),
+          partner,
+          telegramId,
+          date: tx.date,
+        };
+      });
+
+      const incomeStars = roundStars(
+        transactions
+          .filter((tx) => tx.direction === 'in')
+          .reduce((sum, tx) => sum + tx.amountStars, 0)
+      );
+      const outcomeStars = roundStars(
+        transactions
+          .filter((tx) => tx.direction === 'out')
+          .reduce((sum, tx) => sum + tx.amountStars, 0)
+      );
+
+      res.json({
+        transactions,
+        summary: {
+          incomeStars,
+          outcomeStars,
+          balanceStars: roundStars(incomeStars - outcomeStars),
+        },
+        limit,
+        offset,
+      });
+    } catch (err) {
+      console.error('[Revenue] Gagal ambil transaksi Stars:', err);
+      res.status(500).json({ error: 'Gagal mengambil transaksi Stars' });
+    }
+  });
+
+  app.post('/api/revenue/refund', requireTgAuth, requireManage, async (req, res) => {
+    const telegramId = Number((req.body as { telegramId?: number })?.telegramId);
+    const chargeId = String(
+      (req.body as { telegramPaymentChargeId?: string })?.telegramPaymentChargeId ?? ''
+    ).trim();
+
+    if (!Number.isInteger(telegramId) || telegramId <= 0 || !chargeId) {
+      res.status(400).json({ error: 'ID user dan ID charge wajib diisi' });
+      return;
+    }
+
+    try {
+      await bot.api.refundStarPayment(telegramId, chargeId);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('[Revenue] Gagal refund:', err);
+      res.status(500).json({ error: 'Gagal melakukan refund Telegram Stars' });
+    }
   });
 
   app.post('/api/plans', requireTgAuth, requireManage, async (req, res) => {
