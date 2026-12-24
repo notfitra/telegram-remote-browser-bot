@@ -3,7 +3,9 @@ import { addBlacklistCached, isBlacklistedCached } from './blacklistCache';
 import { getRole } from './accessControl';
 import { BrowserManager } from './browserManager';
 import {
+  getPlan,
   getWatchSession,
+  grantSubscription,
   getUserLanguage,
   setUserLanguage,
 } from './db';
@@ -40,6 +42,33 @@ async function blacklistUser(
     await addBlacklistCached(telegramId, 'user', note);
   } catch (err) {
     console.error('[Blacklist] Gagal menambahkan user:', err);
+  }
+}
+
+interface InvoicePayload {
+  v: number;
+  planId: string;
+  priceStars: number;
+  durationDays: number;
+  telegramId: number;
+}
+
+function parseInvoicePayload(payload: string): InvoicePayload | null {
+  try {
+    const data = JSON.parse(payload) as Partial<InvoicePayload>;
+    if (
+      data.v !== 1 ||
+      typeof data.planId !== 'string' ||
+      !data.planId ||
+      !Number.isInteger(data.priceStars) ||
+      !Number.isInteger(data.durationDays) ||
+      !Number.isInteger(data.telegramId)
+    ) {
+      return null;
+    }
+    return data as InvoicePayload;
+  } catch {
+    return null;
   }
 }
 
@@ -530,6 +559,66 @@ export function createBot(
         link_preview_options: { is_disabled: true },
       }
     );
+  });
+
+  bot.on('pre_checkout_query', async (ctx) => {
+    const query = ctx.preCheckoutQuery;
+    try {
+      const payload = parseInvoicePayload(query.invoice_payload);
+      if (
+        !payload ||
+        payload.telegramId !== query.from.id ||
+        !(await getPlan(payload.planId))
+      ) {
+        await ctx.answerPreCheckoutQuery(false);
+        return;
+      }
+
+      const plan = await getPlan(payload.planId);
+      if (
+        !plan ||
+        !plan.active ||
+        plan.priceStars !== payload.priceStars ||
+        plan.durationDays !== payload.durationDays
+      ) {
+        await ctx.answerPreCheckoutQuery(false);
+        return;
+      }
+
+      await ctx.answerPreCheckoutQuery(true);
+    } catch (err) {
+      console.error('[Payment] Gagal cek pre-checkout:', err);
+      await ctx.answerPreCheckoutQuery(false).catch(() => {});
+    }
+  });
+
+  bot.on('message', async (ctx) => {
+    const payment = ctx.message?.successful_payment;
+    if (!payment) return;
+
+    try {
+      if (payment.currency !== 'XTR') return;
+      const payload = parseInvoicePayload(payment.invoice_payload);
+      if (!payload || !ctx.from || payload.telegramId !== ctx.from.id) return;
+      if (payment.total_amount !== payload.priceStars) return;
+
+      const plan = await getPlan(payload.planId);
+      const subscription = await grantSubscription({
+        telegramId: ctx.from.id,
+        planId: payload.planId,
+        planName: plan?.name ?? 'Plan',
+        priceStars: payload.priceStars,
+        durationDays: payload.durationDays,
+        paymentChargeId: payment.telegram_payment_charge_id,
+      });
+
+      await ctx.reply(
+        `✅ Pembayaran diterima.\nPlan: ${plan?.name ?? 'Plan'}\nDurasi: ${payload.durationDays} hari\nBerlaku sampai: ${subscription.expiresAt.toISOString()}`,
+        { link_preview_options: { is_disabled: true } }
+      );
+    } catch (err) {
+      console.error('[Payment] Gagal memberi akses:', err);
+    }
   });
 
   bot.catch((err) => {

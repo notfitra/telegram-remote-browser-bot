@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import {
   Collection,
   Db,
@@ -5,9 +6,11 @@ import {
   MongoServerError,
 } from 'mongodb';
 import {
-  BlacklistDoc,
   AllowedUserDoc,
+  BlacklistDoc,
+  PlanDoc,
   SavedBookmarkDoc,
+  SubscriptionDoc,
   WatchSessionDoc,
 } from './types';
 import type { Lang } from './i18n/types';
@@ -36,6 +39,10 @@ export async function connectDb(uri: string): Promise<Db> {
     { unique: true }
   );
   await db.collection('users').createIndex({ telegramId: 1 }, { unique: true });
+  await db.collection<AllowedUserDoc>('allowed_users').createIndex({ telegramId: 1 }, { unique: true });
+  await db.collection<PlanDoc>('plans').createIndex({ active: 1, createdAt: -1 });
+  await db.collection<SubscriptionDoc>('subscriptions').createIndex({ telegramId: 1, expiresAt: -1 });
+  await db.collection<SubscriptionDoc>('subscriptions').createIndex({ paymentChargeId: 1 }, { unique: true });
   await db.collection<BlacklistDoc>('blacklist').createIndex(
     { telegramId: 1, type: 1 },
     { unique: true }
@@ -78,6 +85,16 @@ function getBlacklistCollection(): Collection<BlacklistDoc> {
 function getAllowedCollection(): Collection<AllowedUserDoc> {
   if (!db) throw new Error('Database belum terhubung');
   return db.collection<AllowedUserDoc>('allowed_users');
+}
+
+function getPlansCollection(): Collection<PlanDoc> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection<PlanDoc>('plans');
+}
+
+function getSubscriptionsCollection(): Collection<SubscriptionDoc> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection<SubscriptionDoc>('subscriptions');
 }
 
 function getSettingsCollection(): Collection<{
@@ -320,6 +337,109 @@ export async function setMeta(key: string, value: unknown): Promise<void> {
     { $set: { value, updatedAt: new Date() } },
     { upsert: true }
   );
+}
+
+export async function grantSubscription(input: {
+  telegramId: number;
+  planId: string;
+  planName: string;
+  priceStars: number;
+  durationDays: number;
+  paymentChargeId: string;
+}): Promise<SubscriptionDoc> {
+  const existingByCharge = await getSubscriptionsCollection().findOne({
+    paymentChargeId: input.paymentChargeId,
+  });
+  if (existingByCharge) return existingByCharge;
+
+  const existing = await getActiveSubscription(input.telegramId);
+  const now = new Date();
+  const active = existing && existing.expiresAt.getTime() > now.getTime();
+  const startedAt = active ? existing.startedAt : now;
+  const base = active ? existing.expiresAt : now;
+  const expiresAt = new Date(
+    base.getTime() + input.durationDays * 24 * 60 * 60 * 1000
+  );
+  const doc: SubscriptionDoc = {
+    _id: crypto.randomUUID(),
+    telegramId: input.telegramId,
+    planId: input.planId,
+    planName: input.planName,
+    priceStars: input.priceStars,
+    durationDays: input.durationDays,
+    startedAt,
+    expiresAt,
+    paymentChargeId: input.paymentChargeId,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+  };
+
+  await getSubscriptionsCollection().insertOne(doc);
+  return doc;
+}
+
+export async function getActiveSubscription(
+  telegramId: number
+): Promise<SubscriptionDoc | null> {
+  return getSubscriptionsCollection().findOne(
+    { telegramId, expiresAt: { $gt: new Date() } },
+    { sort: { expiresAt: -1 } }
+  );
+}
+
+export async function getSubscriptionByChargeId(
+  paymentChargeId: string
+): Promise<SubscriptionDoc | null> {
+  return getSubscriptionsCollection().findOne({ paymentChargeId });
+}
+
+export async function createPlan(input: {
+  name: string;
+  description?: string | null;
+  priceStars: number;
+  durationDays: number;
+  active?: boolean;
+}): Promise<PlanDoc> {
+  const now = new Date();
+  const doc: PlanDoc = {
+    _id: crypto.randomUUID(),
+    name: input.name,
+    description: input.description ?? null,
+    priceStars: input.priceStars,
+    durationDays: input.durationDays,
+    active: input.active ?? true,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await getPlansCollection().insertOne(doc);
+  return doc;
+}
+
+export async function listPlans(includeInactive = false): Promise<PlanDoc[]> {
+  return getPlansCollection()
+    .find(includeInactive ? {} : { active: true })
+    .sort({ createdAt: -1 })
+    .toArray();
+}
+
+export async function getPlan(planId: string): Promise<PlanDoc | null> {
+  return getPlansCollection().findOne({ _id: planId });
+}
+
+export async function updatePlan(
+  planId: string,
+  patch: Partial<Pick<PlanDoc, 'name' | 'description' | 'priceStars' | 'durationDays' | 'active'>>
+): Promise<PlanDoc | null> {
+  const doc = await getPlansCollection().findOneAndUpdate(
+    { _id: planId },
+    { $set: { ...patch, updatedAt: new Date() } },
+    { returnDocument: 'after' }
+  );
+  return (doc as PlanDoc | null) ?? null;
+}
+
+export async function deletePlan(planId: string): Promise<boolean> {
+  return (await getPlansCollection().deleteOne({ _id: planId })).deletedCount > 0;
 }
 
 export async function closeDb(): Promise<void> {
