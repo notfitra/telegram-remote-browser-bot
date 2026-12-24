@@ -829,10 +829,6 @@ function roundStars(value: number): number {
     }
   });
 
-  app.get('/browser', (_req, res) => {
-    res.sendFile(path.join(process.cwd(), 'public/index.html'));
-  });
-
   app.use(express.static(path.join(process.cwd(), 'public')));
 
   return { app, vncProxy };

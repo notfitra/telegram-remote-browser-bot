@@ -479,7 +479,7 @@ export function createBot(
       lang,
       state: live,
       session: dbDoc,
-      webAppUrl,
+      miniAppUrl,
     };
 
     await ctx.replyWithRichMessage(
@@ -500,7 +500,7 @@ export function createBot(
           lang,
           state: live,
           session: dbDoc,
-          webAppUrl,
+          miniAppUrl,
         }),
       });
     } catch (err) {
