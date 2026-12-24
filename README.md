@@ -86,12 +86,12 @@ Useful commands:
 | `/open <url>` | Open a website in the background. |
 | `/token <auth_token>` | Log in to Twitch quickly with an auth token. |
 | `/cookie <url> <cookie>` | Log in to a site with cookies or cookie JSON. |
-| `/status` | Show the current browser/session status. |
-| `/usage` | Show server CPU, RAM, storage, process, and uptime. |
+| `/status` | Show current browser/session status, with a button that opens the browser view directly. |
+| `/usage` | Show a Usage prompt; pressing it edits the message to server CPU, RAM, storage, process, and uptime. A Back button returns to the prompt. |
 | `/stop` | Stop watching; the saved login profile stays. |
 | `/logout` | Log out and delete the browser profile/data. |
 
-The `/start` menu has buttons for the Mini App and language. `/status` has buttons for the Mini App and refresh.
+The `/start` menu has buttons for the Mini App and language. `/status` has buttons for the browser view and refresh; `/usage` uses a Usage button that edits the message into the usage output, plus a Back button.
 
 ## Languages
 

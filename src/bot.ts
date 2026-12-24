@@ -20,6 +20,7 @@ import {
   richDemoHtml,
   startRichHtml,
   statusRichHtml,
+  usagePromptRich,
   usageRichHtml,
   type RichStatusInput,
 } from './rich';
@@ -478,7 +479,7 @@ export function createBot(
       lang,
       state: live,
       session: dbDoc,
-      miniAppUrl,
+      webAppUrl,
     };
 
     await ctx.replyWithRichMessage(
@@ -499,7 +500,7 @@ export function createBot(
           lang,
           state: live,
           session: dbDoc,
-          miniAppUrl,
+          webAppUrl,
         }),
       });
     } catch (err) {
@@ -519,11 +520,37 @@ export function createBot(
   bot.command(['usage', 'stats'], async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-    const stats = await getSystemStats(browserManager.getActiveSessionCount());
     await ctx.replyWithRichMessage(
-      { html: usageRichHtml(lang, stats) },
+      { html: usagePromptRich(lang) },
       BOT_MESSAGE_OPTIONS
     );
+  });
+
+  bot.callbackQuery('usage_show', async (ctx) => {
+    if (!ctx.from) return;
+    await ctx.answerCallbackQuery();
+    try {
+      const lang = await langFor(ctx);
+      const stats = await getSystemStats(browserManager.getActiveSessionCount());
+      await ctx.editMessageText({ html: usageRichHtml(lang, stats) });
+    } catch (err) {
+      console.error('[usage_show] failed:', err);
+      await ctx.answerCallbackQuery({
+        text: 'Gagal mengambil usage',
+        show_alert: true,
+      });
+    }
+  });
+
+  bot.callbackQuery('usage_prompt', async (ctx) => {
+    if (!ctx.from) return;
+    await ctx.answerCallbackQuery();
+    try {
+      const lang = await langFor(ctx);
+      await ctx.editMessageText({ html: usagePromptRich(lang) });
+    } catch (err) {
+      console.error('[usage_prompt] failed:', err);
+    }
   });
 
   bot.command('stop', async (ctx) => {

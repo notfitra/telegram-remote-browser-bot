@@ -2184,9 +2184,14 @@
       return String(str).replace(/'/g, "\\'");
     }
 
-    loadI18n().then(() => {
+    const initialView = new URLSearchParams(window.location.search).get('view');
+
+    loadI18n().then(async () => {
       applyStaticText();
-      fetchStatus();
+      await fetchStatus();
+      if (initialView === 'browser') {
+        switchView('browser');
+      }
       setInterval(fetchStatus, 15000);
     });
   </script>
