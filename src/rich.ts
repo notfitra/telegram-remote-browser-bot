@@ -19,11 +19,11 @@ export interface RichStatusInput {
   lang: Lang;
   state: BrowserState;
   session: WatchSessionDoc | null;
-  webAppUrl: string;
+  miniAppUrl: string;
 }
 
-function miniAppButton(lang: Lang, webAppUrl: string): string {
-  return `<tg-button type="web_app" url="${escapeHtml(webAppUrl)}">${PREMIUM_MINI_APP} ${escapeHtml(
+function miniAppButton(lang: Lang, miniAppUrl: string): string {
+  return `<tg-button type="web_app" url="${escapeHtml(miniAppUrl)}">${PREMIUM_MINI_APP} ${escapeHtml(
     t(lang, 'statusCommand.openMiniApp')
   )}</tg-button>`;
 }
@@ -88,7 +88,7 @@ export function statusRichHtml(input: RichStatusInput): string {
     statusTable(input),
     '',
     '<tg-button-row align="center">',
-    `  ${miniAppButton(input.lang, input.webAppUrl)}`,
+    `  ${miniAppButton(input.lang, input.miniAppUrl)}`,
     `  ${refreshButton(input.lang)}`,
     '</tg-button-row>',
   ].join('\n');
@@ -130,7 +130,7 @@ export function usageRichHtml(lang: Lang, stats: SystemStats): string {
   ].join('\n');
 }
 
-export function startRichHtml(lang: Lang, webAppUrl: string): string {
+export function startRichHtml(lang: Lang, miniAppUrl: string): string {
   const steps = [
     t(lang, 'start.step1'),
     t(lang, 'start.step2'),
@@ -185,7 +185,7 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
     '</table>',
     '',
     '<tg-button-row align="center">',
-    `  ${miniAppButton(lang, webAppUrl)}`,
+    `  ${miniAppButton(lang, miniAppUrl)}`,
     '</tg-button-row>',
     '<tg-button-row align="center">',
     `  ${languageButton(lang)}`,
@@ -193,7 +193,7 @@ export function startRichHtml(lang: Lang, webAppUrl: string): string {
   ].join('\n');
 }
 
-export function richDemoHtml(lang: Lang, webAppUrl: string): string {
+export function richDemoHtml(lang: Lang, miniAppUrl: string): string {
   return [
     `<b>${escapeHtml(t(lang, 'statusCommand.title'))}</b>`,
     '',
@@ -214,7 +214,7 @@ export function richDemoHtml(lang: Lang, webAppUrl: string): string {
     '</details>',
     '',
     '<tg-button-row align="center">',
-    `  ${miniAppButton(lang, webAppUrl)}`,
+    `  ${miniAppButton(lang, miniAppUrl)}`,
     `  ${languageButton(lang)}`,
     '</tg-button-row>',
   ].join('\n');

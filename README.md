@@ -47,7 +47,8 @@ npm start
 Required or important environment variables:
 
 - `BOT_TOKEN` — token from @BotFather.
-- `WEBAPP_URL` — public HTTPS URL of the Mini App. It must be reachable from Telegram.
+- `WEBAPP_URL` — public HTTPS URL of the Mini App. It must be reachable from Telegram and is also used for the webhook/API.
+- `RICH_MINI_APP_URL` — URL used by the Mini App buttons in rich messages. Defaults to `WEBAPP_URL`. This may be the `https://t.me/<bot>/<app>` link from BotFather, while `WEBAPP_URL` stays the direct HTTPS host.
 - `PORT` — port for the web server (Mini App, API, and noVNC proxy).
 - `MONGODB_URI` — MongoDB connection string (local or Atlas).
 - `ALLOWED_TELEGRAM_IDS` — existing allowed Telegram IDs. This value is only read once to seed the database; after that, allowed users are managed in the Mini App.
