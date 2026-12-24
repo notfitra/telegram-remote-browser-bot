@@ -92,6 +92,7 @@ async function replyProtected(
 export function createBot(
   token: string,
   webAppUrl: string,
+  miniAppUrl: string,
   browserManager: BrowserManager
 ): Bot {
   const bot = new Bot(token);
@@ -193,7 +194,7 @@ export function createBot(
     const lang = await langFor(ctx);
 
     await ctx.replyWithRichMessage(
-      { html: startRichHtml(lang, webAppUrl) },
+      { html: startRichHtml(lang, miniAppUrl) },
       BOT_MESSAGE_OPTIONS
     );
   });
@@ -210,7 +211,7 @@ export function createBot(
     const lang = await langFor(ctx);
     await ctx.answerCallbackQuery();
     try {
-      await ctx.editMessageText({ html: startRichHtml(lang, webAppUrl) });
+      await ctx.editMessageText({ html: startRichHtml(lang, miniAppUrl) });
     } catch (err) {
       console.error('[start] failed:', err);
     }
@@ -448,7 +449,7 @@ export function createBot(
       lang,
       state: live,
       session: dbDoc,
-      webAppUrl,
+      miniAppUrl,
     };
 
     await ctx.replyWithRichMessage(
@@ -469,7 +470,7 @@ export function createBot(
           lang,
           state: live,
           session: dbDoc,
-          webAppUrl,
+          miniAppUrl,
         }),
       });
     } catch (err) {
@@ -481,7 +482,7 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     await ctx.replyWithRichMessage(
-      { html: richDemoHtml(lang, webAppUrl) },
+      { html: richDemoHtml(lang, miniAppUrl) },
       BOT_MESSAGE_OPTIONS
     );
   });
