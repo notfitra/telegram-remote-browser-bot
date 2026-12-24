@@ -665,6 +665,142 @@
       box-shadow: 0 14px 34px rgba(76, 92, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
+    .home-status {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      background: var(--glass);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    .home-status-main,
+    .home-status-side {
+      min-width: 0;
+    }
+
+    .home-status-label {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .home-status-value {
+      max-width: 100%;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .home-status-value.small {
+      max-width: 150px;
+      font-size: 12px;
+      white-space: normal;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .home-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.045));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .home-card:active {
+      transform: scale(0.98);
+    }
+
+    .home-card:focus-visible {
+      outline: 2px solid rgba(124, 92, 255, 0.9);
+      outline-offset: 2px;
+    }
+
+    .home-card.admin-card {
+      border-color: rgba(251, 113, 133, 0.38);
+      background:
+        linear-gradient(145deg, rgba(251, 113, 133, 0.16), rgba(255, 255, 255, 0.045));
+    }
+
+    .home-card-icon {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .home-card-title {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .home-card-desc {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .panel-card {
+      margin-top: 14px;
+      padding: 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+    }
+
+    .panel-card .input-row {
+      margin-bottom: 10px;
+    }
+
+    .view > .bento-card {
+      margin-bottom: 12px;
+    }
+
+    .view > .bento-card:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (min-width: 560px) {
+      .home-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -767,52 +903,77 @@
       </select>
     </div>
 
-    <!-- VIEW 1: DASHBOARD BENTO -->
+    <!-- VIEW 1: DASHBOARD GRID -->
     <section id="view-dashboard" class="view active">
-    <div class="header-bar">
-      <div class="header-title" data-i18n="common.dashboard">Dashboard</div>
-      <div class="status-pill">
-        <span id="status-dot" class="dot"></span>
-        <span id="status-label" data-i18n="mini.loading">Loading...</span>
+      <div class="header-bar">
+        <div class="header-title" data-i18n="common.dashboard">Dashboard</div>
+        <div class="status-pill">
+          <span id="status-dot" class="dot"></span>
+          <span id="status-label" data-i18n="mini.loading">Loading...</span>
+        </div>
       </div>
-    </div>
 
-    <div class="bento-grid">
+      <div class="home-status">
+        <div class="home-status-main">
+          <div class="home-status-label" data-i18n="mini.activeTarget">Target</div>
+          <div id="home-status-target" class="home-status-value">-</div>
+        </div>
+        <div class="home-status-side">
+          <div class="home-status-label" data-i18n="mini.heartbeat">Heartbeat</div>
+          <div id="home-status-hb" class="home-status-value small">-</div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <button class="home-card" onclick="switchView('browser')">
+          <span class="home-card-icon">🌐</span>
+          <span class="home-card-title" data-i18n="mini.browserScreen">Browser Screen</span>
+          <span class="home-card-desc">Remote browser for Twitch, Kick, YouTube, and more.</span>
+        </button>
+
+        <button class="home-card" onclick="switchView('sessions')">
+          <span class="home-card-icon">🗂️</span>
+          <span class="home-card-title" data-i18n="common.sessions">Sessions</span>
+          <span class="home-card-desc">History and saved bookmarks.</span>
+        </button>
+
+        <button class="home-card" onclick="switchView('twitch')">
+          <span class="home-card-icon">📺</span>
+          <span class="home-card-title">Twitch Drops</span>
+          <span class="home-card-desc" data-i18n="mini.twitchCardDesc">Watch a Twitch channel or log in with an auth-token.</span>
+        </button>
+
+        <button id="card-blacklist" class="home-card admin-card" onclick="switchView('blacklist')" style="display:none">
+          <span class="home-card-icon">🚫</span>
+          <span class="home-card-title" data-i18n="common.blacklist">Blacklist</span>
+          <span class="home-card-desc">Manage blocked Telegram users.</span>
+        </button>
+
+        <button id="card-allowed" class="home-card admin-card" onclick="switchView('allowed')" style="display:none">
+          <span class="home-card-icon">✅</span>
+          <span class="home-card-title">Allowed Users</span>
+          <span class="home-card-desc">Manage users allowed to use the bot.</span>
+        </button>
+      </div>
+
+      <div class="panel-card">
+        <div class="card-label" data-i18n="mini.sessionControls">Session & Privacy Controls</div>
+        <div class="input-row">
+          <button class="btn secondary" style="flex:1" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
+          <button class="btn secondary" onclick="stopWatch()" data-i18n="mini.stopWatching">Stop Watching</button>
+        </div>
+        <button class="btn danger" style="width:100%" onclick="logoutSession()" data-i18n="mini.logoutDeleteData">Logout & Delete Data (Server + MongoDB)</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TWITCH SETUP -->
+    <section id="view-twitch" class="view">
+      <div class="header-bar">
+        <div class="header-title">Twitch Drops</div>
+        <button class="btn secondary" onclick="switchView('dashboard')" data-i18n="common.back">Back</button>
+      </div>
+
       <div class="bento-card">
-        <div class="card-label" data-i18n="mini.activeTarget">Target</div>
-        <div id="active-target" class="card-value">-</div>
-      </div>
-
-      <div class="bento-card">
-        <div class="card-label" data-i18n="mini.heartbeat">Heartbeat</div>
-        <div id="last-heartbeat" class="card-value">-</div>
-      </div>
-
-      <div class="bento-card">
-        <div class="card-label" data-i18n="mini.ramServer">Server RAM</div>
-        <div id="sys-ram" class="card-value">-</div>
-        <div id="sys-ram-sub" class="card-sub">-</div>
-      </div>
-
-      <div class="bento-card">
-        <div class="card-label" data-i18n="mini.cpuServer">Server CPU</div>
-        <div id="sys-cpu" class="card-value">-</div>
-        <div id="sys-cpu-sub" class="card-sub">-</div>
-      </div>
-
-      <div class="bento-card">
-        <div class="card-label" data-i18n="mini.storageServer">Server Storage</div>
-        <div id="sys-disk" class="card-value">-</div>
-        <div id="sys-disk-sub" class="card-sub">-</div>
-      </div>
-
-      <div class="bento-card">
-        <div class="card-label" data-i18n="mini.activeSessions">Active Sessions</div>
-        <div id="sys-session" class="card-value">-</div>
-        <div id="sys-session-sub" class="card-sub">-</div>
-      </div>
-
-      <div class="bento-card span-2">
         <div class="card-label" data-i18n="mini.twitchCard">Twitch Drops Background Watch</div>
         <div class="card-sub" data-i18n="mini.twitchCardDesc">Enter a Twitch channel name. The server browser will keep watching even if you close this Mini App.</div>
         <div class="input-row">
@@ -821,7 +982,7 @@
         </div>
       </div>
 
-      <div class="bento-card span-2">
+      <div class="bento-card">
         <div class="card-label" data-i18n="mini.tokenCard">Instant Twitch Login via Auth-Token</div>
         <div class="card-sub" data-i18n="mini.tokenCardDesc">Alternative if the Twitch login form is blocked by datacenter IPs: paste your Twitch auth-token cookie here.</div>
         <div class="input-row">
@@ -830,8 +991,9 @@
         </div>
       </div>
 
-      <div class="bento-card span-2">
+      <div class="bento-card">
         <div class="card-label" data-i18n="mini.webCard">Open Free Website (Non-Twitch)</div>
+        <div class="card-sub">Open any website in the server browser, 24/7.</div>
         <div class="input-row">
           <input id="custom-url-input" type="url" data-i18n-placeholder="mini.webPlaceholder" placeholder="https://kick.com or another URL" />
           <button class="btn secondary" onclick="openCustomUrl()" data-i18n="common.open">Open</button>
@@ -847,19 +1009,9 @@
           <button class="quick-btn" onclick="quickOpen('https://www.youtube.com', true, true)" data-i18n="mini.quickYouTube">YouTube</button>
         </div>
       </div>
+    </section>
 
-      <div class="bento-card span-2">
-        <div class="card-label" data-i18n="mini.sessionControls">Session & Privacy Controls</div>
-        <div class="input-row">
-          <button class="btn secondary" style="flex:1" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
-          <button class="btn secondary" onclick="stopWatch()" data-i18n="mini.stopWatching">Stop Watching</button>
-        </div>
-        <button class="btn danger" style="width:100%" onclick="logoutSession()" data-i18n="mini.logoutDeleteData">Logout & Delete Data (Server + MongoDB)</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 2: REMOTE BROWSER (noVNC) -->
+    <!-- VIEW 3: REMOTE BROWSER (noVNC) -->
   <section id="view-browser" class="view">
     <div class="header-bar">
       <div class="header-title" data-i18n="mini.browserScreen">Browser Screen</div>
@@ -936,14 +1088,7 @@
     <div id="allowed-list" class="bookmark-list"></div>
   </section>
 
-    <!-- FLOATING PILL BOTTOM NAVIGATION -->
-    <nav class="bottom-pill-nav">
-      <button class="nav-pill active" data-view="dashboard" onclick="switchView('dashboard')" data-i18n="common.dashboard">Dashboard</button>
-      <button class="nav-pill" data-view="browser" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
-      <button class="nav-pill" data-view="sessions" onclick="switchView('sessions')" data-i18n="common.sessions">Sessions</button>
-      <button id="nav-blacklist" class="nav-pill" data-view="blacklist" onclick="switchView('blacklist')" data-i18n="common.blacklist" style="display:none">Blacklist</button>
-      <button id="nav-allowed" class="nav-pill" data-view="allowed" onclick="switchView('allowed')" style="display:none">Allowed</button>
-    </nav>
+    <!-- FLOATING PILL BOTTOM NAVIGATION DISABLED: grid cards are the navigation -->
   </div>
 
   <script>
@@ -954,8 +1099,6 @@
     if (!initData) {
       document.getElementById('lock-screen').style.display = 'flex';
       document.getElementById('app-root')?.remove();
-      const nav = document.querySelector('.bottom-pill-nav');
-      if (nav) nav.remove();
       throw new Error('Akses diblokir: Halaman hanya dapat dibuka melalui Telegram Mini App.');
     }
 
@@ -1070,10 +1213,6 @@
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
       document.getElementById(`view-${name}`).classList.add('active');
 
-      document.querySelectorAll('.nav-pill').forEach((p) => {
-        p.classList.toggle('active', p.dataset.view === name);
-      });
-
       if (name === 'browser') {
         if (!vncLoaded || !currentVncToken) {
           reloadVnc();
@@ -1110,10 +1249,10 @@
           currentVncToken = data.vncToken;
         }
         const canManage = Boolean(data.canManage);
-        const navAllowed = document.getElementById('nav-allowed');
-        const navBlacklist = document.getElementById('nav-blacklist');
-        if (navAllowed) navAllowed.style.display = canManage ? '' : 'none';
-        if (navBlacklist) navBlacklist.style.display = canManage ? '' : 'none';
+        const cardBlacklist = document.getElementById('card-blacklist');
+        const cardAllowed = document.getElementById('card-allowed');
+        if (cardBlacklist) cardBlacklist.style.display = canManage ? '' : 'none';
+        if (cardAllowed) cardAllowed.style.display = canManage ? '' : 'none';
         if (!canManage && (currentView === 'allowed' || currentView === 'blacklist')) {
           switchView('dashboard');
         }
@@ -1132,33 +1271,13 @@
                 : 'mini.idle';
         label.textContent = t(statusKey);
 
-        document.getElementById('active-target').textContent =
+        document.getElementById('home-status-target').textContent =
           live.channelName ? `twitch.tv/${live.channelName}` : (live.currentUrl || '-');
 
         const hb = data.dbSession?.lastHeartbeatAt
           ? new Date(data.dbSession.lastHeartbeatAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta' }) + ' UTC+7'
           : '-';
-        document.getElementById('last-heartbeat').textContent = hb;
-
-        if (data.system) {
-          document.getElementById('sys-ram').textContent = `${data.system.memUsagePercent}%`;
-          document.getElementById('sys-ram-sub').textContent =
-            `${data.system.memUsedMB} / ${data.system.memTotalMB} MB`;
-          document.getElementById('sys-cpu').textContent = `${data.system.cpuUsagePercent}%`;
-          document.getElementById('sys-cpu-sub').textContent =
-            `${data.system.cpuCores} core • load ${data.system.loadAvg1m}`;
-          if (document.getElementById('sys-disk')) {
-            document.getElementById('sys-disk').textContent = `${data.system.diskUsagePercent}%`;
-            document.getElementById('sys-disk-sub').textContent =
-              `${data.system.diskUsedGB} / ${data.system.diskTotalGB} GB`;
-          }
-          if (document.getElementById('sys-session')) {
-            document.getElementById('sys-session').textContent =
-              `${data.system.activeBrowserSessions}`;
-            const m = Math.floor(data.system.uptimeSeconds / 60);
-            document.getElementById('sys-session-sub').textContent = `${m}m`;
-          }
-        }
+        document.getElementById('home-status-hb').textContent = hb;
 
         renderBookmarks(data.bookmarks || []);
       } catch (err) {
@@ -1172,8 +1291,6 @@
             </div>
           `;
           document.getElementById('app-root').style.display = 'none';
-          const nav = document.querySelector('.bottom-pill-nav');
-          if (nav) nav.style.display = 'none';
           return;
         }
         showToast(err.message);
