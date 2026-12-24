@@ -65,6 +65,12 @@ Mini App pages are intended to be opened inside Telegram. They reject direct bro
 - Access is granted only after `successful_payment`; the subscription is stored with an expiry and extended on renewal.
 - Deleting a plan does not delete existing subscription records.
 
+## Revenue / Stars
+
+- Owner/sudo can open **Revenue** in the Mini App to see income, outcome, and balance from `getStarTransactions`.
+- Income is incoming Stars (e.g. user invoice payments); outcome is outgoing Stars (e.g. refunds and Fragment withdrawals).
+- Incoming user transactions have a **Refund** button that calls `refundStarPayment`.
+
 ## Using the bot
 
 1. Open the bot in Telegram and send `/start`.
