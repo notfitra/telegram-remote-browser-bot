@@ -2184,9 +2184,10 @@
       return String(str).replace(/'/g, "\\'");
     }
 
-    const initialView =
-      new URLSearchParams(window.location.search).get('view') ||
-      (window.location.pathname.endsWith('/browser') ? 'browser' : null);
+    const params = new URLSearchParams(window.location.search);
+    const startParam =
+      window.Telegram?.WebApp?.startParam || params.get('startapp') || params.get('view');
+    const initialView = startParam === 'browser' ? 'browser' : null;
 
     loadI18n().then(async () => {
       applyStaticText();

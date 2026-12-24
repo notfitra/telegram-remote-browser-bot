@@ -19,7 +19,7 @@ export interface RichStatusInput {
   lang: Lang;
   state: BrowserState;
   session: WatchSessionDoc | null;
-  webAppUrl: string;
+  miniAppUrl: string;
 }
 
 function miniAppButton(lang: Lang, miniAppUrl: string): string {
@@ -88,7 +88,8 @@ function statusTable(input: RichStatusInput): string {
 }
 
 export function statusRichHtml(input: RichStatusInput): string {
-  const browserUrl = `${input.webAppUrl.replace(/\/+$/, '')}/browser`;
+  const separator = input.miniAppUrl.includes('?') ? '&' : '?';
+  const browserUrl = `${input.miniAppUrl}${separator}startapp=browser`;
   return [
     `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
     '',
