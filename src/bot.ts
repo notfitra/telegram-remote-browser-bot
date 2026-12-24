@@ -1,5 +1,6 @@
 import { Bot, type Context } from 'grammy';
 import { addBlacklistCached, isBlacklistedCached } from './blacklistCache';
+import { getRole } from './accessControl';
 import { BrowserManager } from './browserManager';
 import {
   getWatchSession,
@@ -42,6 +43,42 @@ async function blacklistUser(
   }
 }
 
+const FLOOD_WINDOW_MS = 10_000;
+const MESSAGE_FLOOD_MAX = 8;
+const CALLBACK_FLOOD_MAX = 30;
+
+const messageFlood = new Map<number, number[]>();
+const callbackFlood = new Map<number, number[]>();
+
+function pruneFloodMap(map: Map<number, number[]>, now: number): void {
+  for (const [userId, stamps] of map) {
+    const alive = stamps.filter((time) => time > now - FLOOD_WINDOW_MS);
+    if (alive.length === 0) map.delete(userId);
+    else map.set(userId, alive);
+  }
+}
+
+function isFlooded(
+  map: Map<number, number[]>,
+  telegramId: number,
+  max: number,
+  now: number
+): boolean {
+  pruneFloodMap(map, now);
+  const stamps = (map.get(telegramId) ?? []).filter(
+    (time) => time > now - FLOOD_WINDOW_MS
+  );
+  stamps.push(now);
+  map.set(telegramId, stamps);
+  return stamps.length > max;
+}
+
+setInterval(() => {
+  const now = Date.now();
+  pruneFloodMap(messageFlood, now);
+  pruneFloodMap(callbackFlood, now);
+}, 60_000).unref();
+
 type ReplyExtra = Parameters<Context['reply']>[1];
 
 async function replyProtected(
@@ -55,8 +92,7 @@ async function replyProtected(
 export function createBot(
   token: string,
   webAppUrl: string,
-  browserManager: BrowserManager,
-  allowedIds: number[]
+  browserManager: BrowserManager
 ): Bot {
   const bot = new Bot(token);
 
@@ -74,10 +110,30 @@ export function createBot(
       return;
     }
 
-    if (ctx.message && ctx.message.from) {
+    if (!ctx.from) return;
+
+    let role: Awaited<ReturnType<typeof getRole>>;
+    try {
+      role = await getRole(ctx.from.id);
+    } catch (err) {
+      console.error('[Access] Gagal membaca role user:', err);
+      return;
+    }
+
+    // Owner/sudo tidak difilter antiflood, auto-blacklist, maupun blacklist.
+    if (role === 'owner' || role === 'sudo') {
+      await next();
+      return;
+    }
+
+    // User bukan allowed: diam-diam dibuang, tanpa API call balasan.
+    if (role !== 'allowed') return;
+
+    if (ctx.message && ctx.message.from && !ctx.message.from.is_bot) {
+      if (await isBlacklistedCached(ctx.from.id)) return;
+
       const msg = ctx.message as unknown as {
-        from?: { id: number; is_bot?: boolean; username?: string };
-        chat?: { type?: string; id?: number };
+        chat?: { type?: string };
         forward_origin?: unknown;
         forward_from?: unknown;
         forward_from_chat?: unknown;
@@ -86,32 +142,49 @@ export function createBot(
         via_bot?: { username?: string; id?: number } | undefined;
       };
 
-      if (msg.from && !msg.from.is_bot && msg.chat?.type === 'private') {
-        if (await isBlacklistedCached(msg.from.id)) return;
+      const isForward = Boolean(
+        msg.forward_origin ||
+          msg.forward_from ||
+          msg.forward_from_chat ||
+          msg.forward_sender_name ||
+          msg.forward_date
+      );
 
-        const isForward = Boolean(
-          msg.forward_origin ||
-            msg.forward_from ||
-            msg.forward_from_chat ||
-            msg.forward_sender_name ||
-            msg.forward_date
-        );
-        if (isForward || msg.via_bot) {
-          const reason = msg.via_bot
-            ? `Via Bot (@${msg.via_bot.username || msg.via_bot.id})`
-            : 'Forward';
-          await blacklistUser(msg.from.id, reason);
-        }
+      // Auto-blacklist forward/via bot hanya di private chat, seperti bot lama.
+      if (msg.chat?.type === 'private' && (isForward || msg.via_bot)) {
+        const reason = msg.via_bot
+          ? `Via Bot (@${msg.via_bot.username || msg.via_bot.id})`
+          : 'Forward';
+        await blacklistUser(ctx.from.id, reason);
+        return;
       }
     }
 
-    if (ctx.callbackQuery && ctx.from && (await isBlacklistedCached(ctx.from.id))) {
+    if (ctx.callbackQuery && (await isBlacklistedCached(ctx.from.id))) {
       return;
     }
 
-    if (!ctx.from || !allowedIds.includes(ctx.from.id)) {
-      return;
+    const now = Date.now();
+
+    if (ctx.callbackQuery) {
+      if (isFlooded(callbackFlood, ctx.from.id, CALLBACK_FLOOD_MAX, now)) {
+        await blacklistUser(
+          ctx.from.id,
+          `Flood: ${CALLBACK_FLOOD_MAX} callback / 10 detik — callback dibuang`
+        );
+        await ctx.answerCallbackQuery().catch(() => {});
+        return;
+      }
+    } else if (ctx.message) {
+      if (isFlooded(messageFlood, ctx.from.id, MESSAGE_FLOOD_MAX, now)) {
+        await blacklistUser(
+          ctx.from.id,
+          `Flood: ${MESSAGE_FLOOD_MAX} pesan / 10 detik — pesan dibuang`
+        );
+        return;
+      }
     }
+
     await next();
   });
 

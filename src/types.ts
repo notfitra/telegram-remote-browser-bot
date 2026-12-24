@@ -29,6 +29,13 @@ export interface BlacklistDoc {
   createdAt: Date;
 }
 
+export interface AllowedUserDoc {
+  _id?: string;
+  telegramId: number;
+  note?: string;
+  createdAt: Date;
+}
+
 export interface BrowserState {
   running: boolean;
   currentUrl: string;

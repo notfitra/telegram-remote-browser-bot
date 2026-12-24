@@ -2,6 +2,7 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import net from 'node:net';
+import { getAllowedSet, initAccessControl } from './accessControl';
 import { DisplayManager } from './displayManager';
 import { BrowserManager } from './browserManager';
 import { createBot } from './bot';
@@ -29,23 +30,25 @@ async function main() {
   }
   const profilesDir = process.env.BROWSER_PROFILES_DIR || '/data/profiles';
 
-  const allowedIds = (process.env.ALLOWED_TELEGRAM_IDS || '')
+  const bootstrapAllowedIds = (process.env.ALLOWED_TELEGRAM_IDS || '')
     .split(',')
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isFinite(n) && n > 0);
 
-  if (allowedIds.length === 0) {
+  await connectDb(mongoUri);
+  await initAccessControl(bootstrapAllowedIds);
+
+  const allowedIds = getAllowedSet();
+  if (allowedIds.size === 0) {
     throw new Error(
-      'FATAL KEAMANAN: ALLOWED_TELEGRAM_IDS wajib diisi di .env! Masukkan Telegram ID Anda untuk mencegah orang asing mengakses browser Anda.'
+      'FATAL KEAMANAN: tidak ada allowed user dan tidak ada owner/sudo. Tambahkan OWNER_TELEGRAM_ID/SUDO_TELEGRAM_IDS atau ALLOWED_TELEGRAM_IDS.'
     );
   }
 
-  await connectDb(mongoUri);
-
-  const displayManager = new DisplayManager(allowedIds);
+  const displayManager = new DisplayManager([...allowedIds]);
   const browserManager = new BrowserManager(profilesDir, displayManager);
 
-  const bot = createBot(botToken, webAppUrl, browserManager, allowedIds);
+  const bot = createBot(botToken, webAppUrl, browserManager);
   browserManager.setNotifier(async (telegramId, key, params) => {
     try {
       const lang = await getUserLanguage(telegramId);

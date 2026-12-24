@@ -24,8 +24,9 @@ export class DisplayManager {
   }
 
   private getSlot(telegramId: number): number {
-    const idx = this.allowedIds.indexOf(telegramId);
-    return idx >= 0 ? idx : Math.abs(telegramId) % 100;
+    // Slot harus stabil walaupun daftar allowed berubah, agar display/port
+    // tidak berpindah dan sesi yang sudah jalan tidak tertukar.
+    return Math.abs(telegramId) % 1000;
   }
 
   getUserDisplayConfig(telegramId: number): UserDisplayConfig {
