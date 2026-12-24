@@ -109,16 +109,24 @@
   </script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0f1117);
-      --card: var(--tg-theme-secondary-bg-color, #181b24);
-      --text: var(--tg-theme-text-color, #f1f5f9);
-      --muted: var(--tg-theme-hint-color, #94a3b8);
-      --accent: var(--tg-theme-button-color, #9146ff);
-      --accent-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(255, 255, 255, 0.08);
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      color-scheme: dark;
+      --bg: #070b14;
+      --bg-soft: rgba(255, 255, 255, 0.045);
+      --card: rgba(255, 255, 255, 0.075);
+      --card-strong: rgba(255, 255, 255, 0.115);
+      --text: #f4f7ff;
+      --muted: rgba(226, 232, 240, 0.68);
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --accent-text: #ffffff;
+      --border: rgba(255, 255, 255, 0.16);
+      --glass: rgba(255, 255, 255, 0.075);
+      --glass-strong: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #fb7185;
     }
 
     * {
@@ -129,9 +137,14 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
       color: var(--text);
-      padding: 14px 14px 96px;
+      background:
+        radial-gradient(1100px 760px at 8% -12%, rgba(124, 92, 255, 0.55), transparent 62%),
+        radial-gradient(900px 700px at 108% 4%, rgba(34, 211, 238, 0.34), transparent 58%),
+        radial-gradient(900px 800px at 50% 112%, rgba(236, 72, 153, 0.26), transparent 62%),
+        #070b14;
+      background-attachment: fixed;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(96px, calc(env(safe-area-inset-bottom) + 72px));
       min-height: 100vh;
     }
 
@@ -513,6 +526,198 @@
 
     #app-root {
       display: none;
+    }
+
+    /* Liquid Glass */
+    .lang-bar {
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      background: var(--glass);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+    }
+
+    .lang-bar select {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .header-title {
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-pill {
+      border-color: var(--glass-border);
+      background: var(--glass);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    .bento-card,
+    .bookmark-item {
+      border-color: var(--glass-border);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.045));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(160%);
+    }
+
+    .bento-card {
+      border-radius: 22px;
+    }
+
+    .bookmark-item {
+      border-radius: 18px;
+    }
+
+    .quick-btn,
+    .btn.secondary,
+    .btn.danger {
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.085);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+
+    .quick-btn {
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn {
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c5cff 0%, #4f8cff 52%, #22d3ee 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(76, 92, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+    }
+
+    .btn.danger {
+      color: #ffe4e6;
+      background: rgba(251, 113, 133, 0.16);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"] {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+
+    input::placeholder {
+      color: rgba(226, 232, 240, 0.48);
+    }
+
+    input:focus {
+      border-color: rgba(124, 92, 255, 0.85);
+      box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .vnc-frame-wrap {
+      border-color: var(--glass-border);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .bottom-pill-nav {
+      gap: 4px;
+      padding: 7px;
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      background: rgba(12, 16, 28, 0.66);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, #7c5cff, #4f8cff 55%, #22d3ee);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(76, 92, 255, 0.32);
+    }
+
+    .lock-card {
+      border-color: var(--glass-border);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      backdrop-filter: blur(28px) saturate(160%);
+    }
+
+    .lock-button {
+      background: linear-gradient(135deg, #7c5cff, #4f8cff 55%, #22d3ee);
+      box-shadow: 0 14px 34px rgba(76, 92, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      z-index: 100;
+      max-width: min(92vw, 420px);
+      padding: 11px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: rgba(12, 16, 28, 0.86);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      transform: translateX(-50%);
+    }
+
+    .view.active {
+      animation: glassViewIn 0.18s ease-out;
+    }
+
+    @keyframes glassViewIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .lang-bar,
+      .status-pill,
+      .bento-card,
+      .bookmark-item,
+      .quick-btn,
+      .btn.secondary,
+      .btn.danger,
+      input[type="text"],
+      input[type="url"],
+      input[type="number"],
+      .bottom-pill-nav,
+      .lock-card,
+      .toast {
+        background: rgba(16, 20, 32, 0.96);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
   </style>
 </head>
