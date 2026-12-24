@@ -2184,7 +2184,9 @@
       return String(str).replace(/'/g, "\\'");
     }
 
-    const initialView = new URLSearchParams(window.location.search).get('view');
+    const initialView =
+      new URLSearchParams(window.location.search).get('view') ||
+      (window.location.pathname.endsWith('/browser') ? 'browser' : null);
 
     loadI18n().then(async () => {
       applyStaticText();

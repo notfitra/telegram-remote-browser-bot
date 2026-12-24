@@ -88,7 +88,7 @@ function statusTable(input: RichStatusInput): string {
 }
 
 export function statusRichHtml(input: RichStatusInput): string {
-  const browserUrl = `${input.webAppUrl.replace(/\/+$/, '')}?view=browser`;
+  const browserUrl = `${input.webAppUrl.replace(/\/+$/, '')}/browser`;
   return [
     `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
     '',
