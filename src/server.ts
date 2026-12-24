@@ -7,10 +7,16 @@ import { DisplayManager } from './displayManager';
 import {
   deleteBookmark,
   getWatchSession,
+  getActiveSubscription,
+  getPlan,
   listAllowedUsers,
   listBlacklist,
   listBookmarks,
+  listPlans,
   setUserLanguage,
+  updatePlan,
+  createPlan,
+  deletePlan,
 } from './db';
 import { getUserLanguage } from './db';
 import { getSystemStats } from './systemStats';
@@ -559,6 +565,167 @@ export async function createServer(
       return;
     }
     res.json({ ok: true });
+  });
+
+  interface PlanInput {
+  name: string;
+  description: string | null;
+  priceStars: number;
+  durationDays: number;
+  active?: boolean;
+}
+
+function readInteger(value: unknown, label: string, min: number, max: number): number {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
+    throw new Error(`${label} harus angka antara ${min} dan ${max}.`);
+  }
+  return parsed;
+}
+
+function parsePlanInput(
+  body: Record<string, unknown>,
+  partial = false
+): PlanInput {
+  const out: Partial<PlanInput> = {};
+
+  if (!partial || body.name !== undefined) {
+    const name = String(body.name ?? '').trim();
+    if (!name || name.length > 64) {
+      throw new Error('Nama plan wajib diisi dan maksimal 64 karakter.');
+    }
+    out.name = name;
+  }
+
+  if (!partial || body.description !== undefined) {
+    const description =
+      body.description == null ? null : String(body.description).trim();
+    if (description && description.length > 500) {
+      throw new Error('Deskripsi plan maksimal 500 karakter.');
+    }
+    out.description = description || null;
+  }
+
+  if (!partial || body.priceStars !== undefined) {
+    out.priceStars = readInteger(body.priceStars, 'Harga', 1, 1_000_000);
+  }
+
+  if (!partial || body.durationDays !== undefined) {
+    out.durationDays = readInteger(body.durationDays, 'Durasi', 1, 3650);
+  }
+
+  if (!partial || body.active !== undefined) {
+    out.active =
+      body.active === true || body.active === 'true' || body.active === 1;
+  }
+
+  if (!partial && Object.keys(out).length === 0) {
+    throw new Error('Data plan tidak valid.');
+  }
+
+  return out as PlanInput;
+}
+
+  app.get('/api/plans', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const canManage =
+      req.tgUser!.role === 'owner' || req.tgUser!.role === 'sudo';
+    const items = await listPlans(canManage);
+    res.json({ items, canManage });
+  });
+
+  app.get('/api/subscription', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    const subscription = await getActiveSubscription(req.tgUser!.id);
+    res.json({
+      subscription: subscription
+        ? {
+            id: subscription._id,
+            planId: subscription.planId,
+            planName: subscription.planName,
+            priceStars: subscription.priceStars,
+            durationDays: subscription.durationDays,
+            startedAt: subscription.startedAt,
+            expiresAt: subscription.expiresAt,
+          }
+        : null,
+    });
+  });
+
+  app.post('/api/plans', requireTgAuth, requireManage, async (req, res) => {
+    try {
+      const input = parsePlanInput(req.body as Record<string, unknown>);
+      if (input.active === undefined) input.active = true;
+      const plan = await createPlan(input);
+      res.status(201).json({ plan });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Data plan tidak valid' });
+    }
+  });
+
+  app.patch('/api/plans/:id', requireTgAuth, requireManage, async (req, res) => {
+    try {
+      const patch = parsePlanInput(req.body as Record<string, unknown>, true);
+      const plan = await updatePlan(String(req.params.id), patch);
+      if (!plan) {
+        res.status(404).json({ error: 'Plan tidak ditemukan' });
+        return;
+      }
+      res.json({ plan });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Data plan tidak valid' });
+    }
+  });
+
+  app.delete('/api/plans/:id', requireTgAuth, requireManage, async (req, res) => {
+    const deleted = await deletePlan(String(req.params.id));
+    if (!deleted) {
+      res.status(404).json({ error: 'Plan tidak ditemukan' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
+  app.post('/api/plans/:id/subscribe', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const plan = await getPlan(String(req.params.id));
+      if (!plan || !plan.active || !plan._id) {
+        res.status(404).json({ error: 'Plan tidak ditemukan atau nonaktif' });
+        return;
+      }
+
+      const telegramId = req.tgUser!.id;
+      const payload = JSON.stringify({
+        v: 1,
+        planId: plan._id,
+        priceStars: plan.priceStars,
+        durationDays: plan.durationDays,
+        telegramId,
+      });
+      if (Buffer.byteLength(payload) > 128) {
+        res.status(400).json({ error: 'Payload invoice terlalu besar' });
+        return;
+      }
+
+      const title = plan.name.slice(0, 32);
+      const description = [
+        `${plan.durationDays} hari • ${plan.priceStars} Stars`,
+        plan.description ? plan.description.slice(0, 200) : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      await bot.api.sendInvoice(
+        telegramId,
+        title,
+        description.slice(0, 255),
+        payload,
+        'XTR',
+        [{ label: plan.name.slice(0, 128), amount: plan.priceStars }]
+      );
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('[Plans] Gagal kirim invoice:', err);
+      res.status(500).json({ error: 'Gagal mengirim invoice Telegram Stars' });
+    }
   });
 
   app.use(express.static(path.join(process.cwd(), 'public')));

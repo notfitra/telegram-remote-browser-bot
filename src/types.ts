@@ -36,6 +36,31 @@ export interface AllowedUserDoc {
   createdAt: Date;
 }
 
+export interface PlanDoc {
+  _id?: string;
+  name: string;
+  description?: string | null;
+  priceStars: number;
+  durationDays: number;
+  active: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SubscriptionDoc {
+  _id?: string;
+  telegramId: number;
+  planId: string;
+  planName: string;
+  priceStars: number;
+  durationDays: number;
+  startedAt: Date;
+  expiresAt: Date;
+  paymentChargeId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface BrowserState {
   running: boolean;
   currentUrl: string;

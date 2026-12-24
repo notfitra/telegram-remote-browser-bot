@@ -57,6 +57,14 @@ Required or important environment variables:
 
 Mini App pages are intended to be opened inside Telegram. They reject direct browser access, so open them through the Mini App button in the bot (`/start` or `/status`).
 
+## Plans & Telegram Stars
+
+- Owner/sudo can create, edit, activate/deactivate, and delete plans in the Mini App **Plans & Billing** page.
+- Plans are database records (`name`, `description`, `priceStars`, `durationDays`, `active`), not hardcoded values.
+- Users choose a plan and press **Subscribe**; the bot sends a Telegram Stars invoice (`XTR`).
+- Access is granted only after `successful_payment`; the subscription is stored with an expiry and extended on renewal.
+- Deleting a plan does not delete existing subscription records.
+
 ## Using the bot
 
 1. Open the bot in Telegram and send `/start`.

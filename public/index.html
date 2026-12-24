@@ -799,6 +799,122 @@
       .home-grid {
         grid-template-columns: repeat(3, 1fr);
       }
+
+      .plan-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .plan-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+    }
+
+    .plan-card-main {
+      min-width: 0;
+    }
+
+    .plan-name {
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .plan-meta {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .plan-desc {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .plan-card .btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .subscription-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .subscription-summary strong {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .subscription-summary span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .admin-plan-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-plan-row:last-child {
+      border-bottom: none;
+    }
+
+    .admin-plan-row strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .admin-plan-row div {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .admin-plan-row .btn {
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+
+    #plan-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    #plan-form .input-row {
+      margin-bottom: 0;
+    }
+
+    #plan-form input[type="text"],
+    #plan-form input[type="number"] {
+      width: 100%;
+      margin-bottom: 0;
     }
 
     .toast {
@@ -943,6 +1059,12 @@
           <span class="home-card-desc" data-i18n="mini.twitchCardDesc">Watch a Twitch channel or log in with an auth-token.</span>
         </button>
 
+        <button class="home-card" onclick="switchView('plans')">
+          <span class="home-card-icon">⭐</span>
+          <span class="home-card-title">Plans &amp; Billing</span>
+          <span class="home-card-desc">Subscribe with Telegram Stars or manage plans.</span>
+        </button>
+
         <button id="card-blacklist" class="home-card admin-card" onclick="switchView('blacklist')" style="display:none">
           <span class="home-card-icon">🚫</span>
           <span class="home-card-title" data-i18n="common.blacklist">Blacklist</span>
@@ -1011,7 +1133,40 @@
       </div>
     </section>
 
-    <!-- VIEW 3: REMOTE BROWSER (noVNC) -->
+    <!-- VIEW 3: PLANS & BILLING -->
+    <section id="view-plans" class="view">
+      <div class="header-bar">
+        <div class="header-title">Plans &amp; Billing</div>
+        <button class="btn secondary" onclick="switchView('dashboard')" data-i18n="common.back">Back</button>
+      </div>
+
+      <div id="subscription-summary" class="panel-card">Loading...</div>
+
+      <div id="admin-plan-panel" class="panel-card" style="display:none">
+        <div class="card-label">Manage Plans</div>
+        <form id="plan-form">
+          <input id="plan-name-input" type="text" maxlength="64" placeholder="Plan name" />
+          <input id="plan-description-input" type="text" maxlength="500" placeholder="Description (optional)" />
+          <div class="input-row">
+            <input id="plan-price-input" type="number" min="1" placeholder="Stars" />
+            <input id="plan-duration-input" type="number" min="1" max="3650" placeholder="Days" />
+          </div>
+          <label class="checkbox-row">
+            <input id="plan-active-toggle" type="checkbox" checked />
+            <span>Active / bisa dipakai</span>
+          </label>
+          <div class="input-row">
+            <button id="plan-submit" class="btn" type="submit">Create Plan</button>
+            <button id="plan-cancel-edit" class="btn secondary" type="button" style="display:none">Cancel</button>
+          </div>
+        </form>
+        <div id="admin-plan-list" class="bookmark-list"></div>
+      </div>
+
+      <div id="plan-list" class="plan-grid"></div>
+    </section>
+
+    <!-- VIEW 4: REMOTE BROWSER (noVNC) -->
   <section id="view-browser" class="view">
     <div class="header-bar">
       <div class="header-title" data-i18n="mini.browserScreen">Browser Screen</div>
@@ -1133,6 +1288,10 @@
     let vncLoaded = false;
     let currentVncToken = '';
     let currentView = 'dashboard';
+    let currentPlans = [];
+    let currentSubscription = null;
+    let editingPlanId = '';
+    let isPlanAdmin = false;
     let I18N = {};
     let FALLBACK = {};
     let LANG = 'en';
@@ -1219,6 +1378,10 @@
         }
       }
 
+      if (name === 'plans') {
+        loadPlansView();
+      }
+
       if (name === 'allowed') {
         fetchAllowed();
       }
@@ -1296,6 +1459,202 @@
         showToast(err.message);
       }
     }
+
+    async function fetchPlans() {
+      try {
+        const data = await api('/api/plans');
+        currentPlans = data.items || [];
+        isPlanAdmin = Boolean(data.canManage);
+        document.getElementById('admin-plan-panel').style.display = isPlanAdmin ? '' : 'none';
+        renderPlans();
+        renderAdminPlans();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function fetchSubscription() {
+      try {
+        const data = await api('/api/subscription');
+        currentSubscription = data.subscription || null;
+        renderSubscription();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadPlansView() {
+      await Promise.all([fetchPlans(), fetchSubscription()]);
+    }
+
+    function renderSubscription() {
+      const container = document.getElementById('subscription-summary');
+      if (!currentSubscription) {
+        container.innerHTML = `
+          <div class="subscription-summary">
+            <strong>Belum berlangganan</strong>
+            <span>Pilih plan di bawah untuk memulai paket Telegram Stars.</span>
+          </div>
+        `;
+        return;
+      }
+
+      const expires = new Date(currentSubscription.expiresAt);
+      container.innerHTML = `
+        <div class="subscription-summary">
+          <strong>${escapeHtml(currentSubscription.planName)}</strong>
+          <span>${currentSubscription.priceStars} ⭐ • ${currentSubscription.durationDays} hari</span>
+          <span>Berlaku sampai: ${expires.toLocaleString('id-ID')}</span>
+        </div>
+      `;
+    }
+
+    function renderPlans() {
+      const container = document.getElementById('plan-list');
+      if (!currentPlans.length) {
+        container.innerHTML = '<div class="panel-card"><div class="card-sub">Belum ada plan aktif.</div></div>';
+        return;
+      }
+
+      container.innerHTML = currentPlans
+        .map((plan) => {
+          const active = currentSubscription?.planId === plan._id;
+          const canBuy = plan.active && !active;
+          const label = !plan.active ? 'Off' : active ? 'Active' : 'Subscribe';
+          return `
+            <div class="plan-card">
+              <div class="plan-card-main">
+                <div class="plan-name">${escapeHtml(plan.name)}</div>
+                <div class="plan-meta">${plan.priceStars} ⭐ • ${plan.durationDays} hari</div>
+                ${plan.description ? `<div class="plan-desc">${escapeHtml(plan.description)}</div>` : ''}
+              </div>
+              <button class="btn ${active ? 'secondary' : ''}" ${canBuy ? '' : 'disabled'} onclick="subscribePlan('${plan._id}')">${label}</button>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAdminPlans() {
+      const container = document.getElementById('admin-plan-list');
+      if (!isPlanAdmin) {
+        container.innerHTML = '';
+        return;
+      }
+      if (!currentPlans.length) {
+        container.innerHTML = '<div class="card-sub">Belum ada plan.</div>';
+        return;
+      }
+
+      container.innerHTML = currentPlans
+        .map(
+          (plan) => `
+            <div class="admin-plan-row">
+              <div>
+                <strong>${escapeHtml(plan.name)}</strong>
+                <div>${plan.priceStars}⭐ • ${plan.durationDays} hari • ${plan.active ? 'Active' : 'Off'}</div>
+              </div>
+              <div class="input-row" style="margin:0">
+                <button class="btn secondary" onclick="editPlan('${plan._id}')">Edit</button>
+                <button class="btn danger" onclick="deletePlan('${plan._id}')">Delete</button>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function editPlan(planId) {
+      const plan = currentPlans.find((item) => item._id === planId);
+      if (!plan) return;
+      editingPlanId = planId;
+      document.getElementById('plan-name-input').value = plan.name;
+      document.getElementById('plan-description-input').value = plan.description || '';
+      document.getElementById('plan-price-input').value = plan.priceStars;
+      document.getElementById('plan-duration-input').value = plan.durationDays;
+      document.getElementById('plan-active-toggle').checked = Boolean(plan.active);
+      document.getElementById('plan-submit').textContent = 'Update Plan';
+      document.getElementById('plan-cancel-edit').style.display = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEditPlan() {
+      editingPlanId = '';
+      document.getElementById('plan-form').reset();
+      document.getElementById('plan-active-toggle').checked = true;
+      document.getElementById('plan-submit').textContent = 'Create Plan';
+      document.getElementById('plan-cancel-edit').style.display = 'none';
+    }
+
+    async function subscribePlan(planId) {
+      const plan = currentPlans.find((item) => item._id === planId);
+      if (!plan) return;
+      if (currentSubscription?.planId === planId) {
+        return showToast('Kamu sudah berlangganan plan ini.');
+      }
+      if (!window.confirm(`Beli "${plan.name}" — ${plan.priceStars} Stars / ${plan.durationDays} hari?`)) {
+        return;
+      }
+
+      try {
+        await api(`/api/plans/${planId}/subscribe`, { method: 'POST' });
+        showToast('Invoice dikirim. Cek chat Telegram untuk menyelesaikan pembayaran.');
+        await fetchSubscription();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deletePlan(planId) {
+      const plan = currentPlans.find((item) => item._id === planId);
+      if (!plan) return;
+      if (!window.confirm(`Hapus plan "${plan.name}"?`)) return;
+
+      try {
+        await api(`/api/plans/${planId}`, { method: 'DELETE' });
+        if (editingPlanId === planId) cancelEditPlan();
+        await fetchPlans();
+        showToast('Plan dihapus.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    document.getElementById('plan-form')?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const body = {
+        name: document.getElementById('plan-name-input').value.trim(),
+        description: document.getElementById('plan-description-input').value.trim() || null,
+        priceStars: Number(document.getElementById('plan-price-input').value),
+        durationDays: Number(document.getElementById('plan-duration-input').value),
+        active: document.getElementById('plan-active-toggle').checked,
+      };
+
+      if (!body.name || !Number.isFinite(body.priceStars) || !Number.isFinite(body.durationDays)) {
+        return showToast('Lengkapi nama, harga, dan durasi plan.');
+      }
+
+      try {
+        if (editingPlanId) {
+          await api(`/api/plans/${editingPlanId}`, {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+          });
+        } else {
+          await api('/api/plans', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          });
+        }
+        cancelEditPlan();
+        await fetchPlans();
+        showToast('Plan disimpan.');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById('plan-cancel-edit')?.addEventListener('click', cancelEditPlan);
 
     function renderBookmarks(items) {
       const container = document.getElementById('bookmark-list');
