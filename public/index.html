@@ -710,12 +710,34 @@
     <div id="blacklist-list" class="bookmark-list"></div>
   </section>
 
+  <!-- VIEW 5: ALLOWED USERS MANAGEMENT (ADMIN) -->
+  <section id="view-allowed" class="view">
+    <div class="header-bar">
+      <div class="header-title">Allowed Users Management</div>
+      <button class="btn secondary" onclick="fetchAllowed()">Refresh</button>
+    </div>
+
+    <div class="bento-card span-2">
+      <div class="card-label">Add Allowed User</div>
+      <div class="input-row">
+        <input id="allowed-id-input" type="number" min="1" placeholder="Telegram User ID" />
+        <button class="btn" onclick="addAllowed()">Add</button>
+      </div>
+      <div class="card-sub" style="margin-top: 8px;">
+        Allowed users can use the bot. Removing an allowed user does not remove them from the blacklist.
+      </div>
+    </div>
+
+    <div id="allowed-list" class="bookmark-list"></div>
+  </section>
+
     <!-- FLOATING PILL BOTTOM NAVIGATION -->
     <nav class="bottom-pill-nav">
       <button class="nav-pill active" data-view="dashboard" onclick="switchView('dashboard')" data-i18n="common.dashboard">Dashboard</button>
       <button class="nav-pill" data-view="browser" onclick="switchView('browser')" data-i18n="mini.browserScreen">Browser Screen</button>
       <button class="nav-pill" data-view="sessions" onclick="switchView('sessions')" data-i18n="common.sessions">Sessions</button>
-      <button class="nav-pill" data-view="blacklist" onclick="switchView('blacklist')" data-i18n="common.blacklist">Blacklist</button>
+      <button id="nav-blacklist" class="nav-pill" data-view="blacklist" onclick="switchView('blacklist')" data-i18n="common.blacklist" style="display:none">Blacklist</button>
+      <button id="nav-allowed" class="nav-pill" data-view="allowed" onclick="switchView('allowed')" style="display:none">Allowed</button>
     </nav>
   </div>
 
@@ -762,6 +784,7 @@
 
     let vncLoaded = false;
     let currentVncToken = '';
+    let currentView = 'dashboard';
     let I18N = {};
     let FALLBACK = {};
     let LANG = 'en';
@@ -838,6 +861,7 @@
     });
 
     function switchView(name) {
+      currentView = name;
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
       document.getElementById(`view-${name}`).classList.add('active');
 
@@ -849,6 +873,10 @@
         if (!vncLoaded || !currentVncToken) {
           reloadVnc();
         }
+      }
+
+      if (name === 'allowed') {
+        fetchAllowed();
       }
 
       if (name === 'blacklist') {
@@ -875,6 +903,14 @@
         const data = await api('/api/status');
         if (data.vncToken) {
           currentVncToken = data.vncToken;
+        }
+        const canManage = Boolean(data.canManage);
+        const navAllowed = document.getElementById('nav-allowed');
+        const navBlacklist = document.getElementById('nav-blacklist');
+        if (navAllowed) navAllowed.style.display = canManage ? '' : 'none';
+        if (navBlacklist) navBlacklist.style.display = canManage ? '' : 'none';
+        if (!canManage && (currentView === 'allowed' || currentView === 'blacklist')) {
+          switchView('dashboard');
         }
         const live = data.live;
         const dot = document.getElementById('status-dot');
@@ -1058,6 +1094,73 @@
           body: JSON.stringify({ url }),
         });
         await fetchStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function fetchAllowed() {
+      try {
+        const data = await api('/api/allowed');
+        renderAllowed(data.items || []);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderAllowed(items) {
+      const container = document.getElementById('allowed-list');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="bento-card"><div class="card-sub">No allowed users yet.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map(
+          (item) => `
+        <div class="bookmark-item">
+          <div class="bookmark-meta">
+            <div class="bookmark-title">#${escapeHtml(String(item.telegramId))}</div>
+            <div class="bookmark-url">
+              ${item.blacklisted ? '<span style="color:#f87171;">Blacklisted</span>' : 'Allowed'}
+            </div>
+          </div>
+          <div class="bookmark-actions">
+            <button class="btn danger" onclick="removeAllowedEntry('${escapeAttr(String(item.telegramId))}')">Remove</button>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    async function addAllowed() {
+      const id = Number(document.getElementById('allowed-id-input')?.value);
+      if (!Number.isFinite(id) || id <= 0) {
+        return showToast('Telegram User ID wajib diisi.');
+      }
+
+      try {
+        await api('/api/allowed', {
+          method: 'POST',
+          body: JSON.stringify({ telegramId: id }),
+        });
+        document.getElementById('allowed-id-input').value = '';
+        showToast('User ditambahkan ke allowed.');
+        await fetchAllowed();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function removeAllowedEntry(telegramId) {
+      if (!window.confirm(`Hapus #${telegramId} dari allowed?`)) return;
+      try {
+        await api('/api/allowed', {
+          method: 'DELETE',
+          body: JSON.stringify({ telegramId: Number(telegramId) }),
+        });
+        showToast('User dihapus dari allowed.');
+        await fetchAllowed();
       } catch (err) {
         showToast(err.message);
       }

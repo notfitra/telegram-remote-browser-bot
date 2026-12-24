@@ -49,8 +49,10 @@ Required or important environment variables:
 - `BOT_TOKEN` — token from @BotFather.
 - `WEBAPP_URL` — public HTTPS URL of the Mini App. It must be reachable from Telegram.
 - `PORT` — port for the web server (Mini App, API, and noVNC proxy).
-- `ALLOWED_TELEGRAM_IDS` — comma-separated Telegram user IDs allowed to use the bot.
 - `MONGODB_URI` — MongoDB connection string (local or Atlas).
+- `ALLOWED_TELEGRAM_IDS` — existing allowed Telegram IDs. This value is only read once to seed the database; after that, allowed users are managed in the Mini App.
+- `OWNER_TELEGRAM_ID` — bot owner. If empty, the first ID from `ALLOWED_TELEGRAM_IDS` is used as owner on first seed.
+- `SUDO_TELEGRAM_IDS` — comma-separated sudo IDs. Sudo users can manage Allowed and Blacklist in the Mini App and are exempt from antiflood/auto-blacklist.
 
 Mini App pages are intended to be opened inside Telegram. They reject direct browser access, so open them through the Mini App button in the bot (`/start` or `/status`).
 

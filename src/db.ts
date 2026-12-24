@@ -4,7 +4,12 @@ import {
   MongoClient,
   MongoServerError,
 } from 'mongodb';
-import { BlacklistDoc, SavedBookmarkDoc, WatchSessionDoc } from './types';
+import {
+  BlacklistDoc,
+  AllowedUserDoc,
+  SavedBookmarkDoc,
+  WatchSessionDoc,
+} from './types';
 import type { Lang } from './i18n/types';
 import { normalizeLang } from './i18n/types';
 
@@ -33,6 +38,10 @@ export async function connectDb(uri: string): Promise<Db> {
   await db.collection('users').createIndex({ telegramId: 1 }, { unique: true });
   await db.collection<BlacklistDoc>('blacklist').createIndex(
     { telegramId: 1, type: 1 },
+    { unique: true }
+  );
+  await db.collection<AllowedUserDoc>('allowed_users').createIndex(
+    { telegramId: 1 },
     { unique: true }
   );
 
@@ -64,6 +73,20 @@ function getUsersCollection(): Collection<{
 function getBlacklistCollection(): Collection<BlacklistDoc> {
   if (!db) throw new Error('Database belum terhubung');
   return db.collection<BlacklistDoc>('blacklist');
+}
+
+function getAllowedCollection(): Collection<AllowedUserDoc> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection<AllowedUserDoc>('allowed_users');
+}
+
+function getSettingsCollection(): Collection<{
+  _id: string;
+  value: unknown;
+  updatedAt?: Date;
+}> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection('settings');
 }
 
 export async function getUserLanguage(
@@ -252,6 +275,51 @@ export async function removeBlacklist(
 ): Promise<boolean> {
   return (await getBlacklistCollection().deleteOne({ telegramId, type }))
     .deletedCount > 0;
+}
+
+export async function addAllowedUser(
+  telegramId: number,
+  note?: string
+): Promise<boolean> {
+  const col = getAllowedCollection();
+  try {
+    await col.insertOne({
+      telegramId,
+      createdAt: new Date(),
+      ...(note ? { note } : {}),
+    });
+    return true;
+  } catch (err) {
+    if (err instanceof MongoServerError && err.code === 11000) {
+      return false; // duplikat
+    }
+    throw err;
+  }
+}
+
+export async function listAllowedUsers(): Promise<AllowedUserDoc[]> {
+  return getAllowedCollection()
+    .find({})
+    .sort({ telegramId: 1 })
+    .toArray();
+}
+
+export async function removeAllowedUser(telegramId: number): Promise<boolean> {
+  return (await getAllowedCollection().deleteOne({ telegramId }))
+    .deletedCount > 0;
+}
+
+export async function getMeta<T>(key: string, fallback: T): Promise<T> {
+  const doc = await getSettingsCollection().findOne({ _id: key });
+  return (doc?.value as T | undefined) ?? fallback;
+}
+
+export async function setMeta(key: string, value: unknown): Promise<void> {
+  await getSettingsCollection().updateOne(
+    { _id: key },
+    { $set: { value, updatedAt: new Date() } },
+    { upsert: true }
+  );
 }
 
 export async function closeDb(): Promise<void> {
