@@ -20,16 +20,14 @@ const explicitOwnerIds =
     : parseIds(process.env.OWNER_TELEGRAM_ID);
 const bootstrapAllowedIds = parseIds(process.env.ALLOWED_TELEGRAM_IDS);
 
-if (explicitOwnerIds.length === 0 && bootstrapAllowedIds.length > 0) {
+const OWNER_IDS = new Set(explicitOwnerIds);
+const SUDO_IDS = new Set(parseIds(process.env.SUDO_TELEGRAM_IDS));
+
+if (explicitOwnerIds.length === 0) {
   console.warn(
-    '[Access] OWNER_TELEGRAM_ID/OWNER_TELEGRAM_IDS belum diisi; allowed pertama dipakai sebagai owner.'
+    '[Access] OWNER_TELEGRAM_ID/OWNER_TELEGRAM_IDS belum diisi; tidak ada owner. Gunakan SUDO_TELEGRAM_IDS jika perlu admin.'
   );
 }
-
-const OWNER_IDS = new Set(
-  explicitOwnerIds.length > 0 ? explicitOwnerIds : bootstrapAllowedIds.slice(0, 1)
-);
-const SUDO_IDS = new Set(parseIds(process.env.SUDO_TELEGRAM_IDS));
 
 const CACHE_MS = 15_000;
 let allowedSet = new Set<number>([...OWNER_IDS, ...SUDO_IDS]);

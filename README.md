@@ -52,7 +52,7 @@ Required or important environment variables:
 - `PORT` — port for the web server (Mini App, API, and noVNC proxy).
 - `MONGODB_URI` — MongoDB connection string (local or Atlas).
 - `ALLOWED_TELEGRAM_IDS` — existing allowed Telegram IDs. This value is only read once to seed the database; after that, allowed users are managed in the Mini App.
-- `OWNER_TELEGRAM_ID` — bot owner. If empty, the first ID from `ALLOWED_TELEGRAM_IDS` is used as owner on first seed.
+- `OWNER_TELEGRAM_ID` — bot owner. Set explicitly; tidak otomatis memakai ID pertama dari `ALLOWED_TELEGRAM_IDS`.
 - `SUDO_TELEGRAM_IDS` — comma-separated sudo IDs. Sudo users can manage Allowed and Blacklist in the Mini App and are exempt from antiflood/auto-blacklist.
 
 Mini App pages are intended to be opened inside Telegram. They reject direct browser access, so open them through the Mini App button in the bot (`/start` or `/status`).
