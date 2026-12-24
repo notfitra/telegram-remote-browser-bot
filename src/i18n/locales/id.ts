@@ -101,9 +101,12 @@ export const id: Partial<Dictionary> = {
     channelLabel: "Saluran:",
     heartbeatLabel: "Detak jantung terakhir:",
     openMiniApp: "Buka Aplikasi Mini",
+    openBrowser: "Buka Browser",
   },
   usage: {
     title: "Pemantau Sumber Daya Server",
+    prompt: "Tekan tombol Penggunaan untuk melihat statistik server.",
+    show: "Penggunaan",
     cpu: "CPU:",
     ramUsed: "RAM yang digunakan:",
     ramFree: "bebas RAM:",

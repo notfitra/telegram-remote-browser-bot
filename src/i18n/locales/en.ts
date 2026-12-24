@@ -101,9 +101,12 @@ export const en: Partial<Dictionary> = {
     channelLabel: 'Channel:',
     heartbeatLabel: 'Last heartbeat:',
     openMiniApp: 'Open Mini App',
+    openBrowser: 'Open Browser',
   },
   usage: {
     title: 'Server Resource Monitor',
+    prompt: 'Tap the Usage button to view system statistics.',
+    show: 'Usage',
     cpu: 'CPU:',
     ramUsed: 'RAM used:',
     ramFree: 'RAM free:',

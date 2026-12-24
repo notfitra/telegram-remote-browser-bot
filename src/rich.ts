@@ -19,12 +19,18 @@ export interface RichStatusInput {
   lang: Lang;
   state: BrowserState;
   session: WatchSessionDoc | null;
-  miniAppUrl: string;
+  webAppUrl: string;
 }
 
 function miniAppButton(lang: Lang, miniAppUrl: string): string {
   return `<tg-button type="web_app" url="${escapeHtml(miniAppUrl)}">${PREMIUM_MINI_APP} ${escapeHtml(
     t(lang, 'statusCommand.openMiniApp')
+  )}</tg-button>`;
+}
+
+function browserButton(lang: Lang, browserUrl: string): string {
+  return `<tg-button type="web_app" url="${escapeHtml(browserUrl)}">${PREMIUM_MINI_APP} ${escapeHtml(
+    t(lang, 'statusCommand.openBrowser')
   )}</tg-button>`;
 }
 
@@ -82,14 +88,29 @@ function statusTable(input: RichStatusInput): string {
 }
 
 export function statusRichHtml(input: RichStatusInput): string {
+  const browserUrl = `${input.webAppUrl.replace(/\/+$/, '')}?view=browser`;
   return [
     `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
     '',
     statusTable(input),
     '',
     '<tg-button-row align="center">',
-    `  ${miniAppButton(input.lang, input.miniAppUrl)}`,
+    `  ${browserButton(input.lang, browserUrl)}`,
     `  ${refreshButton(input.lang)}`,
+    '</tg-button-row>',
+  ].join('\n');
+}
+
+export function usagePromptRich(lang: Lang): string {
+  return [
+    `<b>${escapeHtml(t(lang, 'usage.title'))}</b>`,
+    '',
+    `<p>${escapeHtml(t(lang, 'usage.prompt'))}</p>`,
+    '',
+    '<tg-button-row align="center">',
+    `  <tg-button type="callback_data" data="usage_show" style="primary">${escapeHtml(
+      t(lang, 'usage.show')
+    )}</tg-button>`,
     '</tg-button-row>',
   ].join('\n');
 }
@@ -127,6 +148,12 @@ export function usageRichHtml(lang: Lang, stats: SystemStats): string {
         `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td align="left" valign="top">${value}</td></tr>`
     ),
     '</table>',
+    '',
+    '<tg-button-row align="center">',
+    `  <tg-button type="callback_data" data="usage_prompt" style="secondary">${escapeHtml(
+      t(lang, 'common.back')
+    )}</tg-button>`,
+    '</tg-button-row>',
   ].join('\n');
 }
 
