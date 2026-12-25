@@ -88,17 +88,10 @@ function statusTable(input: RichStatusInput): string {
 }
 
 export function statusRichHtml(input: RichStatusInput): string {
-  const separator = input.miniAppUrl.includes('?') ? '&' : '?';
-  const browserUrl = `${input.miniAppUrl}${separator}startapp=browser`;
   return [
     `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
     '',
     statusTable(input),
-    '',
-    '<tg-button-row align="center">',
-    `  ${browserButton(input.lang, browserUrl)}`,
-    `  ${refreshButton(input.lang)}`,
-    '</tg-button-row>',
   ].join('\n');
 }
 
@@ -107,12 +100,6 @@ export function usagePromptRich(lang: Lang): string {
     `<b>${escapeHtml(t(lang, 'usage.title'))}</b>`,
     '',
     `<p>${escapeHtml(t(lang, 'usage.prompt'))}</p>`,
-    '',
-    '<tg-button-row align="center">',
-    `  <tg-button type="callback_data" data="usage_show" style="primary">${escapeHtml(
-      t(lang, 'usage.show')
-    )}</tg-button>`,
-    '</tg-button-row>',
   ].join('\n');
 }
 
@@ -149,12 +136,6 @@ export function usageRichHtml(lang: Lang, stats: SystemStats): string {
         `<tr><th align="left" valign="top">${escapeHtml(label)}</th><td align="left" valign="top">${value}</td></tr>`
     ),
     '</table>',
-    '',
-    '<tg-button-row align="center">',
-    `  <tg-button type="callback_data" data="usage_prompt" style="secondary">${escapeHtml(
-      t(lang, 'common.back')
-    )}</tg-button>`,
-    '</tg-button-row>',
   ].join('\n');
 }
 
@@ -209,15 +190,8 @@ export function startRichHtml(lang: Lang, miniAppUrl: string): string {
       ({ command, description }) =>
         `<tr><td align="left" valign="middle">${command}</td><td align="left" valign="middle">${description}</td></tr>`
     ),
-    `<tr><th colspan="2" align="center" valign="middle"><tg-button type="url" style="success" url="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} ${escapeHtml(t(lang, 'start.sourceCode'))}</tg-button></th></tr>`,
+    `<tr><th colspan="2" align="center" valign="middle"><a href="https://github.com/notfitra/telegram-remote-browser-bot">${PREMIUM_SOURCE_CODE} ${escapeHtml(t(lang, 'start.sourceCode'))}</a></th></tr>`,
     '</table>',
-    '',
-    '<tg-button-row align="center">',
-    `  ${miniAppButton(lang, miniAppUrl)}`,
-    '</tg-button-row>',
-    '<tg-button-row align="center">',
-    `  ${languageButton(lang)}`,
-    '</tg-button-row>',
   ].join('\n');
 }
 
@@ -240,41 +214,14 @@ export function richDemoHtml(lang: Lang, miniAppUrl: string): string {
     `<summary>${escapeHtml(t(lang, 'start.step3'))}</summary>`,
     `<p>${escapeHtml(t(lang, 'start.step2'))}</p>`,
     '</details>',
-    '',
-    '<tg-button-row align="center">',
-    `  ${miniAppButton(lang, miniAppUrl)}`,
-    `  ${languageButton(lang)}`,
-    '</tg-button-row>',
   ].join('\n');
 }
 
 export function languageMenuRich(lang: Lang): string {
-  const parts: string[] = [
+  return [
     `<h3>${PREMIUM_LANGUAGE} ${escapeHtml(t(lang, 'lang.title'))}</h3>`,
     `<p>${escapeHtml(t(lang, 'lang.selectPrompt'))}</p>`,
-  ];
-
-  for (let i = 0; i < LANG_OPTIONS.length; i += 2) {
-    const row = LANG_OPTIONS.slice(i, i + 2)
-      .map(
-        (option) =>
-          `  <tg-button type="callback_data" data="${option.callback}" style="${
-            option.code === lang ? 'success' : 'primary'
-          }">${escapeHtml(option.flag)} ${escapeHtml(option.label)}</tg-button>`
-      )
-      .join('\n');
-    parts.push(`<tg-button-row align="center">\n${row}\n</tg-button-row>`);
-  }
-
-  parts.push(
-    '<tg-button-row align="center">\n' +
-      `  <tg-button type="callback_data" data="start" style="primary">${escapeHtml(
-        t(lang, 'common.back')
-      )}</tg-button>\n` +
-      '</tg-button-row>'
-  );
-
-  return parts.join('\n\n');
+  ].join('\n\n');
 }
 
 export function langChangedRich(lang: Lang, option: LanguageOption): string {
@@ -283,11 +230,5 @@ export function langChangedRich(lang: Lang, option: LanguageOption): string {
     `<p>${escapeHtml(
       t(lang, 'lang.nowIn', { language: option.label })
     )}</p>`,
-    '',
-    '<tg-button-row align="center">',
-    `  <tg-button type="callback_data" data="start" style="primary">${escapeHtml(
-      t(lang, 'common.back')
-    )}</tg-button>`,
-    '</tg-button-row>',
   ].join('\n');
 }
