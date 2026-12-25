@@ -41,10 +41,19 @@ function usageBackKeyboard(lang: Lang) {
   return new InlineKeyboard().text(t(lang, 'common.back'), 'usage_prompt');
 }
 
-function startKeyboard(lang: Lang, webAppUrl: string) {
-  return new InlineKeyboard()
-    .webApp(t(lang, 'statusCommand.openMiniApp'), webAppUrl)
-    .url(t(lang, 'start.sourceCode'), 'https://github.com/notfitra/telegram-remote-browser-bot')
+function startKeyboard(
+  lang: Lang,
+  webAppUrl: string,
+  sourceCodeUrl?: string
+) {
+  const keyboard = new InlineKeyboard().webApp(
+    t(lang, 'statusCommand.openMiniApp'),
+    webAppUrl
+  );
+  if (sourceCodeUrl) {
+    keyboard.url(t(lang, 'start.sourceCode'), sourceCodeUrl);
+  }
+  return keyboard
     .row()
     .text(t(lang, 'statusCommand.title'), 'status')
     .text(t(lang, 'lang.title'), 'lang_menu');
@@ -160,6 +169,8 @@ async function replyProtected(
 export function createBot(
   token: string,
   webAppUrl: string,
+  sourceCodeUrl: string | undefined,
+  demoUrl: string,
   browserManager: BrowserManager
 ): Bot {
   const bot = new Bot(token);
@@ -260,9 +271,9 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
 
-    await ctx.reply(startText(lang), {
+    await ctx.reply(startText(lang, sourceCodeUrl), {
       ...BOT_MESSAGE_OPTIONS,
-      reply_markup: startKeyboard(lang, webAppUrl),
+      reply_markup: startKeyboard(lang, webAppUrl, sourceCodeUrl),
     });
   });
 
@@ -280,8 +291,8 @@ export function createBot(
     const lang = await langFor(ctx);
     await ctx.answerCallbackQuery();
     try {
-      await ctx.editMessageText(startText(lang), {
-        reply_markup: startKeyboard(lang, webAppUrl),
+      await ctx.editMessageText(startText(lang, sourceCodeUrl), {
+        reply_markup: startKeyboard(lang, webAppUrl, sourceCodeUrl),
       });
     } catch (err) {
       console.error('[start] failed:', err);
@@ -558,7 +569,7 @@ export function createBot(
   bot.command('rich', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-    await ctx.reply(demoText(lang), BOT_MESSAGE_OPTIONS);
+    await ctx.reply(demoText(lang, demoUrl), BOT_MESSAGE_OPTIONS);
   });
 
   bot.command(['usage', 'stats'], async (ctx) => {

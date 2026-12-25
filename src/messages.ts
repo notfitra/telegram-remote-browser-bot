@@ -72,7 +72,7 @@ export function usageText(lang: Lang, stats: SystemStats): string {
   ].join('\n');
 }
 
-export function startText(lang: Lang): string {
+export function startText(lang: Lang, sourceCodeUrl?: string): string {
   const commands = [
     [`/watch <channel>`, t(lang, 'start.cmdWatch')],
     [`/open <url>`, t(lang, 'start.cmdOpen')],
@@ -84,7 +84,7 @@ export function startText(lang: Lang): string {
     [`/logout`, t(lang, 'start.cmdLogout')],
   ];
 
-  return [
+  const lines = [
     t(lang, 'start.title'),
     '',
     t(lang, 'start.intro'),
@@ -95,18 +95,21 @@ export function startText(lang: Lang): string {
     t(lang, 'start.commandsTitle'),
     ...commands.map(([command, description]) => `${command} — ${description}`),
     '',
-    `${t(lang, 'start.sourceCode')}: https://github.com/notfitra/telegram-remote-browser-bot`,
-  ].join('\n');
+  ];
+  if (sourceCodeUrl) {
+    lines.push(`${t(lang, 'start.sourceCode')}: ${sourceCodeUrl}`);
+  }
+  return lines.join('\n');
 }
 
-export function demoText(lang: Lang): string {
+export function demoText(lang: Lang, demoUrl: string): string {
   return [
     t(lang, 'statusCommand.title'),
     '',
     t(lang, 'start.intro'),
     '',
     `${t(lang, 'statusCommand.statusLabel')}: ${t(lang, 'status.watching')}`,
-    `${t(lang, 'statusCommand.urlLabel')}: https://example.com`,
+    `${t(lang, 'statusCommand.urlLabel')}: ${demoUrl}`,
     '',
     t(lang, 'start.step3'),
   ].join('\n');
