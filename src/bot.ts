@@ -26,7 +26,7 @@ import {
 function statusKeyboard(lang: Lang, miniAppUrl: string) {
   const url = `${miniAppUrl.replace(/\/$/, '')}?startapp=browser`;
   return new InlineKeyboard()
-    .webApp(t(lang, 'statusCommand.openBrowser'), url)
+    .url(t(lang, 'statusCommand.openBrowser'), url)
     .row()
     .text(t(lang, 'common.refresh'), 'status_refresh')
     .text(t(lang, 'common.back'), 'start');
@@ -45,7 +45,7 @@ function startKeyboard(
   miniAppUrl: string,
   sourceCodeUrl?: string
 ) {
-  const keyboard = new InlineKeyboard().webApp(
+  const keyboard = new InlineKeyboard().url(
     t(lang, 'statusCommand.openMiniApp'),
     miniAppUrl
   );
@@ -269,11 +269,14 @@ export function createBot(
   bot.command('start', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-
-    await ctx.reply(startText(lang, sourceCodeUrl), {
-      ...BOT_MESSAGE_OPTIONS,
-      reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
-    });
+    try {
+      await ctx.reply(startText(lang, sourceCodeUrl), {
+        ...BOT_MESSAGE_OPTIONS,
+        reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
+      });
+    } catch (err) {
+      console.error('[start] failed:', err);
+    }
   });
 
   bot.callbackQuery('lang_menu', async (ctx) => {
@@ -542,7 +545,6 @@ export function createBot(
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
-        ...BOT_MESSAGE_OPTIONS,
         reply_markup: statusKeyboard(lang, miniAppUrl),
       });
     } catch (err) {
