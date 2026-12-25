@@ -1,4 +1,4 @@
-import { Bot, type Context } from 'grammy';
+import { Bot, InlineKeyboard, type Context } from 'grammy';
 import { addBlacklistCached, isBlacklistedCached } from './blacklistCache';
 import { getRole } from './accessControl';
 import { BrowserManager } from './browserManager';
@@ -19,7 +19,7 @@ import {
   langChangedRich,
   richDemoHtml,
   startRichHtml,
-  statusRichHtml,
+  statusClassicHtml,
   usagePromptRich,
   usageRichHtml,
   type RichStatusInput,
@@ -482,10 +482,15 @@ export function createBot(
       miniAppUrl,
     };
 
-    await ctx.replyWithRichMessage(
-      { html: statusRichHtml(input) },
-      BOT_MESSAGE_OPTIONS
-    );
+    const keyboard = new InlineKeyboard()
+      .webApp('Buka Browser', miniAppUrl)
+      .text('Refresh', 'status_refresh');
+
+    await ctx.reply(statusClassicHtml(input), {
+      parse_mode: 'HTML',
+      reply_markup: keyboard,
+      ...BOT_MESSAGE_OPTIONS,
+    });
   });
 
   bot.callbackQuery('status_refresh', async (ctx) => {
@@ -495,14 +500,15 @@ export function createBot(
       const lang = await langFor(ctx);
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
-      await ctx.editMessageText({
-        html: statusRichHtml({
+      await ctx.editMessageText(
+        statusClassicHtml({
           lang,
           state: live,
           session: dbDoc,
           miniAppUrl,
         }),
-      });
+        { parse_mode: 'HTML' }
+      );
     } catch (err) {
       console.error('[status_refresh] failed:', err);
     }

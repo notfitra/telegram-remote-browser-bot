@@ -102,6 +102,14 @@ export function statusRichHtml(input: RichStatusInput): string {
   ].join('\n');
 }
 
+export function statusClassicHtml(input: RichStatusInput): string {
+  return [
+    `<b>${escapeHtml(t(input.lang, 'statusCommand.title'))}</b>`,
+    '',
+    statusTable(input),
+  ].join('\n');
+}
+
 export function usagePromptRich(lang: Lang): string {
   return [
     `<b>${escapeHtml(t(lang, 'usage.title'))}</b>`,
