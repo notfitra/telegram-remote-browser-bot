@@ -269,11 +269,14 @@ export function createBot(
   bot.command('start', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-
-    await ctx.reply(startText(lang, sourceCodeUrl), {
-      ...BOT_MESSAGE_OPTIONS,
-      reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
-    });
+    try {
+      await ctx.reply(startText(lang, sourceCodeUrl), {
+        ...BOT_MESSAGE_OPTIONS,
+        reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
+      });
+    } catch (err) {
+      console.error('[start] failed:', err);
+    }
   });
 
   bot.callbackQuery('lang_menu', async (ctx) => {
@@ -542,7 +545,6 @@ export function createBot(
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
-        ...BOT_MESSAGE_OPTIONS,
         reply_markup: statusKeyboard(lang, miniAppUrl),
       });
     } catch (err) {
