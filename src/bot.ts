@@ -540,7 +540,7 @@ export function createBot(
       const lang = await langFor(ctx);
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
-      await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
+      await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
         ...BOT_MESSAGE_OPTIONS,
         reply_markup: statusKeyboard(lang, webAppUrl),
       });
