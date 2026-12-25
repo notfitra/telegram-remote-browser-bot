@@ -36,8 +36,8 @@ function usageKeyboard(lang: Lang) {
   return new InlineKeyboard().text(t(lang, 'usage.show'), 'usage_show');
 }
 
-function usageBackKeyboard(lang: Lang) {
-  return new InlineKeyboard().text(t(lang, 'common.back'), 'usage_prompt');
+function usageBackKeyboard(lang: Lang, target = 'usage_prompt') {
+  return new InlineKeyboard().text(t(lang, 'common.back'), target);
 }
 
 function startKeyboard(
@@ -45,17 +45,18 @@ function startKeyboard(
   miniAppUrl: string,
   sourceCodeUrl?: string
 ) {
-  const keyboard = new InlineKeyboard().url(
-    t(lang, 'statusCommand.openMiniApp'),
-    miniAppUrl
-  );
-  if (sourceCodeUrl) {
-    keyboard.url(t(lang, 'start.sourceCode'), sourceCodeUrl);
-  }
-  return keyboard
+  const keyboard = new InlineKeyboard()
+    .url(t(lang, 'statusCommand.openMiniApp'), miniAppUrl)
     .row()
     .text(t(lang, 'statusCommand.title'), 'status')
+    .row()
+    .text(t(lang, 'usage.title'), 'usage_start')
+    .row()
     .text(t(lang, 'lang.title'), 'lang_menu');
+  if (sourceCodeUrl) {
+    keyboard.row().url(t(lang, 'start.sourceCode'), sourceCodeUrl);
+  }
+  return keyboard;
 }
 
 function languageKeyboard(lang: Lang) {
@@ -587,6 +588,24 @@ export function createBot(
       });
     } catch (err) {
       console.error('[usage_show] failed:', err);
+      await ctx.answerCallbackQuery({
+        text: 'Gagal mengambil usage',
+        show_alert: true,
+      });
+    }
+  });
+
+  bot.callbackQuery('usage_start', async (ctx) => {
+    if (!ctx.from) return;
+    await ctx.answerCallbackQuery();
+    try {
+      const lang = await langFor(ctx);
+      const stats = await getSystemStats(browserManager.getActiveSessionCount());
+      await ctx.editMessageText(usageText(lang, stats), {
+        reply_markup: usageBackKeyboard(lang, 'start'),
+      });
+    } catch (err) {
+      console.error('[usage_start] failed:', err);
       await ctx.answerCallbackQuery({
         text: 'Gagal mengambil usage',
         show_alert: true,
