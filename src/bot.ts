@@ -15,19 +15,18 @@ import { LANG_OPTIONS } from './i18n/languages';
 import { escapeHtml } from './html';
 import { BOT_MESSAGE_OPTIONS } from './telegramOptions';
 import {
-  languageMenuRich,
-  langChangedRich,
-  richDemoHtml,
-  startRichHtml,
-  statusRichHtml,
-  usagePromptRich,
-  usageRichHtml,
-  type RichStatusInput,
-} from './rich';
+  languageMenuText,
+  langChangedText,
+  startText,
+  statusText,
+  usagePromptText,
+  usageText,
+} from './messages';
 
 function statusKeyboard(lang: Lang, webAppUrl: string) {
+  const url = `${webAppUrl.replace(/\/$/, '')}?startapp=browser`;
   return new InlineKeyboard()
-    .webApp(t(lang, 'statusCommand.openBrowser'), webAppUrl)
+    .webApp(t(lang, 'statusCommand.openBrowser'), url)
     .row()
     .text(t(lang, 'common.refresh'), 'status_refresh')
     .text(t(lang, 'common.back'), 'start');
@@ -41,10 +40,19 @@ function usageBackKeyboard(lang: Lang) {
   return new InlineKeyboard().text(t(lang, 'common.back'), 'usage_prompt');
 }
 
-function startKeyboard(lang: Lang, webAppUrl: string) {
-  return new InlineKeyboard()
-    .webApp(t(lang, 'statusCommand.openMiniApp'), webAppUrl)
-    .url(t(lang, 'start.sourceCode'), 'https://github.com/notfitra/telegram-remote-browser-bot')
+function startKeyboard(
+  lang: Lang,
+  webAppUrl: string,
+  sourceCodeUrl?: string
+) {
+  const keyboard = new InlineKeyboard().webApp(
+    t(lang, 'statusCommand.openMiniApp'),
+    webAppUrl
+  );
+  if (sourceCodeUrl) {
+    keyboard.url(t(lang, 'start.sourceCode'), sourceCodeUrl);
+  }
+  return keyboard
     .row()
     .text(t(lang, 'statusCommand.title'), 'status')
     .text(t(lang, 'lang.title'), 'lang_menu');
@@ -160,7 +168,7 @@ async function replyProtected(
 export function createBot(
   token: string,
   webAppUrl: string,
-  miniAppUrl: string,
+  sourceCodeUrl: string | undefined,
   browserManager: BrowserManager
 ): Bot {
   const bot = new Bot(token);
@@ -261,23 +269,19 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
 
-    await ctx.replyWithRichMessage(
-      { html: startRichHtml(lang, miniAppUrl) },
-      {
-        ...BOT_MESSAGE_OPTIONS,
-        reply_markup: startKeyboard(lang, webAppUrl),
-      }
-    );
+    await ctx.reply(startText(lang, sourceCodeUrl), {
+      ...BOT_MESSAGE_OPTIONS,
+      reply_markup: startKeyboard(lang, webAppUrl, sourceCodeUrl),
+    });
   });
 
   bot.callbackQuery('lang_menu', async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     await ctx.answerCallbackQuery();
-    await ctx.editMessageText(
-      { html: languageMenuRich(lang) },
-      { reply_markup: languageKeyboard(lang) }
-    );
+    await ctx.editMessageText(languageMenuText(lang), {
+      reply_markup: languageKeyboard(lang),
+    });
   });
 
   bot.callbackQuery('start', async (ctx) => {
@@ -285,10 +289,9 @@ export function createBot(
     const lang = await langFor(ctx);
     await ctx.answerCallbackQuery();
     try {
-      await ctx.editMessageText(
-        { html: startRichHtml(lang, miniAppUrl) },
-        { reply_markup: startKeyboard(lang, webAppUrl) }
-      );
+      await ctx.editMessageText(startText(lang, sourceCodeUrl), {
+        reply_markup: startKeyboard(lang, webAppUrl, sourceCodeUrl),
+      });
     } catch (err) {
       console.error('[start] failed:', err);
     }
@@ -307,10 +310,9 @@ export function createBot(
           ctx.from.username ?? null
         );
         await ctx.answerCallbackQuery();
-        await ctx.editMessageText(
-          { html: langChangedRich(lang, option) },
-          { reply_markup: new InlineKeyboard().text(t(lang, 'common.back'), 'start') }
-        );
+        await ctx.editMessageText(langChangedText(lang, option), {
+          reply_markup: new InlineKeyboard().text(t(lang, 'common.back'), 'start'),
+        });
       } catch (err) {
         console.error(`${option.callback} failed:`, err);
         try {
@@ -525,24 +527,10 @@ export function createBot(
     const live = browserManager.getState(ctx.from.id);
     const dbDoc = await getWatchSession(ctx.from.id);
 
-    const input: RichStatusInput = {
-      lang,
-      state: live,
-      session: dbDoc,
-      miniAppUrl,
-    };
-
-    const keyboard = new InlineKeyboard()
-      .webApp(t(lang, 'statusCommand.openBrowser'), webAppUrl)
-      .text(t(lang, 'common.refresh'), 'status_refresh');
-
-    await ctx.replyWithRichMessage(
-      { html: statusRichHtml(input) },
-      {
-        ...BOT_MESSAGE_OPTIONS,
-        reply_markup: keyboard,
-      }
-    );
+    await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
+      ...BOT_MESSAGE_OPTIONS,
+      reply_markup: statusKeyboard(lang, webAppUrl),
+    });
   });
 
   bot.callbackQuery('status', async (ctx) => {
@@ -552,20 +540,10 @@ export function createBot(
       const lang = await langFor(ctx);
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
-      const input: RichStatusInput = {
-        lang,
-        state: live,
-        session: dbDoc,
-        miniAppUrl,
-      };
-
-      await ctx.replyWithRichMessage(
-        { html: statusRichHtml(input) },
-        {
-          ...BOT_MESSAGE_OPTIONS,
-          reply_markup: statusKeyboard(lang, webAppUrl),
-        }
-      );
+      await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
+        ...BOT_MESSAGE_OPTIONS,
+        reply_markup: statusKeyboard(lang, webAppUrl),
+      });
     } catch (err) {
       console.error('[status] failed:', err);
     }
@@ -578,41 +556,21 @@ export function createBot(
       const lang = await langFor(ctx);
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
-      await ctx.editMessageText(
-        {
-          html: statusRichHtml({
-            lang,
-            state: live,
-            session: dbDoc,
-            miniAppUrl,
-          }),
-        },
-        { reply_markup: statusKeyboard(lang, webAppUrl) }
-      );
+      await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
+        reply_markup: statusKeyboard(lang, webAppUrl),
+      });
     } catch (err) {
       console.error('[status_refresh] failed:', err);
     }
   });
 
-  bot.command('rich', async (ctx) => {
-    if (!ctx.from) return;
-    const lang = await langFor(ctx);
-    await ctx.replyWithRichMessage(
-      { html: richDemoHtml(lang, miniAppUrl) },
-      BOT_MESSAGE_OPTIONS
-    );
-  });
-
   bot.command(['usage', 'stats'], async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-    await ctx.replyWithRichMessage(
-      { html: usagePromptRich(lang) },
-      {
-        ...BOT_MESSAGE_OPTIONS,
-        reply_markup: usageKeyboard(lang),
-      }
-    );
+    await ctx.reply(usagePromptText(lang), {
+      ...BOT_MESSAGE_OPTIONS,
+      reply_markup: usageKeyboard(lang),
+    });
   });
 
   bot.callbackQuery('usage_show', async (ctx) => {
@@ -621,10 +579,9 @@ export function createBot(
     try {
       const lang = await langFor(ctx);
       const stats = await getSystemStats(browserManager.getActiveSessionCount());
-      await ctx.editMessageText(
-        { html: usageRichHtml(lang, stats) },
-        { reply_markup: usageBackKeyboard(lang) }
-      );
+      await ctx.editMessageText(usageText(lang, stats), {
+        reply_markup: usageBackKeyboard(lang),
+      });
     } catch (err) {
       console.error('[usage_show] failed:', err);
       await ctx.answerCallbackQuery({
@@ -639,10 +596,9 @@ export function createBot(
     await ctx.answerCallbackQuery();
     try {
       const lang = await langFor(ctx);
-      await ctx.editMessageText(
-        { html: usagePromptRich(lang) },
-        { reply_markup: usageKeyboard(lang) }
-      );
+      await ctx.editMessageText(usagePromptText(lang), {
+        reply_markup: usageKeyboard(lang),
+      });
     } catch (err) {
       console.error('[usage_prompt] failed:', err);
     }
