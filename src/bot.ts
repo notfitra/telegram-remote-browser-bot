@@ -24,8 +24,8 @@ import {
   usageText,
 } from './messages';
 
-function statusKeyboard(lang: Lang, miniAppUrl: string) {
-  const url = `${miniAppUrl.replace(/\/$/, '')}?startapp=browser`;
+function statusKeyboard(lang: Lang, webAppUrl: string) {
+  const url = `${webAppUrl.replace(/\/$/, '')}?startapp=browser`;
   return new InlineKeyboard()
     .webApp(t(lang, 'statusCommand.openBrowser'), url)
     .row()
@@ -160,7 +160,6 @@ async function replyProtected(
 export function createBot(
   token: string,
   webAppUrl: string,
-  miniAppUrl: string,
   browserManager: BrowserManager
 ): Bot {
   const bot = new Bot(token);
@@ -521,7 +520,7 @@ export function createBot(
 
     await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
       ...BOT_MESSAGE_OPTIONS,
-      reply_markup: statusKeyboard(lang, miniAppUrl),
+      reply_markup: statusKeyboard(lang, webAppUrl),
     });
   });
 
@@ -534,7 +533,7 @@ export function createBot(
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
         ...BOT_MESSAGE_OPTIONS,
-        reply_markup: statusKeyboard(lang, miniAppUrl),
+        reply_markup: statusKeyboard(lang, webAppUrl),
       });
     } catch (err) {
       console.error('[status] failed:', err);
@@ -549,7 +548,7 @@ export function createBot(
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
-        reply_markup: statusKeyboard(lang, miniAppUrl),
+        reply_markup: statusKeyboard(lang, webAppUrl),
       });
     } catch (err) {
       console.error('[status_refresh] failed:', err);
