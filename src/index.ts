@@ -23,7 +23,6 @@ async function main() {
   const botToken = getRequiredEnv('BOT_TOKEN');
   const mongoUri = getRequiredEnv('MONGODB_URI');
   const webAppUrl = getRequiredEnv('WEBAPP_URL');
-  const miniAppUrl = getRequiredEnv('MINI_APP_URL');
   const sourceCodeUrl = process.env.SOURCE_CODE_URL?.trim() || undefined;
   const portStr = getRequiredEnv('PORT');
   const port = Number(portStr);
@@ -50,7 +49,7 @@ async function main() {
   const displayManager = new DisplayManager([...allowedIds]);
   const browserManager = new BrowserManager(profilesDir, displayManager);
 
-  const bot = createBot(botToken, webAppUrl, miniAppUrl, sourceCodeUrl, browserManager);
+  const bot = createBot(botToken, webAppUrl, sourceCodeUrl, browserManager);
   browserManager.setNotifier(async (telegramId, key, params) => {
     try {
       const lang = await getUserLanguage(telegramId);
