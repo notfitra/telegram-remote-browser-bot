@@ -102,19 +102,6 @@ export function startText(lang: Lang, sourceCodeUrl?: string): string {
   return lines.join('\n');
 }
 
-export function demoText(lang: Lang, demoUrl: string): string {
-  return [
-    t(lang, 'statusCommand.title'),
-    '',
-    t(lang, 'start.intro'),
-    '',
-    `${t(lang, 'statusCommand.statusLabel')}: ${t(lang, 'status.watching')}`,
-    `${t(lang, 'statusCommand.urlLabel')}: ${demoUrl}`,
-    '',
-    t(lang, 'start.step3'),
-  ].join('\n');
-}
-
 export function languageMenuText(lang: Lang): string {
   return [t(lang, 'lang.title'), '', t(lang, 'lang.selectPrompt')].join('\n');
 }

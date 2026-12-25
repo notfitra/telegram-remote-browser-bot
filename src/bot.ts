@@ -17,7 +17,6 @@ import { BOT_MESSAGE_OPTIONS } from './telegramOptions';
 import {
   languageMenuText,
   langChangedText,
-  demoText,
   startText,
   statusText,
   usagePromptText,
@@ -170,7 +169,6 @@ export function createBot(
   token: string,
   webAppUrl: string,
   sourceCodeUrl: string | undefined,
-  demoUrl: string,
   browserManager: BrowserManager
 ): Bot {
   const bot = new Bot(token);
@@ -564,12 +562,6 @@ export function createBot(
     } catch (err) {
       console.error('[status_refresh] failed:', err);
     }
-  });
-
-  bot.command('rich', async (ctx) => {
-    if (!ctx.from) return;
-    const lang = await langFor(ctx);
-    await ctx.reply(demoText(lang, demoUrl), BOT_MESSAGE_OPTIONS);
   });
 
   bot.command(['usage', 'stats'], async (ctx) => {
