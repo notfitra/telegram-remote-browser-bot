@@ -28,6 +28,8 @@ import {
 function statusKeyboard(lang: Lang, miniAppUrl: string) {
   return new InlineKeyboard()
     .webApp(t(lang, 'statusCommand.openBrowser'), miniAppUrl)
+    .row()
+    .text(t(lang, 'common.refresh'), 'status_refresh')
     .text(t(lang, 'common.back'), 'start');
 }
 
