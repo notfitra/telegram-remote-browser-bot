@@ -25,9 +25,9 @@ import {
   type RichStatusInput,
 } from './rich';
 
-function statusKeyboard(lang: Lang, miniAppUrl: string) {
+function statusKeyboard(lang: Lang, webAppUrl: string) {
   return new InlineKeyboard()
-    .webApp(t(lang, 'statusCommand.openBrowser'), miniAppUrl)
+    .webApp(t(lang, 'statusCommand.openBrowser'), webAppUrl)
     .row()
     .text(t(lang, 'common.refresh'), 'status_refresh')
     .text(t(lang, 'common.back'), 'start');
@@ -41,9 +41,9 @@ function usageBackKeyboard(lang: Lang) {
   return new InlineKeyboard().text(t(lang, 'common.back'), 'usage_prompt');
 }
 
-function startKeyboard(lang: Lang, miniAppUrl: string) {
+function startKeyboard(lang: Lang, webAppUrl: string) {
   return new InlineKeyboard()
-    .webApp(t(lang, 'statusCommand.openMiniApp'), miniAppUrl)
+    .webApp(t(lang, 'statusCommand.openMiniApp'), webAppUrl)
     .url(t(lang, 'start.sourceCode'), 'https://github.com/notfitra/telegram-remote-browser-bot')
     .row()
     .text(t(lang, 'statusCommand.title'), 'status')
@@ -265,7 +265,7 @@ export function createBot(
       { html: startRichHtml(lang, miniAppUrl) },
       {
         ...BOT_MESSAGE_OPTIONS,
-        reply_markup: startKeyboard(lang, miniAppUrl),
+        reply_markup: startKeyboard(lang, webAppUrl),
       }
     );
   });
@@ -287,7 +287,7 @@ export function createBot(
     try {
       await ctx.editMessageText(
         { html: startRichHtml(lang, miniAppUrl) },
-        { reply_markup: startKeyboard(lang, miniAppUrl) }
+        { reply_markup: startKeyboard(lang, webAppUrl) }
       );
     } catch (err) {
       console.error('[start] failed:', err);
@@ -533,7 +533,7 @@ export function createBot(
     };
 
     const keyboard = new InlineKeyboard()
-      .webApp(t(lang, 'statusCommand.openBrowser'), miniAppUrl)
+      .webApp(t(lang, 'statusCommand.openBrowser'), webAppUrl)
       .text(t(lang, 'common.refresh'), 'status_refresh');
 
     await ctx.replyWithRichMessage(
@@ -563,7 +563,7 @@ export function createBot(
         { html: statusRichHtml(input) },
         {
           ...BOT_MESSAGE_OPTIONS,
-          reply_markup: statusKeyboard(lang, miniAppUrl),
+          reply_markup: statusKeyboard(lang, webAppUrl),
         }
       );
     } catch (err) {
@@ -587,7 +587,7 @@ export function createBot(
             miniAppUrl,
           }),
         },
-        { reply_markup: statusKeyboard(lang, miniAppUrl) }
+        { reply_markup: statusKeyboard(lang, webAppUrl) }
       );
     } catch (err) {
       console.error('[status_refresh] failed:', err);
