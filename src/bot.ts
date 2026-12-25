@@ -28,7 +28,7 @@ import {
 function statusKeyboard(lang: Lang, miniAppUrl: string) {
   return new InlineKeyboard()
     .webApp(t(lang, 'statusCommand.openBrowser'), miniAppUrl)
-    .text(t(lang, 'common.refresh'), 'status_refresh');
+    .text(t(lang, 'common.back'), 'start');
 }
 
 function usageKeyboard(lang: Lang) {
@@ -43,6 +43,8 @@ function startKeyboard(lang: Lang, miniAppUrl: string) {
   return new InlineKeyboard()
     .webApp(t(lang, 'statusCommand.openMiniApp'), miniAppUrl)
     .url(t(lang, 'start.sourceCode'), 'https://github.com/notfitra/telegram-remote-browser-bot')
+    .row()
+    .text(t(lang, 'statusCommand.title'), 'status')
     .text(t(lang, 'lang.title'), 'lang_menu');
 }
 
@@ -539,6 +541,32 @@ export function createBot(
         reply_markup: keyboard,
       }
     );
+  });
+
+  bot.callbackQuery('status', async (ctx) => {
+    if (!ctx.from) return;
+    await ctx.answerCallbackQuery();
+    try {
+      const lang = await langFor(ctx);
+      const live = browserManager.getState(ctx.from.id);
+      const dbDoc = await getWatchSession(ctx.from.id);
+      const input: RichStatusInput = {
+        lang,
+        state: live,
+        session: dbDoc,
+        miniAppUrl,
+      };
+
+      await ctx.replyWithRichMessage(
+        { html: statusRichHtml(input) },
+        {
+          ...BOT_MESSAGE_OPTIONS,
+          reply_markup: statusKeyboard(lang, miniAppUrl),
+        }
+      );
+    } catch (err) {
+      console.error('[status] failed:', err);
+    }
   });
 
   bot.callbackQuery('status_refresh', async (ctx) => {
