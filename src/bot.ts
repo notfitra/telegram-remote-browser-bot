@@ -23,8 +23,8 @@ import {
   usageText,
 } from './messages';
 
-function statusKeyboard(lang: Lang, webAppUrl: string) {
-  const url = `${webAppUrl.replace(/\/$/, '')}?startapp=browser`;
+function statusKeyboard(lang: Lang, miniAppUrl: string) {
+  const url = `${miniAppUrl.replace(/\/$/, '')}?startapp=browser`;
   return new InlineKeyboard()
     .webApp(t(lang, 'statusCommand.openBrowser'), url)
     .row()
@@ -42,12 +42,12 @@ function usageBackKeyboard(lang: Lang) {
 
 function startKeyboard(
   lang: Lang,
-  webAppUrl: string,
+  miniAppUrl: string,
   sourceCodeUrl?: string
 ) {
   const keyboard = new InlineKeyboard().webApp(
     t(lang, 'statusCommand.openMiniApp'),
-    webAppUrl
+    miniAppUrl
   );
   if (sourceCodeUrl) {
     keyboard.url(t(lang, 'start.sourceCode'), sourceCodeUrl);
@@ -168,6 +168,7 @@ async function replyProtected(
 export function createBot(
   token: string,
   webAppUrl: string,
+  miniAppUrl: string,
   sourceCodeUrl: string | undefined,
   browserManager: BrowserManager
 ): Bot {
@@ -271,7 +272,7 @@ export function createBot(
 
     await ctx.reply(startText(lang, sourceCodeUrl), {
       ...BOT_MESSAGE_OPTIONS,
-      reply_markup: startKeyboard(lang, webAppUrl, sourceCodeUrl),
+      reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
     });
   });
 
@@ -290,7 +291,7 @@ export function createBot(
     await ctx.answerCallbackQuery();
     try {
       await ctx.editMessageText(startText(lang, sourceCodeUrl), {
-        reply_markup: startKeyboard(lang, webAppUrl, sourceCodeUrl),
+        reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
       });
     } catch (err) {
       console.error('[start] failed:', err);
@@ -529,7 +530,7 @@ export function createBot(
 
     await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
       ...BOT_MESSAGE_OPTIONS,
-      reply_markup: statusKeyboard(lang, webAppUrl),
+      reply_markup: statusKeyboard(lang, miniAppUrl),
     });
   });
 
@@ -540,9 +541,9 @@ export function createBot(
       const lang = await langFor(ctx);
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
-      await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
+      await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
         ...BOT_MESSAGE_OPTIONS,
-        reply_markup: statusKeyboard(lang, webAppUrl),
+        reply_markup: statusKeyboard(lang, miniAppUrl),
       });
     } catch (err) {
       console.error('[status] failed:', err);
@@ -557,7 +558,7 @@ export function createBot(
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
-        reply_markup: statusKeyboard(lang, webAppUrl),
+        reply_markup: statusKeyboard(lang, miniAppUrl),
       });
     } catch (err) {
       console.error('[status_refresh] failed:', err);
