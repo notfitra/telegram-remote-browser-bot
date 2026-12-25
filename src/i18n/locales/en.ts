@@ -95,7 +95,7 @@ export const en: Partial<Dictionary> = {
     error: 'Failed to open URL: __ERROR__',
   },
   statusCommand: {
-    title: 'Server Browser Status',
+    title: 'Status',
     statusLabel: 'Status:',
     urlLabel: 'Active URL:',
     channelLabel: 'Channel:',

@@ -95,7 +95,7 @@ export const id: Partial<Dictionary> = {
     error: "Gagal membuka URL: __ERROR__",
   },
   statusCommand: {
-    title: "Status Peramban Server",
+    title: "Status",
     statusLabel: "Status:",
     urlLabel: "URL aktif:",
     channelLabel: "Saluran:",
