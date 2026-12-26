@@ -163,12 +163,27 @@ setInterval(() => {
 
 type ReplyExtra = Parameters<Context['reply']>[1];
 
+const updateStartedAt = new WeakMap<Context, number>();
+const handlerStartedAt = new WeakMap<Context, number>();
+
+function formatSeconds(ms: number): string {
+  return `${(Math.max(0, ms) / 1000).toFixed(3)} s`;
+}
+
+function withTiming(ctx: Context, text: string): string {
+  const started = updateStartedAt.get(ctx);
+  if (started === undefined) return text;
+  const handlerStarted = handlerStartedAt.get(ctx) ?? started;
+  const now = performance.now();
+  return `${text}\n\n⏳ ${formatSeconds(now - handlerStarted)} | ⏱ ${formatSeconds(now - started)}`;
+}
+
 async function replyProtected(
   ctx: Context,
   text: string,
   extra?: ReplyExtra
 ) {
-  return ctx.reply(text, { ...extra, ...BOT_MESSAGE_OPTIONS });
+  return ctx.reply(withTiming(ctx, text), { ...extra, ...BOT_MESSAGE_OPTIONS });
 }
 
 export function createBot(
@@ -181,6 +196,7 @@ export function createBot(
   const bot = new Bot(token);
 
   bot.use(async (ctx, next) => {
+    updateStartedAt.set(ctx, performance.now());
     if (ctx.myChatMember) {
       const chat = ctx.myChatMember.chat;
       if (chat.type === 'private' && chat.id > 0) {
@@ -206,6 +222,7 @@ export function createBot(
 
     // Owner/sudo tidak difilter antiflood, auto-blacklist, maupun blacklist.
     if (role === 'owner' || role === 'sudo') {
+      handlerStartedAt.set(ctx, performance.now());
       await next();
       return;
     }
@@ -269,6 +286,7 @@ export function createBot(
       }
     }
 
+    handlerStartedAt.set(ctx, performance.now());
     await next();
   });
 
@@ -276,7 +294,7 @@ export function createBot(
     if (!ctx.from) return;
     const lang = await langFor(ctx);
     try {
-      await ctx.reply(startText(lang, sourceCodeUrl), {
+      await ctx.reply(withTiming(ctx, startText(lang, sourceCodeUrl)), {
         ...BOT_MESSAGE_OPTIONS,
         reply_markup: startKeyboard(lang, miniAppUrl, sourceCodeUrl),
       });
@@ -537,7 +555,7 @@ export function createBot(
     const live = browserManager.getState(ctx.from.id);
     const dbDoc = await getWatchSession(ctx.from.id);
 
-    await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
+    await ctx.reply(withTiming(ctx, statusText({ lang, state: live, session: dbDoc })), {
       ...BOT_MESSAGE_OPTIONS,
       ...STATUS_TEXT_OPTIONS,
       reply_markup: statusKeyboard(lang, miniAppUrl),
@@ -579,7 +597,7 @@ export function createBot(
   bot.command(['usage', 'stats'], async (ctx) => {
     if (!ctx.from) return;
     const lang = await langFor(ctx);
-    await ctx.reply(usagePromptText(lang), {
+    await ctx.reply(withTiming(ctx, usagePromptText(lang)), {
       ...BOT_MESSAGE_OPTIONS,
       reply_markup: usageKeyboard(lang),
     });
@@ -721,7 +739,10 @@ export function createBot(
       });
 
       await ctx.reply(
-        `✅ Pembayaran diterima.\nPlan: ${plan?.name ?? 'Plan'}\nDurasi: ${payload.durationDays} hari\nBerlaku sampai: ${subscription.expiresAt.toISOString()}`,
+        withTiming(
+          ctx,
+          `✅ Pembayaran diterima.\nPlan: ${plan?.name ?? 'Plan'}\nDurasi: ${payload.durationDays} hari\nBerlaku sampai: ${subscription.expiresAt.toISOString()}`
+        ),
         { link_preview_options: { is_disabled: true } }
       );
     } catch (err) {
