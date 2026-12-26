@@ -1,0 +1,22 @@
+services:
+  app:
+    image: docker.io/${DOCKERHUB_USERNAME:-fitra17}/tg-remote-browser-bot:latest
+    container_name: tg-remote-browser-bot
+    user: "1001:1001"
+    restart: unless-stopped
+    init: true
+    shm_size: '1gb'
+    logging:
+      driver: "k8s-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - .env
+    ports:
+      - "${PORT}:${PORT}"
+    volumes:
+      - browser_profiles:/data/profiles
+
+volumes:
+  browser_profiles:
