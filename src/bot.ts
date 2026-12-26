@@ -14,6 +14,7 @@ import { t, type Lang } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import { escapeHtml } from './html';
 import { BOT_MESSAGE_OPTIONS } from './telegramOptions';
+
 import {
   languageMenuText,
   langChangedText,
@@ -22,6 +23,10 @@ import {
   usagePromptText,
   usageText,
 } from './messages';
+const STATUS_TEXT_OPTIONS = {
+  parse_mode: 'HTML' as const,
+  link_preview_options: { is_disabled: true },
+} as const;
 
 function statusKeyboard(lang: Lang, miniAppUrl: string) {
   const url = `${miniAppUrl.replace(/\/$/, '')}?startapp=browser`;
@@ -50,7 +55,7 @@ function startKeyboard(
     .row()
     .text(t(lang, 'statusCommand.title'), 'status')
     .row()
-    .text(t(lang, 'usage.title'), 'usage_start')
+    .text(t(lang, 'usage.show'), 'usage_start')
     .row()
     .text(t(lang, 'lang.title'), 'lang_menu');
   if (sourceCodeUrl) {
@@ -534,6 +539,7 @@ export function createBot(
 
     await ctx.reply(statusText({ lang, state: live, session: dbDoc }), {
       ...BOT_MESSAGE_OPTIONS,
+      ...STATUS_TEXT_OPTIONS,
       reply_markup: statusKeyboard(lang, miniAppUrl),
     });
   });
@@ -546,6 +552,7 @@ export function createBot(
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
+        ...STATUS_TEXT_OPTIONS,
         reply_markup: statusKeyboard(lang, miniAppUrl),
       });
     } catch (err) {
@@ -561,6 +568,7 @@ export function createBot(
       const live = browserManager.getState(ctx.from.id);
       const dbDoc = await getWatchSession(ctx.from.id);
       await ctx.editMessageText(statusText({ lang, state: live, session: dbDoc }), {
+        ...STATUS_TEXT_OPTIONS,
         reply_markup: statusKeyboard(lang, miniAppUrl),
       });
     } catch (err) {

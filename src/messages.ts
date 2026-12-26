@@ -1,4 +1,5 @@
 import { t, type Lang } from './i18n';
+import { escapeHtml } from './html';
 import { LANG_OPTIONS, type LanguageOption } from './i18n/languages';
 import { formatUptime, type SystemStats } from './systemStats';
 import type { BrowserState, WatchSessionDoc } from './types';
@@ -7,6 +8,11 @@ export interface StatusInput {
   lang: Lang;
   state: BrowserState;
   session: WatchSessionDoc | null;
+}
+
+function labelWithColon(label: string): string {
+  const trimmed = label.trim();
+  return /[:：]$/.test(trimmed) ? trimmed : `${trimmed}:`;
 }
 
 export function statusText(input: StatusInput): string {
@@ -20,18 +26,18 @@ export function statusText(input: StatusInput): string {
   const lines = [
     t(lang, 'statusCommand.title'),
     '',
-    `${t(lang, 'statusCommand.statusLabel')}: ${t(
+    `${labelWithColon(t(lang, 'statusCommand.statusLabel'))} ${t(
       lang,
       `status.${state.status}`
     )}`,
-    `${t(lang, 'statusCommand.urlLabel')}: ${state.currentUrl}`,
+    `${labelWithColon(t(lang, 'statusCommand.urlLabel'))} <code>${escapeHtml(state.currentUrl)}</code>`,
   ];
 
   if (state.channelName) {
-    lines.push(`${t(lang, 'statusCommand.channelLabel')}: ${state.channelName}`);
+    lines.push(`${labelWithColon(t(lang, 'statusCommand.channelLabel'))} ${escapeHtml(state.channelName)}`);
   }
   if (heartbeat) {
-    lines.push(`${t(lang, 'statusCommand.heartbeatLabel')}: ${heartbeat}`);
+    lines.push(`${labelWithColon(t(lang, 'statusCommand.heartbeatLabel'))} ${heartbeat}`);
   }
 
   return lines.join('\n');
@@ -68,7 +74,7 @@ export function usageText(lang: Lang, stats: SystemStats): string {
   return [
     t(lang, 'usage.title'),
     '',
-    ...rows.map(([label, value]) => `${label}: ${value}`),
+    ...rows.map(([label, value]) => `${labelWithColon(label)} ${value}`),
   ].join('\n');
 }
 
@@ -78,8 +84,6 @@ export function startText(lang: Lang, sourceCodeUrl?: string): string {
     [`/open <url>`, t(lang, 'start.cmdOpen')],
     [`/token <auth_token>`, t(lang, 'start.cmdToken')],
     [`/cookie <url> <cookie>`, t(lang, 'start.cmdCookie')],
-    [`/status`, t(lang, 'start.cmdStatus')],
-    [`/usage`, t(lang, 'start.cmdUsage')],
     [`/stop`, t(lang, 'start.cmdStop')],
     [`/logout`, t(lang, 'start.cmdLogout')],
   ];
