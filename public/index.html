@@ -1528,10 +1528,17 @@
       changeLanguage(event.target.value);
     });
 
+    function syncNativeBackButton() {
+      if (!tg?.BackButton) return;
+      if (currentView === 'dashboard') tg.BackButton.hide();
+      else tg.BackButton.show();
+    }
+
     function switchView(name) {
       currentView = name;
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
       document.getElementById(`view-${name}`).classList.add('active');
+      syncNativeBackButton();
 
       if (name === 'browser') {
         if (!vncLoaded || !currentVncToken) {
@@ -2185,9 +2192,22 @@
     }
 
     const params = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
     const startParam =
-      window.Telegram?.WebApp?.startParam || params.get('startapp') || params.get('view');
+      window.Telegram?.WebApp?.initDataUnsafe?.start_param ||
+      window.Telegram?.WebApp?.startParam ||
+      params.get('tgWebAppStartParam') ||
+      hashParams.get('tgWebAppStartParam') ||
+      params.get('startapp') ||
+      params.get('view');
     const initialView = startParam === 'browser' ? 'browser' : null;
+
+    if (tg?.BackButton) {
+      tg.BackButton.onClick(() => {
+        if (currentView !== 'dashboard') switchView('dashboard');
+      });
+      syncNativeBackButton();
+    }
 
     loadI18n().then(async () => {
       applyStaticText();
