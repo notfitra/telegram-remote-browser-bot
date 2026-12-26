@@ -166,8 +166,9 @@ type ReplyExtra = Parameters<Context['reply']>[1];
 const updateStartedAt = new WeakMap<Context, number>();
 const handlerStartedAt = new WeakMap<Context, number>();
 
-function formatSeconds(ms: number): string {
-  return `${(Math.max(0, ms) / 1000).toFixed(3)} s`;
+function formatDuration(ms: number): string {
+  const safeMs = Math.max(0, ms);
+  return `${(safeMs / 1000).toFixed(3)} s (${Math.round(safeMs)} ms)`;
 }
 
 function withTiming(ctx: Context, text: string): string {
@@ -175,7 +176,7 @@ function withTiming(ctx: Context, text: string): string {
   if (started === undefined) return text;
   const handlerStarted = handlerStartedAt.get(ctx) ?? started;
   const now = performance.now();
-  return `${text}\n\n⏳ ${formatSeconds(now - handlerStarted)} | ⏱ ${formatSeconds(now - started)}`;
+  return `${text}\n\n⏳ ${formatDuration(now - handlerStarted)} | ⏱ ${formatDuration(now - started)}`;
 }
 
 async function replyProtected(
