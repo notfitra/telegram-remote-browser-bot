@@ -116,8 +116,8 @@
       --card-strong: rgba(255, 255, 255, 0.115);
       --text: #f4f7ff;
       --muted: rgba(226, 232, 240, 0.68);
-      --accent: #7c5cff;
-      --accent-2: #22d3ee;
+      --accent: #0a84ff;
+      --accent-2: #5ac8fa;
       --accent-text: #ffffff;
       --border: rgba(255, 255, 255, 0.16);
       --glass: rgba(255, 255, 255, 0.075);
@@ -126,7 +126,7 @@
       --shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
       --ok: #34d399;
       --warn: #fbbf24;
-      --danger: #fb7185;
+      --danger: #ff453a;
     }
 
     * {
@@ -139,10 +139,11 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(1100px 760px at 8% -12%, rgba(124, 92, 255, 0.55), transparent 62%),
-        radial-gradient(900px 700px at 108% 4%, rgba(34, 211, 238, 0.34), transparent 58%),
-        radial-gradient(900px 800px at 50% 112%, rgba(236, 72, 153, 0.26), transparent 62%),
-        #070b14;
+        radial-gradient(ellipse 68% 52% at 12% 8%, rgba(10, 132, 255, 0.38) 0%, transparent 62%),
+        radial-gradient(ellipse 62% 48% at 90% 14%, rgba(94, 92, 230, 0.34) 0%, transparent 60%),
+        radial-gradient(ellipse 58% 50% at 78% 82%, rgba(48, 209, 88, 0.22) 0%, transparent 58%),
+        radial-gradient(ellipse 56% 46% at 14% 86%, rgba(90, 200, 250, 0.26) 0%, transparent 60%),
+        #050814;
       background-attachment: fixed;
       padding: max(14px, env(safe-area-inset-top)) 14px max(96px, calc(env(safe-area-inset-bottom) + 72px));
       min-height: 100vh;
@@ -167,6 +168,70 @@
 
     .view {
       display: none;
+    }
+
+    .settings-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.55);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+
+    .settings-overlay.open {
+      display: flex;
+    }
+
+    .settings-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.055));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .settings-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .settings-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .settings-card select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
     }
 
     .view.active {
@@ -595,7 +660,7 @@
 
     .btn {
       border-radius: 14px;
-      background: linear-gradient(135deg, #7c5cff 0%, #4f8cff 52%, #22d3ee 100%);
+      background: linear-gradient(135deg, #0a84ff 0%, #0071e3 55%, #5ac8fa 100%);
       color: #ffffff;
       box-shadow: 0 12px 30px rgba(76, 92, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
@@ -606,7 +671,7 @@
 
     .btn.danger {
       color: #ffe4e6;
-      background: rgba(251, 113, 133, 0.16);
+      background: rgba(255, 69, 58, 0.16);
     }
 
     input[type="text"],
@@ -624,8 +689,8 @@
     }
 
     input:focus {
-      border-color: rgba(124, 92, 255, 0.85);
-      box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-color: rgba(10, 132, 255, 0.85);
+      box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       background: rgba(255, 255, 255, 0.09);
     }
 
@@ -646,7 +711,7 @@
     }
 
     .nav-pill.active {
-      background: linear-gradient(135deg, #7c5cff, #4f8cff 55%, #22d3ee);
+      background: linear-gradient(135deg, #0a84ff, #0071e3 55%, #5ac8fa);
       color: #ffffff;
       box-shadow: 0 8px 24px rgba(76, 92, 255, 0.32);
     }
@@ -661,7 +726,7 @@
     }
 
     .lock-button {
-      background: linear-gradient(135deg, #7c5cff, #4f8cff 55%, #22d3ee);
+      background: linear-gradient(135deg, #0a84ff, #0071e3 55%, #5ac8fa);
       box-shadow: 0 14px 34px rgba(76, 92, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
 
@@ -743,14 +808,14 @@
     }
 
     .home-card:focus-visible {
-      outline: 2px solid rgba(124, 92, 255, 0.9);
+      outline: 2px solid rgba(10, 132, 255, 0.9);
       outline-offset: 2px;
     }
 
     .home-card.admin-card {
-      border-color: rgba(251, 113, 133, 0.38);
+      border-color: rgba(255, 69, 58, 0.38);
       background:
-        linear-gradient(145deg, rgba(251, 113, 133, 0.16), rgba(255, 255, 255, 0.045));
+        linear-gradient(145deg, rgba(255, 69, 58, 0.16), rgba(255, 255, 255, 0.045));
     }
 
     .home-card-icon {
@@ -954,7 +1019,7 @@
     }
 
     .revenue-stat.outcome strong {
-      color: #fda4af;
+      color: #ff9f98;
     }
 
     .revenue-list {
@@ -990,8 +1055,8 @@
     }
 
     .revenue-row.out .revenue-icon {
-      color: #fda4af;
-      background: rgba(251, 113, 133, 0.12);
+      color: #ff9f98;
+      background: rgba(255, 69, 58, 0.12);
     }
 
     .revenue-main {
@@ -1028,7 +1093,7 @@
     }
 
     .revenue-amount.out {
-      color: #fda4af;
+      color: #ff9f98;
     }
 
     .revenue-row .btn {
@@ -1101,23 +1166,12 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
-
-  <!-- LOCK SCREEN (HANYA MUNCUL JIKA DIBUKA DI LUAR TELEGRAM) -->
-  <div id="lock-screen" class="lock-container">
-    <div class="lock-card">
-      <div class="lock-icon">🔒</div>
-      <h2>Akses Terkunci</h2>
-      <p>Layanan ini adalah <b>Telegram Mini App</b> dan hanya dapat diakses melalui aplikasi resmi Telegram.</p>
-      <div class="lock-badge">Telegram WebApp Only</div>
-      <a href="https://t.me/PerambanBot" class="lock-button">
-        Buka di @PerambanBot
-      </a>
-    </div>
-  </div>
-
-  <div id="app-root">
-    <div class="lang-bar">
-      <span data-i18n="common.language">Language</span>
+  <div id="settings-overlay" class="settings-overlay" onclick="closeSettingsModal()">
+    <div class="settings-card" onclick="event.stopPropagation()">
+      <div class="settings-header">
+        <span class="settings-title" data-i18n="common.language">Language</span>
+        <button type="button" class="settings-close" onclick="closeSettingsModal()" aria-label="Close">✕</button>
+      </div>
       <select id="language-select" aria-label="Language">
         <option value="id">🇮🇩 Bahasa Indonesia</option>
         <option value="en">🇬🇧 English</option>
@@ -1144,7 +1198,23 @@
         <option value="uz">🇺🇿 Oʻzbekcha</option>
       </select>
     </div>
+  </div>
 
+
+  <!-- LOCK SCREEN (HANYA MUNCUL JIKA DIBUKA DI LUAR TELEGRAM) -->
+  <div id="lock-screen" class="lock-container">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>Akses Terkunci</h2>
+      <p>Layanan ini adalah <b>Telegram Mini App</b> dan hanya dapat diakses melalui aplikasi resmi Telegram.</p>
+      <div class="lock-badge">Telegram WebApp Only</div>
+      <a href="https://t.me/PerambanBot" class="lock-button">
+        Buka di @PerambanBot
+      </a>
+    </div>
+  </div>
+
+  <div id="app-root">
     <!-- VIEW 1: DASHBOARD GRID -->
     <section id="view-dashboard" class="view active">
       <div class="header-bar">
@@ -1528,10 +1598,24 @@
       changeLanguage(event.target.value);
     });
 
+    function isSettingsOpen() {
+      return Boolean(document.getElementById('settings-overlay')?.classList.contains('open'));
+    }
+
     function syncNativeBackButton() {
       if (!tg?.BackButton) return;
-      if (currentView === 'dashboard') tg.BackButton.hide();
+      if (currentView === 'dashboard' && !isSettingsOpen()) tg.BackButton.hide();
       else tg.BackButton.show();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settings-overlay')?.classList.add('open');
+      syncNativeBackButton();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-overlay')?.classList.remove('open');
+      syncNativeBackButton();
     }
 
     function switchView(name) {
@@ -2202,9 +2286,15 @@
       params.get('view');
     const initialView = startParam === 'browser' ? 'browser' : null;
 
+    if (tg?.SettingsButton) {
+      tg.SettingsButton.show();
+      tg.SettingsButton.onClick(() => openSettingsModal());
+    }
+
     if (tg?.BackButton) {
       tg.BackButton.onClick(() => {
-        if (currentView !== 'dashboard') switchView('dashboard');
+        if (isSettingsOpen()) closeSettingsModal();
+        else if (currentView !== 'dashboard') switchView('dashboard');
       });
       syncNativeBackButton();
     }
