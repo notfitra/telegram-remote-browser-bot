@@ -211,7 +211,8 @@ export const ar: Partial<Dictionary> = {
   "deleteConfirm": "هل تريد حذف الخطة \"__NAME__\"؟",
   "deleted": "تم حذف الخطة.",
   "incomplete": "أدخل اسم الخطة والسعر والمدة.",
-  "saved": "تم حفظ الخطة."
+  "saved": "تم حفظ الخطة.",
+    paymentReceived: "تم استلام الدفع.\nالخطة: {plan}\nالمدة: {days} يوم\nتنتهي في: {date}",
 },
   revenue: {
   "cardTitle": "الإيرادات",
@@ -226,6 +227,14 @@ export const ar: Partial<Dictionary> = {
   "user": "المستخدم __ID__",
   "refund": "استرداد",
   "refundConfirm": "استرداد __CHARGE__ للمستخدم __ID__؟",
-  "refundSuccess": "تم استرداد المبلغ بنجاح."
-},
+  "refundSuccess": "تم استرداد المبلغ بنجاح.",
+    payments: "الدفعات",
+    paymentsDesc: "الدفعات الناجحة، محاولات التحقق المسبق، الفشل والاستردادات.",
+    paymentsEmpty: "لا توجد سجلات دفع بعد.",
+    paymentSuccess: "ناجح",
+    chargeId: "معرّف الدفع",
+    refundPayment: "استرداد",
+    refundPaymentConfirm: "هل تريد استرداد المبلغ {charge} للمستخدم {id}؟",
+    refundPaymentSuccess: "تم الاسترداد بنجاح.",
+  },
 };

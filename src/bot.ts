@@ -9,6 +9,8 @@ import {
   getUserLanguage,
   listPlans,
   setUserLanguage,
+  upsertPaymentEvent,
+  updatePaymentStatus,
 } from './db';
 import { getSystemStats } from './systemStats';
 import { t, type Lang } from './i18n';
@@ -727,29 +729,58 @@ export function createBot(
     const query = ctx.preCheckoutQuery;
     try {
       const payload = parseInvoicePayload(query.invoice_payload);
-      if (
-        !payload ||
-        payload.telegramId !== query.from.id ||
-        !(await getPlan(payload.planId))
-      ) {
+      const plan = payload ? await getPlan(payload.planId) : null;
+      const valid =
+        payload &&
+        payload.telegramId === query.from.id &&
+        plan &&
+        plan.active &&
+        plan.priceStars === payload.priceStars &&
+        plan.durationDays === payload.durationDays;
+
+      if (!valid) {
+        const reason = !payload
+          ? 'Invalid invoice payload'
+          : !plan
+            ? 'Plan not found'
+            : !plan.active
+              ? 'Plan inactive'
+              : 'Plan/price/duration mismatch';
+        await upsertPaymentEvent({
+          telegramId: query.from.id,
+          status: 'failed',
+          provider: 'telegram_stars',
+          invoicePayload: query.invoice_payload,
+          planId: payload?.planId ?? null,
+          planName: plan?.name ?? null,
+          priceStars: payload?.priceStars ?? null,
+          currency: 'XTR',
+          durationDays: payload?.durationDays ?? null,
+          preCheckoutQueryId: query.id,
+          failureReason: reason,
+        });
         await ctx.answerPreCheckoutQuery(false);
         return;
       }
 
-      const plan = await getPlan(payload.planId);
-      if (
-        !plan ||
-        !plan.active ||
-        plan.priceStars !== payload.priceStars ||
-        plan.durationDays !== payload.durationDays
-      ) {
-        await ctx.answerPreCheckoutQuery(false);
-        return;
-      }
-
+      const pending = await upsertPaymentEvent({
+        telegramId: query.from.id,
+        status: 'pending',
+        provider: 'telegram_stars',
+        invoicePayload: query.invoice_payload,
+        planId: payload.planId,
+        planName: plan.name,
+        priceStars: payload.priceStars,
+        currency: 'XTR',
+        durationDays: payload.durationDays,
+        preCheckoutQueryId: query.id,
+      });
       await ctx.answerPreCheckoutQuery(true);
+      if (pending._id) {
+        await updatePaymentStatus(pending._id, 'approved', null, null);
+      }
     } catch (err) {
-      console.error('[Payment] Gagal cek pre-checkout:', err);
+      console.error('[Payment] Failed pre-checkout check:', err);
       await ctx.answerPreCheckoutQuery(false).catch(() => {});
     }
   });
@@ -760,29 +791,101 @@ export function createBot(
 
     try {
       if (payment.currency !== 'XTR') return;
-      const payload = parseInvoicePayload(payment.invoice_payload);
-      if (!payload || !ctx.from || payload.telegramId !== ctx.from.id) return;
-      if (payment.total_amount !== payload.priceStars) return;
 
+      const invalid = async (reason: string, payload: ReturnType<typeof parseInvoicePayload>) => {
+        console.error('[Payment] successful_payment invalid:', reason);
+        if (ctx.from) {
+          await upsertPaymentEvent({
+            telegramId: ctx.from.id,
+            status: 'failed',
+            provider: 'telegram_stars',
+            chargeId: payment.telegram_payment_charge_id || null,
+            invoicePayload: payment.invoice_payload,
+            planId: payload?.planId ?? null,
+            planName: null,
+            priceStars: payment.total_amount,
+            currency: payment.currency,
+            durationDays: payload?.durationDays ?? null,
+            failureReason: reason,
+          }).catch((err) => console.error('[Payment] Failed to save failed payment:', err));
+        }
+      };
+
+      if (!payment.telegram_payment_charge_id) {
+        await invalid('Missing telegram_payment_charge_id', null);
+        return;
+      }
+
+      const payload = parseInvoicePayload(payment.invoice_payload);
+      if (!payload || !ctx.from || payload.telegramId !== ctx.from.id) {
+        await invalid(
+          !payload ? 'Invalid invoice payload' : 'User mismatch',
+          payload
+        );
+        return;
+      }
+      if (payment.total_amount !== payload.priceStars) {
+        await invalid('Amount mismatch', payload);
+        return;
+      }
+
+      const lang = await getUserLanguage(ctx.from.id);
       const plan = await getPlan(payload.planId);
-      const subscription = await grantSubscription({
+      const paymentEvent = await upsertPaymentEvent({
         telegramId: ctx.from.id,
+        status: 'successful',
+        provider: 'telegram_stars',
+        chargeId: payment.telegram_payment_charge_id,
+        invoicePayload: payment.invoice_payload,
         planId: payload.planId,
         planName: plan?.name ?? 'Plan',
-        priceStars: payload.priceStars,
+        priceStars: payment.total_amount,
+        currency: payment.currency,
         durationDays: payload.durationDays,
-        paymentChargeId: payment.telegram_payment_charge_id,
       });
 
-      await ctx.reply(
-        withTiming(
-          ctx,
-          `✅ Pembayaran diterima.\nPlan: ${plan?.name ?? 'Plan'}\nDurasi: ${payload.durationDays} hari\nBerlaku sampai: ${subscription.expiresAt.toISOString()}`
-        ),
-        { link_preview_options: { is_disabled: true } }
-      );
+      try {
+        const subscription = await grantSubscription({
+          telegramId: ctx.from.id,
+          planId: payload.planId,
+          planName: plan?.name ?? 'Plan',
+          priceStars: payload.priceStars,
+          durationDays: payload.durationDays,
+          paymentChargeId: payment.telegram_payment_charge_id,
+        });
+        if (paymentEvent._id) {
+          await updatePaymentStatus(
+            paymentEvent._id,
+            'successful',
+            null,
+            subscription._id
+          );
+        }
+
+        await ctx.reply(
+          withTiming(
+            ctx,
+            t(lang, 'plans.paymentReceived', {
+              plan: plan?.name ?? 'Plan',
+              days: payload.durationDays,
+              date: subscription.expiresAt.toISOString(),
+            })
+          ),
+          { link_preview_options: { is_disabled: true } }
+        );
+      } catch (err) {
+        if (paymentEvent._id) {
+          await updatePaymentStatus(
+            paymentEvent._id,
+            'error',
+            err instanceof Error ? err.message : 'Failed to grant subscription',
+            null
+          );
+        }
+        throw err;
+      }
     } catch (err) {
-      console.error('[Payment] Gagal memberi akses:', err);
+      console.error('[Payment] Failed grant access:', err);
     }
   });
 

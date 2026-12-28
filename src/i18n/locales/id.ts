@@ -229,6 +229,7 @@ export const id: Partial<Dictionary> = {
     deleted: "Paket dihapus.",
     incomplete: "Lengkapi nama, harga, dan durasi paket.",
     saved: "Paket disimpan.",
+    paymentReceived: "Pembayaran diterima.\nPlan: {plan}\nDurasi: {days} hari\nBerlaku sampai: {date}",
   },
   revenue: {
     cardTitle: "Pendapatan",
@@ -244,5 +245,13 @@ export const id: Partial<Dictionary> = {
     refund: "Refund",
     refundConfirm: "Refund {charge} untuk user {id}?",
     refundSuccess: "Refund berhasil.",
+    payments: "Pembayaran",
+    paymentsDesc: "Pembayaran berhasil, upaya pra-checkout, kegagalan dan refund.",
+    paymentsEmpty: "Belum ada catatan pembayaran.",
+    paymentSuccess: "Berhasil",
+    chargeId: "ID charge",
+    refundPayment: "Refund",
+    refundPaymentConfirm: "Refund charge {charge} untuk user {id}?",
+    refundPaymentSuccess: "Refund berhasil.",
   },
 };

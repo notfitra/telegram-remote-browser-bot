@@ -211,7 +211,8 @@ export const tr: Partial<Dictionary> = {
   "deleteConfirm": "\"__NAME__\" planı silinsin mi?",
   "deleted": "Plan silindi.",
   "incomplete": "Plan adını, fiyatını ve süresini girin.",
-  "saved": "Plan kaydedildi."
+  "saved": "Plan kaydedildi.",
+    paymentReceived: "Ödeme alındı.\nPlan: {plan}\nSüre: {days} gün\nBitiş: {date}",
 },
   revenue: {
   "cardTitle": "Gelir",
@@ -226,6 +227,14 @@ export const tr: Partial<Dictionary> = {
   "user": "kullanıcı __ID__",
   "refund": "Geri ödeme",
   "refundConfirm": "__ID__ kullanıcısı için __CHARGE__ iadesi yapılsın mı?",
-  "refundSuccess": "Geri ödeme başarılı."
-},
+  "refundSuccess": "Geri ödeme başarılı.",
+    payments: "Ödemeler",
+    paymentsDesc: "Başarılı ödemeler, ön ödeme denemeleri, hatalar ve iadeler.",
+    paymentsEmpty: "Henüz ödeme kaydı yok.",
+    paymentSuccess: "Başarılı",
+    chargeId: "Ödeme ID",
+    refundPayment: "İade",
+    refundPaymentConfirm: "Kullanıcı {id} için {charge} ödemesini iade edilsin mi?",
+    refundPaymentSuccess: "İade başarılı.",
+  },
 };

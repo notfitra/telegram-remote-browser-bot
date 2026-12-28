@@ -9,6 +9,8 @@ import {
   WhitelistUserDoc,
   BlacklistDoc,
   PlanDoc,
+  PaymentDoc,
+  RefundDoc,
   SavedBookmarkDoc,
   SubscriptionDoc,
   WatchSessionDoc,
@@ -19,7 +21,7 @@ import { normalizeLang } from './i18n/types';
 let client: MongoClient | null = null;
 let db: Db | null = null;
 
-export async function connectDb(uri: string): Promise<Db> {
+export async function connectDb(uri: string, dbName: string): Promise<Db> {
   if (db) return db;
 
   client = new MongoClient(uri, {
@@ -28,7 +30,7 @@ export async function connectDb(uri: string): Promise<Db> {
   });
 
   await client.connect();
-  db = client.db();
+  db = client.db(dbName);
 
   await db.collection<WatchSessionDoc>('watch_sessions').createIndex(
     { telegramId: 1 },
@@ -46,6 +48,30 @@ export async function connectDb(uri: string): Promise<Db> {
   await db.collection<BlacklistDoc>('blacklist').createIndex(
     { telegramId: 1, type: 1 },
     { unique: true }
+  );
+  await db.collection<PaymentDoc>('payments').createIndex({ telegramId: 1, createdAt: -1 });
+  await db.collection<PaymentDoc>('payments').createIndex({ status: 1, createdAt: -1 });
+  await db.collection<PaymentDoc>('payments').createIndex(
+    { chargeId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { chargeId: { $type: 'string' } },
+    }
+  );
+  await db.collection<PaymentDoc>('payments').createIndex(
+    { preCheckoutQueryId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { preCheckoutQueryId: { $type: 'string' } },
+    }
+  );
+  await db.collection<RefundDoc>('refunds').createIndex({ telegramId: 1, createdAt: -1 });
+  await db.collection<RefundDoc>('refunds').createIndex(
+    { chargeId: 1 },
+    {
+      unique: true,
+      partialFilterExpression: { status: 'succeeded' },
+    }
   );
 
   console.log('[MongoDB] Terhubung ke database:', db.databaseName);
@@ -91,6 +117,243 @@ function getPlansCollection(): Collection<PlanDoc> {
 function getSubscriptionsCollection(): Collection<SubscriptionDoc> {
   if (!db) throw new Error('Database belum terhubung');
   return db.collection<SubscriptionDoc>('subscriptions');
+}
+
+function getPaymentsCollection(): Collection<PaymentDoc> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection<PaymentDoc>('payments');
+}
+
+function getRefundsCollection(): Collection<RefundDoc> {
+  if (!db) throw new Error('Database belum terhubung');
+  return db.collection<RefundDoc>('refunds');
+}
+
+type NewPaymentDoc = Omit<PaymentDoc, '_id' | 'createdAt' | 'updatedAt'>;
+type PaymentDocInput = NewPaymentDoc | PaymentDoc;
+
+export async function upsertPaymentEvent(
+  input: NewPaymentDoc
+): Promise<PaymentDoc> {
+  const now = new Date();
+  const chargeId = input.chargeId?.trim() || null;
+  const preCheckoutQueryId = input.preCheckoutQueryId?.trim() || null;
+  const filter = chargeId
+    ? { chargeId }
+    : preCheckoutQueryId
+      ? { preCheckoutQueryId }
+      : null;
+
+  const normalizeInput = (doc: NewPaymentDoc) => ({
+    ...doc,
+    chargeId: doc.chargeId ?? null,
+    providerChargeId: doc.providerChargeId ?? null,
+    invoicePayload: doc.invoicePayload ?? null,
+    planId: doc.planId ?? null,
+    planName: doc.planName ?? null,
+    priceStars: doc.priceStars ?? null,
+    currency: doc.currency ?? null,
+    durationDays: doc.durationDays ?? null,
+    preCheckoutQueryId: doc.preCheckoutQueryId ?? null,
+    subscriptionId: doc.subscriptionId ?? null,
+    failureReason: doc.failureReason ?? null,
+  });
+
+  const normalizeDoc = (doc: PaymentDoc): PaymentDoc => ({
+    ...doc,
+    chargeId: doc.chargeId ?? null,
+    providerChargeId: doc.providerChargeId ?? null,
+    invoicePayload: doc.invoicePayload ?? null,
+    planId: doc.planId ?? null,
+    planName: doc.planName ?? null,
+    priceStars: doc.priceStars ?? null,
+    currency: doc.currency ?? null,
+    durationDays: doc.durationDays ?? null,
+    preCheckoutQueryId: doc.preCheckoutQueryId ?? null,
+    subscriptionId: doc.subscriptionId ?? null,
+    failureReason: doc.failureReason ?? null,
+  });
+
+  if (filter) {
+    const existing = await getPaymentsCollection().findOne(filter);
+    if (existing) {
+      await getPaymentsCollection().updateOne(
+        { _id: existing._id },
+        {
+          $set: {
+            ...normalizeInput(input),
+            subscriptionId:
+              input.subscriptionId ?? existing.subscriptionId ?? null,
+            updatedAt: now,
+          },
+        }
+      );
+      return normalizeDoc((await getPaymentsCollection().findOne({ _id: existing._id }))!);
+    }
+  }
+
+  const doc: PaymentDoc = {
+    _id: crypto.randomUUID(),
+    ...normalizeInput(input),
+    chargeId,
+    providerChargeId: input.providerChargeId ?? null,
+    invoicePayload: input.invoicePayload ?? null,
+    planId: input.planId ?? null,
+    planName: input.planName ?? null,
+    priceStars: input.priceStars ?? null,
+    currency: input.currency ?? null,
+    durationDays: input.durationDays ?? null,
+    preCheckoutQueryId,
+    subscriptionId: input.subscriptionId ?? null,
+    failureReason: input.failureReason ?? null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await getPaymentsCollection().insertOne(doc);
+  return normalizeDoc(doc);
+}
+
+export async function updatePaymentStatus(
+  paymentId: string,
+  status: PaymentDoc['status'],
+  failureReason?: string | null,
+  subscriptionId?: string | null
+): Promise<void> {
+  await getPaymentsCollection().updateOne(
+    { _id: paymentId },
+    {
+      $set: {
+        status,
+        failureReason: failureReason ?? null,
+        ...(subscriptionId ? { subscriptionId } : {}),
+        updatedAt: new Date(),
+      },
+    }
+  );
+}
+
+export async function markPaymentRefunded(paymentId: string): Promise<void> {
+  await getPaymentsCollection().updateOne(
+    { _id: paymentId },
+    { $set: { status: 'refunded', updatedAt: new Date() } }
+  );
+}
+
+export async function getPaymentByChargeId(
+  chargeId: string
+): Promise<PaymentDoc | null> {
+  return getPaymentsCollection().findOne({ chargeId });
+}
+
+export async function listSuccessfulPayments(
+  telegramId: number
+): Promise<PaymentDoc[]> {
+  return getPaymentsCollection()
+    .find({ telegramId, status: { $in: ['successful', 'refunded'] } })
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .toArray();
+}
+
+export async function listPayments(
+  limit = 100,
+  offset = 0
+): Promise<PaymentDoc[]> {
+  return getPaymentsCollection()
+    .find({})
+    .sort({ createdAt: -1 })
+    .limit(Math.min(200, Math.max(1, limit)))
+    .skip(Math.max(0, offset))
+    .toArray();
+}
+
+export async function createRefund(input: {
+  telegramId: number;
+  chargeId: string;
+  paymentId?: string | null;
+  amountStars?: number | null;
+  reason?: string | null;
+}): Promise<RefundDoc> {
+  const existing = await getRefundsCollection().findOne({
+    chargeId: input.chargeId,
+    status: 'succeeded',
+  });
+  if (existing) return existing;
+
+  const now = new Date();
+  const doc: RefundDoc = {
+    _id: crypto.randomUUID(),
+    telegramId: input.telegramId,
+    chargeId: input.chargeId,
+    paymentId: input.paymentId ?? null,
+    amountStars: input.amountStars ?? null,
+    status: 'pending',
+    reason: input.reason ?? null,
+    providerResponse: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    await getRefundsCollection().insertOne(doc);
+    return doc;
+  } catch (err) {
+    if (err instanceof MongoServerError && err.code === 11000) {
+      return (await getRefundsCollection().findOne({ chargeId: input.chargeId, status: 'succeeded' }))!;
+    }
+    throw err;
+  }
+}
+
+export async function getRefundByChargeId(
+  chargeId: string
+): Promise<RefundDoc | null> {
+  return getRefundsCollection().findOne({ chargeId });
+}
+
+export async function markRefundSucceeded(
+  refundId: string,
+  providerResponse?: string | null
+): Promise<void> {
+  await getRefundsCollection().updateOne(
+    { _id: refundId },
+    {
+      $set: {
+        status: 'succeeded',
+        providerResponse: providerResponse ?? null,
+        updatedAt: new Date(),
+      },
+    }
+  );
+}
+
+export async function markRefundFailed(
+  refundId: string,
+  reason: string
+): Promise<void> {
+  await getRefundsCollection().updateOne(
+    { _id: refundId },
+    {
+      $set: {
+        status: 'failed',
+        reason,
+        updatedAt: new Date(),
+      },
+    }
+  );
+}
+
+export async function listRefunds(
+  limit = 100,
+  offset = 0
+): Promise<RefundDoc[]> {
+  return getRefundsCollection()
+    .find({})
+    .sort({ createdAt: -1 })
+    .limit(Math.min(200, Math.max(1, limit)))
+    .skip(Math.max(0, offset))
+    .toArray();
 }
 
 function getSettingsCollection(): Collection<{

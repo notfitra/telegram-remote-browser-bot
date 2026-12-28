@@ -211,7 +211,8 @@ export const zh: Partial<Dictionary> = {
   "deleteConfirm": "删除计划“__NAME__”？",
   "deleted": "计划已删除。",
   "incomplete": "输入计划名称、价格和持续时间。",
-  "saved": "计划已保存。"
+  "saved": "计划已保存。",
+    paymentReceived: "支付成功。\n方案：{plan}\n时长：{days} 天\n到期：{date}",
 },
   revenue: {
   "cardTitle": "收入",
@@ -226,6 +227,14 @@ export const zh: Partial<Dictionary> = {
   "user": "用户 __ID__",
   "refund": "退款",
   "refundConfirm": "为用户 __ID__ 退款 __CHARGE__？",
-  "refundSuccess": "退款成功。"
-},
+  "refundSuccess": "退款成功。",
+    payments: "付款",
+    paymentsDesc: "成功付款、预检查尝试、失败和退款。",
+    paymentsEmpty: "暂无付款记录。",
+    paymentSuccess: "成功",
+    chargeId: "付款 ID",
+    refundPayment: "退款",
+    refundPaymentConfirm: "退还用户 {id} 的付款 {charge}？",
+    refundPaymentSuccess: "退款成功。",
+  },
 };

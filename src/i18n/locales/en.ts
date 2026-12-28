@@ -229,6 +229,7 @@ export const en: Partial<Dictionary> = {
     deleted: 'Plan deleted.',
     incomplete: 'Enter plan name, price, and duration.',
     saved: 'Plan saved.',
+    paymentReceived: 'Payment received.\nPlan: {plan}\nDuration: {days} days\nExpires: {date}',
   },
   revenue: {
     cardTitle: 'Revenue',
@@ -244,5 +245,13 @@ export const en: Partial<Dictionary> = {
     refund: 'Refund',
     refundConfirm: 'Refund {charge} for user {id}?',
     refundSuccess: 'Refund successful.',
+    payments: 'Payments',
+    paymentsDesc: 'Successful payments, pre-checkout attempts, failures and refunds.',
+    paymentsEmpty: 'No payment records yet.',
+    paymentSuccess: 'Successful',
+    chargeId: 'Charge ID',
+    refundPayment: 'Refund',
+    refundPaymentConfirm: 'Refund charge {charge} for user {id}?',
+    refundPaymentSuccess: 'Refund successful.',
   },
 };

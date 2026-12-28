@@ -211,7 +211,8 @@ export const ko: Partial<Dictionary> = {
   "deleteConfirm": "\"__NAME__\" 계획을 삭제하시겠습니까?",
   "deleted": "계획이 삭제되었습니다.",
   "incomplete": "요금제 이름, 가격, 기간을 입력하세요.",
-  "saved": "계획이 저장되었습니다."
+  "saved": "계획이 저장되었습니다.",
+    paymentReceived: "결제 완료.\n플랜: {plan}\n기간: {days}일\n만료: {date}",
 },
   revenue: {
   "cardTitle": "수익",
@@ -226,6 +227,14 @@ export const ko: Partial<Dictionary> = {
   "user": "사용자 __ID__",
   "refund": "환불",
   "refundConfirm": "사용자 __ID__에 대해 __CHARGE__을(를) 환불하시겠습니까?",
-  "refundSuccess": "환불이 완료되었습니다."
-},
+  "refundSuccess": "환불이 완료되었습니다.",
+    payments: "결제",
+    paymentsDesc: "성공적인 결제, 사전 체크아웃 시도, 실패 및 환불.",
+    paymentsEmpty: "아직 결제 기록이 없습니다.",
+    paymentSuccess: "성공",
+    chargeId: "결제 ID",
+    refundPayment: "환불",
+    refundPaymentConfirm: "사용자 {id}의 결제 {charge}를 환불하시겠습니까?",
+    refundPaymentSuccess: "환불 성공.",
+  },
 };

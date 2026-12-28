@@ -211,7 +211,8 @@ export const ru: Partial<Dictionary> = {
   "deleteConfirm": "Удалить план «__NAME__»?",
   "deleted": "План удален.",
   "incomplete": "Введите название плана, цену и продолжительность.",
-  "saved": "План сохранен."
+  "saved": "План сохранен.",
+    paymentReceived: "Платеж получен.\nПлан: {plan}\nДлительность: {days} дней\nИстекает: {date}",
 },
   revenue: {
   "cardTitle": "Доход",
@@ -226,6 +227,14 @@ export const ru: Partial<Dictionary> = {
   "user": "пользователь __ID__",
   "refund": "Возврат",
   "refundConfirm": "Вернуть деньги __CHARGE__ пользователю __ID__?",
-  "refundSuccess": "Возврат прошел успешно."
-},
+  "refundSuccess": "Возврат прошел успешно.",
+    payments: "Платежи",
+    paymentsDesc: "Успешные платежи, попытки предоплаты, ошибки и возвраты.",
+    paymentsEmpty: "Пока нет записей о платежах.",
+    paymentSuccess: "Успешно",
+    chargeId: "ID платежа",
+    refundPayment: "Возврат",
+    refundPaymentConfirm: "Возвранить платёж {charge} для пользователя {id}?",
+    refundPaymentSuccess: "Возврат успешен.",
+  },
 };

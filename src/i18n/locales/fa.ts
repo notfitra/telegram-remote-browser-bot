@@ -211,7 +211,8 @@ export const fa: Partial<Dictionary> = {
   "deleteConfirm": "طرح \"__NAME__\" حذف شود؟",
   "deleted": "طرح حذف شد",
   "incomplete": "نام طرح، قیمت و مدت زمان را وارد کنید.",
-  "saved": "طرح ذخیره شد."
+  "saved": "طرح ذخیره شد.",
+    paymentReceived: "پرداخت دریافت شد.\nپلان: {plan}\nمدت: {days} روز\nقطر: {date}",
 },
   revenue: {
   "cardTitle": "درآمد",
@@ -226,6 +227,14 @@ export const fa: Partial<Dictionary> = {
   "user": "کاربر __ID__",
   "refund": "بازپرداخت",
   "refundConfirm": "بازپرداخت __CHARGE__ برای کاربر __ID__؟",
-  "refundSuccess": "بازپرداخت با موفقیت انجام شد."
-},
+  "refundSuccess": "بازپرداخت با موفقیت انجام شد.",
+    payments: "پرداخت‌ها",
+    paymentsDesc: "پرداخت‌های موفق، تلاش‌های پیش-checkout، شکست‌ها و بازپرداخت‌ها",
+    paymentsEmpty: "هنوز هیچ سوابق پرداختی وجود ندارد.",
+    paymentSuccess: "موفق",
+    chargeId: "اید پرداخت",
+    refundPayment: "بازپرداخت",
+    refundPaymentConfirm: "آیا مبلغ پرداخت {charge} برای کاربر {id} بازپرداخت شود؟",
+    refundPaymentSuccess: "بازپرداخت موفق بود.",
+  },
 };

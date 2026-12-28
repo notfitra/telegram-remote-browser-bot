@@ -211,7 +211,8 @@ export const ms: Partial<Dictionary> = {
   "deleteConfirm": "Padamkan pelan \"__NAME__\"?",
   "deleted": "Rancangan dipadamkan.",
   "incomplete": "Masukkan nama pelan, harga dan tempoh.",
-  "saved": "Pelan disimpan."
+  "saved": "Pelan disimpan.",
+    paymentReceived: "Pembayaran diterima.\nRancangan: {plan}\nTempoh: {days} hari\nTamat: {date}",
 },
   revenue: {
   "cardTitle": "Hasil",
@@ -226,6 +227,14 @@ export const ms: Partial<Dictionary> = {
   "user": "pengguna __ID__",
   "refund": "Bayaran balik",
   "refundConfirm": "Bayaran balik __CHARGE__ untuk pengguna __ID__?",
-  "refundSuccess": "Bayaran balik berjaya."
-},
+  "refundSuccess": "Bayaran balik berjaya.",
+    payments: "Pembayaran",
+    paymentsDesc: "Pembayaran berjaya, cuba pra-checkout, kegagalan dan pengembalian dana.",
+    paymentsEmpty: "Belum ada rekod pembayaran.",
+    paymentSuccess: "Berjaya",
+    chargeId: "ID caj",
+    refundPayment: "Pengembalian dana",
+    refundPaymentConfirm: "Refund caj {charge} untuk user {id}?",
+    refundPaymentSuccess: "Pengembalian dana berjaya.",
+  },
 };

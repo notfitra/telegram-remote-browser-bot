@@ -211,7 +211,8 @@ export const ja: Partial<Dictionary> = {
   "deleteConfirm": "プラン「__NAME__」を削除しますか?",
   "deleted": "プランが削除されました。",
   "incomplete": "プラン名、価格、期間を入力します。",
-  "saved": "計画が保存されました。"
+  "saved": "計画が保存されました。",
+    paymentReceived: "支払いを受け付けました。\nプラン: {plan}\n期間: {days} 日\n有効期限: {date}",
 },
   revenue: {
   "cardTitle": "収益",
@@ -226,6 +227,14 @@ export const ja: Partial<Dictionary> = {
   "user": "ユーザー __ID__",
   "refund": "払い戻し",
   "refundConfirm": "ユーザー __ID__ に __CHARGE__ を返金しますか?",
-  "refundSuccess": "返金が成功しました。"
-},
+  "refundSuccess": "返金が成功しました。",
+    payments: "支払い",
+    paymentsDesc: "成功した支払い、事前チェックアウトの試行、失敗、および返金。",
+    paymentsEmpty: "支払い記録はまだありません。",
+    paymentSuccess: "성공",
+    chargeId: "決済 ID",
+    refundPayment: "返金",
+    refundPaymentConfirm: "ユーザー {id} の決済 {charge} を返金しますか？",
+    refundPaymentSuccess: "返金成功。",
+  },
 };
