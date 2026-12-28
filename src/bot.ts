@@ -223,14 +223,14 @@ async function sendPendingStart(ctx: Context, miniAppUrl: string): Promise<void>
     return;
   }
 
-  try {
-    await sendInvoiceForPlan(ctx, plans[0]);
-    return;
-  } catch (err) {
-    console.error('[Plans] Gagal kirim invoice:', err);
+  const keyboard = new InlineKeyboard();
+  for (const plan of plans) {
+    keyboard.text(plan.name.slice(0, 30), `buy_plan:${plan._id}`).row();
   }
-
-  await ctx.reply(t(lang, 'plans.none'), BOT_MESSAGE_OPTIONS);
+  await ctx.reply(
+    `${t(lang, 'plans.notSubscribed')}\n${t(lang, 'plans.notSubscribedDesc')}`,
+    { ...BOT_MESSAGE_OPTIONS, reply_markup: keyboard }
+  );
 }
 
 async function replyProtected(
