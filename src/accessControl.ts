@@ -19,7 +19,7 @@ const explicitOwnerIds =
   ownerFromList.length > 0
     ? ownerFromList
     : parseIds(process.env.OWNER_TELEGRAM_ID);
-const bootstrapWhitelistIds = parseIds(process.env.ALLOWED_TELEGRAM_IDS);
+const bootstrapWhitelistIds = parseIds(process.env.WHITELIST_TELEGRAM_IDS);
 
 const OWNER_IDS = new Set(explicitOwnerIds);
 const SUDO_IDS = new Set(parseIds(process.env.SUDO_TELEGRAM_IDS));
