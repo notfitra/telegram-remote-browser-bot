@@ -97,7 +97,7 @@ Owner/sudo can open active browser sessions of other users from **Active Browser
 
 `/novnc` is allowed for owner, sudo, whitelist, and active subscribers. Pending users receive `403`. VNC tokens are issued per Telegram user and are valid for 24 hours; a leaked token can still be used by anyone who has it until it expires, so do not share tokens.
 
-The database collection was renamed from `allowed_users` to `whitelist`, and the API from `/api/allowed` to `/api/whitelist`. On startup, an existing `allowed_users` collection is migrated once. Back up MongoDB before the first deployment with this change.
+The bot reads/writes the `whitelist` collection and `/api/whitelist`; it does **not** read `allowed_users` or run database migration. If MongoDB is empty, seed whitelist IDs via `ALLOWED_TELEGRAM_IDS` or the Mini App admin page; owner/sudo still work from environment variables.
 
 ## Revenue / Stars
 
