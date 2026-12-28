@@ -39,7 +39,6 @@ export async function connectDb(uri: string): Promise<Db> {
     { unique: true }
   );
   await db.collection('users').createIndex({ telegramId: 1 }, { unique: true });
-  await migrateAllowedCollection(db);
   await db.collection<AllowedUserDoc>('whitelist').createIndex({ telegramId: 1 }, { unique: true });
   await db.collection<PlanDoc>('plans').createIndex({ active: 1, createdAt: -1 });
   await db.collection<SubscriptionDoc>('subscriptions').createIndex({ telegramId: 1, expiresAt: -1 });
@@ -77,35 +76,6 @@ function getUsersCollection(): Collection<{
 function getBlacklistCollection(): Collection<BlacklistDoc> {
   if (!db) throw new Error('Database belum terhubung');
   return db.collection<BlacklistDoc>('blacklist');
-}
-
-async function migrateAllowedCollection(db: Db): Promise<void> {
-  const collections = await db
-    .listCollections({ name: { $in: ['allowed_users', 'whitelist'] } })
-    .toArray();
-  const hasLegacy = collections.some((c) => c.name === 'allowed_users');
-  const hasWhitelist = collections.some((c) => c.name === 'whitelist');
-
-  if (hasLegacy && !hasWhitelist) {
-    await db.collection('allowed_users').rename('whitelist');
-    return;
-  }
-
-  if (!hasLegacy) return;
-
-  // Kasus duplikat/migrasi sebagian: pindahkan sisa data, lalu bersihkan nama lama.
-  const whitelist = db.collection<AllowedUserDoc>('whitelist');
-  const legacy = db.collection<AllowedUserDoc>('allowed_users');
-  const existing = new Set(
-    (await whitelist.find({}, { projection: { telegramId: 1 } }).toArray()).map(
-      (d) => d.telegramId
-    )
-  );
-  const missing = (await legacy.find({}).toArray()).filter((d) => !existing.has(d.telegramId));
-  if (missing.length > 0) {
-    await whitelist.insertMany(missing, { ordered: false });
-  }
-  await legacy.drop();
 }
 
 function getAllowedCollection(): Collection<AllowedUserDoc> {
