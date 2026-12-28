@@ -1,5 +1,6 @@
 import {
   addAllowedUser,
+  getActiveSubscription,
   getMeta,
   listAllowedUsers,
   removeAllowedUser,
@@ -80,6 +81,21 @@ export function invalidateAllowedCache(): void {
   expiresAt = 0;
 }
 
+export type AccessRole = 'owner' | 'sudo' | 'whitelist' | 'subscriber' | 'pending';
+
+export async function getAccessState(
+  telegramId: number
+): Promise<AccessRole> {
+  if (isOwner(telegramId)) return 'owner';
+  if (isSudo(telegramId)) return 'sudo';
+
+  const allowed = await getAllowedIds();
+  if (allowed.has(telegramId)) return 'whitelist';
+
+  const subscription = await getActiveSubscription(telegramId);
+  return subscription ? 'subscriber' : 'pending';
+}
+
 export async function getRole(
   telegramId: number
 ): Promise<'owner' | 'sudo' | 'allowed' | null> {
@@ -88,6 +104,11 @@ export async function getRole(
 
   const allowed = await getAllowedIds();
   return allowed.has(telegramId) ? 'allowed' : null;
+}
+
+export async function isFullAccess(telegramId: number): Promise<boolean> {
+  const state = await getAccessState(telegramId);
+  return state === 'owner' || state === 'sudo' || state === 'whitelist' || state === 'subscriber';
 }
 
 export async function canManage(telegramId: number): Promise<boolean> {
@@ -104,6 +125,18 @@ export async function initAccessControl(envAllowedIds: number[]): Promise<void> 
   }
 
   await refreshAllowed(true);
+}
+
+export async function listWhitelist() {
+  return listAllowedUsers();
+}
+
+export async function addWhitelist(telegramId: number): Promise<boolean> {
+  return addAllowed(telegramId);
+}
+
+export async function removeWhitelist(telegramId: number): Promise<boolean> {
+  return removeAllowed(telegramId);
 }
 
 export async function addAllowed(telegramId: number): Promise<boolean> {

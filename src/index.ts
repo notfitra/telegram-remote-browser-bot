@@ -2,12 +2,13 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import net from 'node:net';
-import { getAllowedSet, initAccessControl } from './accessControl';
+import { getAllowedSet, initAccessControl, isFullAccess } from './accessControl';
 import { DisplayManager } from './displayManager';
 import { BrowserManager } from './browserManager';
 import { createBot } from './bot';
 import { closeDb, connectDb, getUserLanguage } from './db';
 import { createServer, extractTelegramIdFromRequest } from './server';
+import { isBlacklistedCached } from './blacklistCache';
 import { t } from './i18n';
 import { BOT_MESSAGE_OPTIONS } from './telegramOptions';
 
@@ -64,15 +65,22 @@ async function main() {
   // Buat secret token 32 karakter untuk verifikasi update Telegram webhook
   const webhookSecret = crypto.createHash('sha256').update(botToken).digest('hex').substring(0, 32);
 
-  const { app } = await createServer(botToken, browserManager, displayManager, allowedIds, bot, webhookSecret);
+  const { app } = await createServer(botToken, browserManager, displayManager, isFullAccess, bot, webhookSecret);
   const server = http.createServer(app);
 
   // Dukung upgrade WebSocket untuk noVNC (/novnc/websockify) terisolasi per Telegram ID
   server.on('upgrade', async (req, clientSocket, head) => {
     if (req.url?.startsWith('/novnc')) {
-      const tgId = extractTelegramIdFromRequest(req, botToken, allowedIds);
+      const tgId = await extractTelegramIdFromRequest(req, botToken, isFullAccess);
       if (!tgId) {
         console.warn(`[noVNC WebSocket] Ditolak: Akses tidak sah (${req.url})`);
+        clientSocket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+        clientSocket.destroy();
+        return;
+      }
+
+      if (await isBlacklistedCached(tgId)) {
+        console.warn(`[noVNC WebSocket] Ditolak: user blacklist (${tgId})`);
         clientSocket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
         clientSocket.destroy();
         return;

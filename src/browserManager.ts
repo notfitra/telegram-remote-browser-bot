@@ -51,6 +51,17 @@ export class BrowserManager {
     return this.sessions.size;
   }
 
+  getActiveSessions(): Array<{ telegramId: number; currentUrl: string; status: string; running: boolean }> {
+    return Array.from(this.sessions.values())
+      .map((session) => ({
+        telegramId: session.telegramId,
+        currentUrl: session.state.currentUrl,
+        status: session.state.status,
+        running: session.state.running,
+      }))
+      .sort((a, b) => a.telegramId - b.telegramId);
+  }
+
   setNotifier(
     notify: (telegramId: number, key: string, params?: TParams) => void
   ): void {

@@ -18,19 +18,27 @@ interface UserDisplaySession extends UserDisplayConfig {
 export class DisplayManager {
   private sessions = new Map<number, UserDisplaySession>();
   private allowedIds: number[];
+  private maxSlots = 9999;
 
   constructor(allowedIds: number[]) {
     this.allowedIds = allowedIds;
   }
 
-  private getSlot(telegramId: number): number {
-    // Slot harus stabil walaupun daftar allowed berubah, agar display/port
-    // tidak berpindah dan sesi yang sudah jalan tidak tertukar.
-    return Math.abs(telegramId) % 1000;
+  private allocateSlot(telegramId: number): number {
+    const existing = this.sessions.get(telegramId);
+    if (existing) return existing.displayNum - 100;
+
+    const used = new Set(
+      Array.from(this.sessions.values()).map((session) => session.displayNum - 100)
+    );
+    for (let slot = 0; slot < this.maxSlots; slot++) {
+      if (!used.has(slot)) return slot;
+    }
+
+    throw new Error(`Tidak ada slot display kosong (maks ${this.maxSlots})`);
   }
 
-  getUserDisplayConfig(telegramId: number): UserDisplayConfig {
-    const slot = this.getSlot(telegramId);
+  private configForSlot(slot: number): UserDisplayConfig {
     const displayNum = 100 + slot; // Display X11 virtual: :100, :101, :102...
     const rfbPort = 5900 + slot;   // Port internal x11vnc: 5900, 5901, 5902...
     const wsPort = 6080 + slot;    // Port internal websockify: 6080, 6081, 6082...
@@ -40,6 +48,14 @@ export class DisplayManager {
       rfbPort,
       wsPort,
     };
+  }
+
+  getUserDisplayConfig(telegramId: number): UserDisplayConfig {
+    const existing = this.sessions.get(telegramId);
+    if (!existing) {
+      throw new Error('Display untuk user belum diinisialisasi');
+    }
+    return this.configForSlot(existing.displayNum - 100);
   }
 
   async ensureDisplay(telegramId: number): Promise<UserDisplaySession> {
@@ -59,7 +75,8 @@ export class DisplayManager {
       this.stopDisplay(telegramId);
     }
 
-    const config = this.getUserDisplayConfig(telegramId);
+    const slot = this.allocateSlot(telegramId);
+    const config = this.configForSlot(slot);
     const lockFile = `/tmp/.X${config.displayNum}-lock`;
     const socketFile = `/tmp/.X11-unix/X${config.displayNum}`;
     try {
