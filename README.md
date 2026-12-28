@@ -32,6 +32,23 @@ podman-compose pull
 podman-compose up -d
 ```
 
+### Podman profiles and permissions
+
+Both start scripts bind-mount the host folder `./profiles` to `/data/profiles` inside the container. The container runs as UID/GID `1001`, so the scripts also run:
+
+```bash
+mkdir -p profiles
+podman unshare chown -R 1001:1001 profiles
+```
+
+This fixes the common rootless Podman error `EACCES: permission denied` when the bot tries to create a profile directory.
+
+- `./start.sh` and `./stop.sh` use `compose.yaml` (local MongoDB).
+- `./start-atlas.sh` and `./stop-atlass.sh` use `compose.atlas.yaml` (MongoDB Atlas; no local Mongo service).
+- `./profiles` contains browser cookies/login sessions. Do not commit it; it is ignored by git.
+- `./stop.sh` / `./stop-atlass.sh` stop/remove containers but keep `./profiles` for future logins.
+- `./clean.sh` removes containers/images and runs a Podman prune; it does not remove `./profiles`. It also does not delete MongoDB data (Atlas data is external; the local Mongo volume is not removed by that prune command by default).
+
 ### From source
 
 ```bash
