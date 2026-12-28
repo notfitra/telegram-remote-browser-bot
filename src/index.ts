@@ -23,6 +23,7 @@ function getRequiredEnv(name: string): string {
 async function main() {
   const botToken = getRequiredEnv('BOT_TOKEN');
   const mongoUri = getRequiredEnv('MONGODB_URI');
+  const mongoDbName = getRequiredEnv('MONGODB_DB');
   const webAppUrl = getRequiredEnv('WEBAPP_URL');
   const miniAppUrl = getRequiredEnv('MINI_APP_URL');
   const sourceCodeUrl = process.env.SOURCE_CODE_URL?.trim() || undefined;
@@ -38,7 +39,7 @@ async function main() {
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isFinite(n) && n > 0);
 
-  await connectDb(mongoUri);
+  await connectDb(mongoUri, mongoDbName);
   await initAccessControl(bootstrapWhitelistIds);
 
   const whitelistIds = getWhitelistSet();

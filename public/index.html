@@ -1410,6 +1410,12 @@
         <div class="card-sub" data-i18n="revenue.desc">Latest 100 Telegram Stars transactions. Refunds only for incoming user transactions.</div>
         <div id="revenue-list" class="revenue-list" data-i18n="common.loading">Loading...</div>
       </div>
+
+      <div class="panel-card">
+        <div class="card-label" data-i18n="revenue.payments">Payments</div>
+        <div class="card-sub" data-i18n="revenue.paymentsDesc">Successful payments, pre-checkout attempts, failures and refunds.</div>
+        <div id="payments-list" class="revenue-list">Loading...</div>
+      </div>
     </section>
 
     <!-- VIEW 5: REMOTE BROWSER (noVNC) -->
@@ -1667,6 +1673,7 @@
 
       if (name === 'revenue') {
         fetchRevenue();
+        fetchPayments();
       }
 
       if (name === 'whitelist') {
@@ -1989,6 +1996,65 @@
       try {
         const data = await api('/api/revenue?limit=100&offset=0');
         renderRevenue(data);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function fetchPayments() {
+      try {
+        const data = await api('/api/payments?limit=100&offset=0');
+        renderPayments(data.items || []);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderPayments(items) {
+      const container = document.getElementById('payments-list');
+      if (!items.length) {
+        container.innerHTML = `<div class="revenue-empty">${escapeHtml(t('revenue.paymentsEmpty'))}</div>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((p) => {
+          const canRefund = p.status === 'successful';
+          const date = new Date(p.createdAt).toLocaleString(intlLocale());
+          const status =
+            p.status === 'successful'
+              ? t('revenue.paymentSuccess')
+              : p.status;
+          return `
+            <div class="revenue-row">
+              <div class="revenue-main">
+                <strong>${escapeHtml(t('revenue.chargeId'))}: ${escapeHtml(p.chargeId || '-')}</strong>
+                <div>${escapeHtml(p.planName || '-')} • ${escapeHtml(t('revenue.user', { id: p.telegramId }))}</div>
+                <div class="revenue-date">${escapeHtml(date)} • ${escapeHtml(status)}</div>
+              </div>
+              <div class="revenue-amount">${formatStars(p.priceStars || 0)} ⭐</div>
+              ${
+                canRefund
+                  ? `<button class="btn danger" onclick="refundPayment(${p.telegramId}, '${escapeAttr(p.chargeId)}')">${escapeHtml(t('revenue.refundPayment'))}</button>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function refundPayment(telegramId, chargeId) {
+      if (!window.confirm(t('revenue.refundPaymentConfirm', { charge: chargeId, id: telegramId }))) return;
+
+      try {
+        await api('/api/revenue/refund', {
+          method: 'POST',
+          body: JSON.stringify({ telegramId, telegramPaymentChargeId: chargeId }),
+        });
+        showToast(t('revenue.refundPaymentSuccess'));
+        await fetchRevenue();
+        await fetchPayments();
       } catch (err) {
         showToast(err.message);
       }

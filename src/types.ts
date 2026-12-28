@@ -47,6 +47,47 @@ export interface PlanDoc {
   updatedAt: Date;
 }
 
+export type PaymentStatus =
+  | 'pending'
+  | 'approved'
+  | 'successful'
+  | 'failed'
+  | 'refunded'
+  | 'error';
+
+export interface PaymentDoc {
+  _id?: string;
+  telegramId: number;
+  status: PaymentStatus;
+  provider?: 'telegram_stars';
+  chargeId?: string | null;
+  providerChargeId?: string | null;
+  invoicePayload?: string | null;
+  planId?: string | null;
+  planName?: string | null;
+  priceStars?: number | null;
+  currency?: string | null;
+  durationDays?: number | null;
+  preCheckoutQueryId?: string | null;
+  subscriptionId?: string | null;
+  failureReason?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface RefundDoc {
+  _id?: string;
+  telegramId: number;
+  chargeId: string;
+  paymentId?: string | null;
+  amountStars?: number | null;
+  status: 'pending' | 'succeeded' | 'failed';
+  reason?: string | null;
+  providerResponse?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface SubscriptionDoc {
   _id?: string;
   telegramId: number;

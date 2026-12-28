@@ -244,5 +244,13 @@ export const en: Partial<Dictionary> = {
     refund: 'Refund',
     refundConfirm: 'Refund {charge} for user {id}?',
     refundSuccess: 'Refund successful.',
+    payments: 'Payments',
+    paymentsDesc: 'Successful payments, pre-checkout attempts, failures and refunds.',
+    paymentsEmpty: 'No payment records yet.',
+    paymentSuccess: 'Successful',
+    chargeId: 'Charge ID',
+    refundPayment: 'Refund',
+    refundPaymentConfirm: 'Refund charge {charge} for user {id}?',
+    refundPaymentSuccess: 'Refund successful.',
   },
 };

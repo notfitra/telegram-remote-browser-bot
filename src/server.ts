@@ -13,6 +13,15 @@ import {
   listBlacklist,
   listBookmarks,
   listPlans,
+  listPayments,
+  listRefunds,
+  getPaymentByChargeId,
+  listSuccessfulPayments,
+  getRefundByChargeId,
+  createRefund,
+  markRefundSucceeded,
+  markRefundFailed,
+  markPaymentRefunded,
   setUserLanguage,
   updatePlan,
   createPlan,
@@ -781,11 +790,38 @@ function roundStars(value: number): number {
     }
   });
 
+  app.get('/api/payments', requireTgAuth, requireManage, async (req, res) => {
+    try {
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 100));
+      const offset = Math.max(0, Number(req.query.offset) || 0);
+      const items = await listPayments(limit, offset);
+      res.json({ items });
+    } catch (err) {
+      console.error('[Payments] Gagal ambil daftar:', err);
+      res.status(500).json({ error: 'Gagal mengambil daftar pembayaran' });
+    }
+  });
+
+  app.get('/api/refunds', requireTgAuth, requireManage, async (req, res) => {
+    try {
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 100));
+      const offset = Math.max(0, Number(req.query.offset) || 0);
+      const items = await listRefunds(limit, offset);
+      res.json({ items });
+    } catch (err) {
+      console.error('[Refunds] Gagal ambil daftar:', err);
+      res.status(500).json({ error: 'Gagal mengambil daftar refund' });
+    }
+  });
+
   app.post('/api/revenue/refund', requireTgAuth, requireManage, async (req, res) => {
-    const telegramId = Number((req.body as { telegramId?: number })?.telegramId);
-    const chargeId = String(
-      (req.body as { telegramPaymentChargeId?: string })?.telegramPaymentChargeId ?? ''
-    ).trim();
+    const body = req.body as {
+      telegramId?: number;
+      telegramPaymentChargeId?: string;
+      reason?: string;
+    };
+    const telegramId = Number(body?.telegramId);
+    const chargeId = String(body?.telegramPaymentChargeId ?? '').trim();
 
     if (!Number.isInteger(telegramId) || telegramId <= 0 || !chargeId) {
       res.status(400).json({ error: 'ID user dan ID charge wajib diisi' });
@@ -793,8 +829,68 @@ function roundStars(value: number): number {
     }
 
     try {
-      await bot.api.refundStarPayment(telegramId, chargeId);
-      res.json({ ok: true });
+      const existingRefund = await getRefundByChargeId(chargeId);
+      if (existingRefund?.status === 'succeeded') {
+        res.status(409).json({ error: 'Charge ini sudah direfund', refund: existingRefund });
+        return;
+      }
+      if (existingRefund?.status === 'pending') {
+        res.status(409).json({ error: 'Refund masih berjalan', refund: existingRefund });
+        return;
+      }
+
+      let payment = await getPaymentByChargeId(chargeId);
+      if (!payment) {
+        const candidates = (await listSuccessfulPayments(telegramId)).filter(
+          (item) => item.status === 'successful'
+        );
+        if (candidates.length === 0) {
+          res.status(404).json({ error: 'Payment tidak ditemukan untuk user ini' });
+          return;
+        }
+        if (candidates.length > 1) {
+          res.status(400).json({
+            error: 'User punya banyak payment; kirim telegramPaymentChargeId yang jelas',
+            payments: candidates.map((item) => ({
+              id: item._id,
+              chargeId: item.chargeId,
+              createdAt: item.createdAt,
+              amountStars: item.priceStars,
+            })),
+          });
+          return;
+        }
+        payment = candidates[0];
+      }
+
+      if (payment.status !== 'successful') {
+        res.status(400).json({ error: 'Payment belum berhasil atau sudah tidak bisa direfund', status: payment.status });
+        return;
+      }
+
+      const refund = await createRefund({
+        telegramId,
+        chargeId,
+        paymentId: payment._id ?? null,
+        amountStars: payment.priceStars ?? null,
+        reason: body.reason ?? null,
+      });
+      if (!refund._id) {
+        res.status(500).json({ error: 'Gagal membuat catatan refund' });
+        return;
+      }
+
+      try {
+        const result = await bot.api.refundStarPayment(telegramId, chargeId);
+        await markRefundSucceeded(refund._id, JSON.stringify(result));
+        if (payment._id) await markPaymentRefunded(payment._id);
+        res.json({ ok: true, refund });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unknown error';
+        await markRefundFailed(refund._id, message);
+        console.error('[Revenue] Gagal refund:', err);
+        res.status(500).json({ error: 'Gagal melakukan refund Telegram Stars', detail: message });
+      }
     } catch (err) {
       console.error('[Revenue] Gagal refund:', err);
       res.status(500).json({ error: 'Gagal melakukan refund Telegram Stars' });
