@@ -1257,8 +1257,8 @@
 
         <button class="home-card" onclick="switchView('plans')">
           <span class="home-card-icon">⭐</span>
-          <span class="home-card-title">Plans &amp; Billing</span>
-          <span class="home-card-desc">Subscribe with Telegram Stars or manage plans.</span>
+          <span class="home-card-title" data-i18n="plans.cardTitle">Plans &amp; Billing</span>
+          <span class="home-card-desc" data-i18n="plans.cardDesc">Subscribe with Telegram Stars or manage plans.</span>
         </button>
 
         <button id="card-blacklist" class="home-card admin-card" onclick="switchView('blacklist')" style="display:none">
@@ -1275,8 +1275,8 @@
 
         <button id="card-revenue" class="home-card admin-card" onclick="switchView('revenue')" style="display:none">
           <span class="home-card-icon">💰</span>
-          <span class="home-card-title">Revenue</span>
-          <span class="home-card-desc">View Star income/outcome and refunds.</span>
+          <span class="home-card-title" data-i18n="revenue.cardTitle">Revenue</span>
+          <span class="home-card-desc" data-i18n="revenue.cardDesc">View Star income/outcome and refunds.</span>
         </button>
       </div>
 
@@ -1338,28 +1338,28 @@
     <!-- VIEW 3: PLANS & BILLING -->
     <section id="view-plans" class="view">
       <div class="header-bar">
-        <div class="header-title">Plans &amp; Billing</div>
+        <div class="header-title" data-i18n="plans.title">Plans &amp; Billing</div>
         <button class="btn secondary" onclick="switchView('dashboard')" data-i18n="common.back">Back</button>
       </div>
 
-      <div id="subscription-summary" class="panel-card">Loading...</div>
+      <div id="subscription-summary" class="panel-card" data-i18n="common.loading">Loading...</div>
 
       <div id="admin-plan-panel" class="panel-card" style="display:none">
-        <div class="card-label">Manage Plans</div>
+        <div class="card-label" data-i18n="plans.manage">Manage Plans</div>
         <form id="plan-form">
-          <input id="plan-name-input" type="text" maxlength="64" placeholder="Plan name" />
-          <input id="plan-description-input" type="text" maxlength="500" placeholder="Description (optional)" />
+          <input id="plan-name-input" type="text" maxlength="64" data-i18n-placeholder="plans.namePlaceholder" placeholder="Plan name" />
+          <input id="plan-description-input" type="text" maxlength="500" data-i18n-placeholder="plans.descPlaceholder" placeholder="Description (optional)" />
           <div class="input-row">
-            <input id="plan-price-input" type="number" min="1" placeholder="Stars" />
-            <input id="plan-duration-input" type="number" min="1" max="3650" placeholder="Days" />
+            <input id="plan-price-input" type="number" min="1" data-i18n-placeholder="plans.starsPlaceholder" placeholder="Stars" />
+            <input id="plan-duration-input" type="number" min="1" max="3650" data-i18n-placeholder="plans.daysPlaceholder" placeholder="Days" />
           </div>
           <label class="checkbox-row">
             <input id="plan-active-toggle" type="checkbox" checked />
-            <span>Active / bisa dipakai</span>
+            <span data-i18n="plans.activeToggle">Active</span>
           </label>
           <div class="input-row">
-            <button id="plan-submit" class="btn" type="submit">Create Plan</button>
-            <button id="plan-cancel-edit" class="btn secondary" type="button" style="display:none">Cancel</button>
+            <button id="plan-submit" class="btn" type="submit" data-i18n="plans.create">Create Plan</button>
+            <button id="plan-cancel-edit" class="btn secondary" type="button" style="display:none" data-i18n="common.cancel">Cancel</button>
           </div>
         </form>
         <div id="admin-plan-list" class="bookmark-list"></div>
@@ -1371,29 +1371,29 @@
     <!-- VIEW 4: REVENUE -->
     <section id="view-revenue" class="view">
       <div class="header-bar">
-        <div class="header-title">Revenue</div>
+        <div class="header-title" data-i18n="revenue.title">Revenue</div>
         <button class="btn secondary" onclick="switchView('dashboard')" data-i18n="common.back">Back</button>
       </div>
 
       <div class="revenue-summary">
         <div class="revenue-stat income">
-          <span>Income</span>
+          <span data-i18n="revenue.income">Income</span>
           <strong id="revenue-income">-</strong>
         </div>
         <div class="revenue-stat outcome">
-          <span>Outcome</span>
+          <span data-i18n="revenue.outcome">Outcome</span>
           <strong id="revenue-outcome">-</strong>
         </div>
         <div class="revenue-stat balance">
-          <span>Balance</span>
+          <span data-i18n="revenue.balance">Balance</span>
           <strong id="revenue-balance">-</strong>
         </div>
       </div>
 
       <div class="panel-card">
-        <div class="card-label">Star Transactions</div>
-        <div class="card-sub">100 transaksi terbaru dari Telegram Stars. Refund hanya untuk transaksi masuk dari user.</div>
-        <div id="revenue-list" class="revenue-list">Loading...</div>
+        <div class="card-label" data-i18n="revenue.transactions">Star Transactions</div>
+        <div class="card-sub" data-i18n="revenue.desc">Latest 100 Telegram Stars transactions. Refunds only for incoming user transactions.</div>
+        <div id="revenue-list" class="revenue-list" data-i18n="common.loading">Loading...</div>
       </div>
     </section>
 
@@ -1537,6 +1537,13 @@
           .replaceAll(`__${k.toUpperCase()}__`, String(v));
       }
       return value;
+    }
+
+    function intlLocale() {
+      if (LANG === 'zht') return 'zh-TW';
+      if (LANG === 'zh') return 'zh-CN';
+      if (LANG === 'pt_pt') return 'pt-PT';
+      return LANG || 'en';
     }
 
     function applyStaticText() {
@@ -1750,8 +1757,8 @@
       if (!currentSubscription) {
         container.innerHTML = `
           <div class="subscription-summary">
-            <strong>Belum berlangganan</strong>
-            <span>Pilih plan di bawah untuk memulai paket Telegram Stars.</span>
+            <strong>${escapeHtml(t('plans.notSubscribed'))}</strong>
+            <span>${escapeHtml(t('plans.notSubscribedDesc'))}</span>
           </div>
         `;
         return;
@@ -1761,8 +1768,8 @@
       container.innerHTML = `
         <div class="subscription-summary">
           <strong>${escapeHtml(currentSubscription.planName)}</strong>
-          <span>${currentSubscription.priceStars} ⭐ • ${currentSubscription.durationDays} hari</span>
-          <span>Berlaku sampai: ${expires.toLocaleString('id-ID')}</span>
+          <span>${escapeHtml(t('plans.meta', { price: currentSubscription.priceStars, days: currentSubscription.durationDays }))}</span>
+          <span>${escapeHtml(t('plans.expires', { date: expires.toLocaleString(intlLocale()) }))}</span>
         </div>
       `;
     }
@@ -1770,7 +1777,7 @@
     function renderPlans() {
       const container = document.getElementById('plan-list');
       if (!currentPlans.length) {
-        container.innerHTML = '<div class="panel-card"><div class="card-sub">Belum ada plan aktif.</div></div>';
+        container.innerHTML = `<div class="panel-card"><div class="card-sub">${escapeHtml(t('plans.none'))}</div></div>`;
         return;
       }
 
@@ -1778,12 +1785,12 @@
         .map((plan) => {
           const active = currentSubscription?.planId === plan._id;
           const canBuy = plan.active && !active;
-          const label = !plan.active ? 'Off' : active ? 'Active' : 'Subscribe';
+          const label = !plan.active ? t('plans.off') : active ? t('plans.active') : t('plans.subscribe');
           return `
             <div class="plan-card">
               <div class="plan-card-main">
                 <div class="plan-name">${escapeHtml(plan.name)}</div>
-                <div class="plan-meta">${plan.priceStars} ⭐ • ${plan.durationDays} hari</div>
+                <div class="plan-meta">${escapeHtml(t('plans.meta', { price: plan.priceStars, days: plan.durationDays }))}</div>
                 ${plan.description ? `<div class="plan-desc">${escapeHtml(plan.description)}</div>` : ''}
               </div>
               <button class="btn ${active ? 'secondary' : ''}" ${canBuy ? '' : 'disabled'} onclick="subscribePlan('${plan._id}')">${label}</button>
@@ -1800,7 +1807,7 @@
         return;
       }
       if (!currentPlans.length) {
-        container.innerHTML = '<div class="card-sub">Belum ada plan.</div>';
+        container.innerHTML = `<div class="card-sub">${escapeHtml(t('plans.noneAdmin'))}</div>`;
         return;
       }
 
@@ -1810,11 +1817,11 @@
             <div class="admin-plan-row">
               <div>
                 <strong>${escapeHtml(plan.name)}</strong>
-                <div>${plan.priceStars}⭐ • ${plan.durationDays} hari • ${plan.active ? 'Active' : 'Off'}</div>
+                <div>${escapeHtml(t('plans.adminMeta', { price: plan.priceStars, days: plan.durationDays, status: plan.active ? t('plans.active') : t('plans.off') }))}</div>
               </div>
               <div class="input-row" style="margin:0">
-                <button class="btn secondary" onclick="editPlan('${plan._id}')">Edit</button>
-                <button class="btn danger" onclick="deletePlan('${plan._id}')">Delete</button>
+                <button class="btn secondary" onclick="editPlan('${plan._id}')">${escapeHtml(t('common.edit'))}</button>
+                <button class="btn danger" onclick="deletePlan('${plan._id}')">${escapeHtml(t('common.delete'))}</button>
               </div>
             </div>
           `
@@ -1831,7 +1838,7 @@
       document.getElementById('plan-price-input').value = plan.priceStars;
       document.getElementById('plan-duration-input').value = plan.durationDays;
       document.getElementById('plan-active-toggle').checked = Boolean(plan.active);
-      document.getElementById('plan-submit').textContent = 'Update Plan';
+      document.getElementById('plan-submit').textContent = t('plans.update');
       document.getElementById('plan-cancel-edit').style.display = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1840,7 +1847,7 @@
       editingPlanId = '';
       document.getElementById('plan-form').reset();
       document.getElementById('plan-active-toggle').checked = true;
-      document.getElementById('plan-submit').textContent = 'Create Plan';
+      document.getElementById('plan-submit').textContent = t('plans.create');
       document.getElementById('plan-cancel-edit').style.display = 'none';
     }
 
@@ -1848,15 +1855,15 @@
       const plan = currentPlans.find((item) => item._id === planId);
       if (!plan) return;
       if (currentSubscription?.planId === planId) {
-        return showToast('Kamu sudah berlangganan plan ini.');
+        return showToast(t('plans.alreadySubscribed'));
       }
-      if (!window.confirm(`Beli "${plan.name}" — ${plan.priceStars} Stars / ${plan.durationDays} hari?`)) {
+      if (!window.confirm(t('plans.buyConfirm', { name: plan.name, price: plan.priceStars, days: plan.durationDays }))) {
         return;
       }
 
       try {
         await api(`/api/plans/${planId}/subscribe`, { method: 'POST' });
-        showToast('Invoice dikirim. Cek chat Telegram untuk menyelesaikan pembayaran.');
+        showToast(t('plans.invoiceSent'));
         await fetchSubscription();
       } catch (err) {
         showToast(err.message);
@@ -1866,13 +1873,13 @@
     async function deletePlan(planId) {
       const plan = currentPlans.find((item) => item._id === planId);
       if (!plan) return;
-      if (!window.confirm(`Hapus plan "${plan.name}"?`)) return;
+      if (!window.confirm(t('plans.deleteConfirm', { name: plan.name }))) return;
 
       try {
         await api(`/api/plans/${planId}`, { method: 'DELETE' });
         if (editingPlanId === planId) cancelEditPlan();
         await fetchPlans();
-        showToast('Plan dihapus.');
+        showToast(t('plans.deleted'));
       } catch (err) {
         showToast(err.message);
       }
@@ -1889,7 +1896,7 @@
       };
 
       if (!body.name || !Number.isFinite(body.priceStars) || !Number.isFinite(body.durationDays)) {
-        return showToast('Lengkapi nama, harga, dan durasi plan.');
+        return showToast(t('plans.incomplete'));
       }
 
       try {
@@ -1906,7 +1913,7 @@
         }
         cancelEditPlan();
         await fetchPlans();
-        showToast('Plan disimpan.');
+        showToast(t('plans.saved'));
       } catch (err) {
         showToast(err.message);
       }
@@ -1915,7 +1922,7 @@
     document.getElementById('plan-cancel-edit')?.addEventListener('click', cancelEditPlan);
 
     function formatStars(value) {
-      return Number(value || 0).toLocaleString('id-ID', {
+      return Number(value || 0).toLocaleString(intlLocale(), {
         maximumFractionDigits: 3,
       });
     }
@@ -1937,7 +1944,7 @@
 
       const container = document.getElementById('revenue-list');
       if (!data.transactions.length) {
-        container.innerHTML = '<div class="revenue-empty">Belum ada transaksi Star.</div>';
+        container.innerHTML = `<div class="revenue-empty">${escapeHtml(t('revenue.empty'))}</div>`;
         return;
       }
 
@@ -1945,14 +1952,14 @@
         .map((tx) => {
           const direction = tx.direction === 'in' ? 'in' : 'out';
           const canRefund = direction === 'in' && tx.telegramId;
-          const date = new Date(tx.date * 1000).toLocaleString('id-ID');
+          const date = new Date(tx.date * 1000).toLocaleString(intlLocale());
           return `
             <div class="revenue-row ${direction}">
               <div class="revenue-icon">${direction === 'in' ? '⬇' : '⬆'}</div>
               <div class="revenue-main">
                 <strong>${escapeHtml(tx.partner)}</strong>
-                <div>${direction === 'in' ? 'Income' : 'Outcome'}${
-                  tx.telegramId ? ` • user ${tx.telegramId}` : ''
+                <div>${escapeHtml(t(direction === 'in' ? 'revenue.income' : 'revenue.outcome'))}${
+                  tx.telegramId ? ` • ${escapeHtml(t('revenue.user', { id: tx.telegramId }))}` : ''
                 }</div>
                 <div class="revenue-date">${escapeHtml(date)}</div>
               </div>
@@ -1961,7 +1968,7 @@
               }${formatStars(tx.amountStars)} ⭐</div>
               ${
                 canRefund
-                  ? `<button class="btn danger" onclick="refundTransaction(${tx.telegramId}, '${escapeAttr(tx.id)}')">Refund</button>`
+                  ? `<button class="btn danger" onclick="refundTransaction(${tx.telegramId}, '${escapeAttr(tx.id)}')">${escapeHtml(t('revenue.refund'))}</button>`
                   : ''
               }
             </div>
@@ -1971,14 +1978,14 @@
     }
 
     async function refundTransaction(telegramId, chargeId) {
-      if (!window.confirm(`Refund ${chargeId} untuk user ${telegramId}?`)) return;
+      if (!window.confirm(t('revenue.refundConfirm', { charge: chargeId, id: telegramId }))) return;
 
       try {
         await api('/api/revenue/refund', {
           method: 'POST',
           body: JSON.stringify({ telegramId, telegramPaymentChargeId: chargeId }),
         });
-        showToast('Refund berhasil.');
+        showToast(t('revenue.refundSuccess'));
         await fetchRevenue();
       } catch (err) {
         showToast(err.message);

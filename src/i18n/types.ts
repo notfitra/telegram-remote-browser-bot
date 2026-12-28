@@ -44,6 +44,8 @@ export interface Dictionary {
   lang: Record<string, string>;
   notifications: Record<string, string>;
   mini: Record<string, string>;
+  plans: Record<string, string>;
+  revenue: Record<string, string>;
 }
 
 export type TranslationKey = {
