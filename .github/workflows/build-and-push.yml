@@ -5,6 +5,16 @@ on:
     branches:
       - main
       - master
+    paths:
+      - 'Containerfile'
+      - '.dockerignore'
+      - '.github/workflows/build-and-push.yml'
+      - '.github/workflows/build-ci.yml'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - 'src/**'
+      - 'public/**'
+      - 'entrypoint.sh'
     tags:
       - 'v*'
   workflow_dispatch:
