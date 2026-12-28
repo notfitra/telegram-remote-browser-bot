@@ -1,4 +1,5 @@
 import { Bot, InlineKeyboard, type Context } from 'grammy';
+import type { PlanDoc } from './types';
 import { addBlacklistCached, isBlacklistedCached } from './blacklistCache';
 import { getAccessState } from './accessControl';
 import { BrowserManager } from './browserManager';
@@ -187,19 +188,59 @@ function miniAppDeepLink(miniAppUrl: string, param: string): string {
   return `${base}${base.includes('?') ? '&' : '?'}startapp=${param}`;
 }
 
+async function sendInvoiceForPlan(ctx: Context, plan: PlanDoc): Promise<void> {
+  if (!plan._id) throw new Error('Plan missing id');
+  const payload = JSON.stringify({
+    v: 1,
+    planId: plan._id,
+    priceStars: plan.priceStars,
+    durationDays: plan.durationDays,
+    telegramId: ctx.from!.id,
+  });
+  if (Buffer.byteLength(payload) > 128) {
+    throw new Error('Invoice payload too large');
+  }
+
+  const title = plan.name.slice(0, 32);
+  const description = [
+    `${plan.durationDays} hari • ${plan.priceStars} Stars`,
+    plan.description ? plan.description.slice(0, 200) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  await ctx.replyWithInvoice(
+    title,
+    description.slice(0, 255),
+    payload,
+    'XTR',
+    [{ label: plan.name.slice(0, 128), amount: plan.priceStars }],
+    { protect_content: true }
+  );
+}
+
 async function sendPendingStart(ctx: Context, miniAppUrl: string): Promise<void> {
   if (!ctx.from) return;
   const lang = await langFor(ctx);
-  const plans = await listPlans(false);
+  const plans = (await listPlans(false)).filter((plan) => plan._id);
   if (plans.length === 0) {
     await ctx.reply(t(lang, 'plans.none'), BOT_MESSAGE_OPTIONS);
     return;
   }
 
-  const keyboard = new InlineKeyboard().url(
-    t(lang, 'statusCommand.openMiniApp'),
-    miniAppDeepLink(miniAppUrl, 'pay')
-  );
+  if (plans.length === 1) {
+    try {
+      await sendInvoiceForPlan(ctx, plans[0]);
+      return;
+    } catch (err) {
+      console.error('[Plans] Gagal kirim invoice langsung:', err);
+    }
+  }
+
+  const keyboard = new InlineKeyboard();
+  for (const plan of plans.slice(0, 20)) {
+    keyboard.text(plan.name.slice(0, 30), `buy_plan:${plan._id}`).row();
+  }
   await ctx.reply(
     `${t(lang, 'plans.notSubscribed')}\n${t(lang, 'plans.notSubscribedDesc')}`,
     { ...BOT_MESSAGE_OPTIONS, reply_markup: keyboard }
@@ -723,6 +764,29 @@ export function createBot(
         link_preview_options: { is_disabled: true },
       }
     );
+  });
+
+  bot.callbackQuery(/^buy_plan:(.+)$/, async (ctx) => {
+    const planId = ctx.match[1];
+    const plan = await getPlan(planId);
+    if (!plan || !plan.active || !plan._id) {
+      await ctx.answerCallbackQuery('Plan tidak tersedia');
+      return;
+    }
+
+    const access = await getAccessState(ctx.from.id);
+    if (access !== 'pending') {
+      await ctx.answerCallbackQuery('Kamu sudah berlangganan');
+      return;
+    }
+
+    await ctx.answerCallbackQuery();
+    try {
+      await sendInvoiceForPlan(ctx, plan);
+    } catch (err) {
+      console.error('[Plans] Gagal kirim invoice:', err);
+      await ctx.reply(t(await langFor(ctx), 'plans.none'), BOT_MESSAGE_OPTIONS);
+    }
   });
 
   bot.on('pre_checkout_query', async (ctx) => {
