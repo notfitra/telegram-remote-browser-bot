@@ -211,7 +211,8 @@ export const kk: Partial<Dictionary> = {
   "deleteConfirm": "\"__NAME__\" жоспарын жою керек пе?",
   "deleted": "Жоспар жойылды.",
   "incomplete": "Жоспардың атын, бағасын және ұзақтығын енгізіңіз.",
-  "saved": "Жоспар сақталды."
+  "saved": "Жоспар сақталды.",
+    paymentReceived: "Төлем қбылды.\nЖоспар: {plan}\nҰзаулығы: {days} күн\nАяқталуы: {date}",
 },
   revenue: {
   "cardTitle": "Кіріс",
@@ -226,6 +227,14 @@ export const kk: Partial<Dictionary> = {
   "user": "пайдаланушы __ID__",
   "refund": "Қайтару",
   "refundConfirm": "__ID__ пайдаланушысы үшін __CHARGE__ ақшаны қайтару керек пе?",
-  "refundSuccess": "Төлем сәтті қайтарылды."
-},
+  "refundSuccess": "Төлем сәтті қайтарылды.",
+    payments: "Төлемдер",
+    paymentsDesc: "Сәтті төлемдер, алдын-ала тексеру жобалары, қайтарымдар мен қайтарулар.",
+    paymentsEmpty: "Әлі төлем деректері жоқ.",
+    paymentSuccess: "Сәтті",
+    chargeId: "Төлем ID",
+    refundPayment: "Қайтару",
+    refundPaymentConfirm: "Пайдаланушы {id} үшін {charge} төлемін қайтаруға бола ма?",
+    refundPaymentSuccess: "Қайтару сәтті.",
+  },
 };

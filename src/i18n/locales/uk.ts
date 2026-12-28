@@ -211,7 +211,8 @@ export const uk: Partial<Dictionary> = {
   "deleteConfirm": "Видалити план \"__NAME__\"?",
   "deleted": "План видалено.",
   "incomplete": "Введіть назву плану, ціну та тривалість.",
-  "saved": "План збережено."
+  "saved": "План збережено.",
+    paymentReceived: "Платіж отримано.\nПлан: {plan}\nТривалість: {days} днів\nДіє до: {date}",
 },
   revenue: {
   "cardTitle": "Дохід",
@@ -226,6 +227,14 @@ export const uk: Partial<Dictionary> = {
   "user": "користувач __ID__",
   "refund": "Повернення коштів",
   "refundConfirm": "Відшкодувати __CHARGE__ для користувача __ID__?",
-  "refundSuccess": "Відшкодування успішно."
-},
+  "refundSuccess": "Відшкодування успішно.",
+    payments: "Платежі",
+    paymentsDesc: "Успішні платежі, спроби предоплати, помилки та повернення.",
+    paymentsEmpty: "Поки немає записів про платежі.",
+    paymentSuccess: "Успішно",
+    chargeId: "ID платежу",
+    refundPayment: "Повернення",
+    refundPaymentConfirm: "Повернути платіж {charge} користувачу {id}?",
+    refundPaymentSuccess: "Повернення успішне.",
+  },
 };

@@ -211,7 +211,8 @@ export const ro: Partial<Dictionary> = {
   "deleteConfirm": "Ștergeți planul „__NAME__”?",
   "deleted": "Plan șters.",
   "incomplete": "Introduceți numele planului, prețul și durata.",
-  "saved": "Plan salvat."
+  "saved": "Plan salvat.",
+    paymentReceived: "Plată primită.\nPlan: {plan}\nDurată: {days} zile\nExpirare: {date}",
 },
   revenue: {
   "cardTitle": "Venituri",
@@ -226,6 +227,14 @@ export const ro: Partial<Dictionary> = {
   "user": "utilizator __ID__",
   "refund": "Rambursare",
   "refundConfirm": "Rambursare __CHARGE__ pentru utilizatorul __ID__?",
-  "refundSuccess": "Rambursare reușită."
-},
+  "refundSuccess": "Rambursare reușită.",
+    payments: "Plăți",
+    paymentsDesc: "Plăți reușite, încercări de pre-checkout, eșecuri și refundări.",
+    paymentsEmpty: "Încă nu există înregistrări de plată.",
+    paymentSuccess: "Reușit",
+    chargeId: "ID plată",
+    refundPayment: "Refund",
+    refundPaymentConfirm: "Refundați plata {charge} pentru utilizatorul {id}?",
+    refundPaymentSuccess: "Refund reușit.",
+  },
 };

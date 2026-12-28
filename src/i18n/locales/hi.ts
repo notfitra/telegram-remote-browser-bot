@@ -211,7 +211,8 @@ export const hi: Partial<Dictionary> = {
   "deleteConfirm": "योजना \"__NAME__\" हटाएं?",
   "deleted": "योजना हटा दी गई.",
   "incomplete": "योजना का नाम, कीमत और अवधि दर्ज करें।",
-  "saved": "योजना सहेजी गई."
+  "saved": "योजना सहेजी गई.",
+    paymentReceived: "भुगतान प्राप्त हुआ।\nयोजना: {plan}\nअवधि: {days} दिन\nसमाप्त: {date}",
 },
   revenue: {
   "cardTitle": "राजस्व",
@@ -226,6 +227,14 @@ export const hi: Partial<Dictionary> = {
   "user": "उपयोगकर्ता __ID__",
   "refund": "वापसी",
   "refundConfirm": "उपयोगकर्ता के लिए धनवापसी __CHARGE__ __ID__?",
-  "refundSuccess": "धनवापसी सफल."
-},
+  "refundSuccess": "धनवापसी सफल.",
+    payments: "भुगतान",
+    paymentsDesc: "सफल भुगतान, प्री-चेकआउट प्रयास, विफलताएं और रिफंड।",
+    paymentsEmpty: "अभी कोई भुगतान रिकॉर्ड नहीं है।",
+    paymentSuccess: "सफल",
+    chargeId: "चार्ज ID",
+    refundPayment: "रिफंड",
+    refundPaymentConfirm: "उपयोगकर्ता {id} के लिए चार्ज {charge} रिफंड करें?",
+    refundPaymentSuccess: "रिफंड सफल है।",
+  },
 };

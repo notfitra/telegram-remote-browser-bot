@@ -211,7 +211,8 @@ export const ml: Partial<Dictionary> = {
   "deleteConfirm": "പ്ലാൻ \"__NAME__\" ഇല്ലാതാക്കണോ?",
   "deleted": "പ്ലാൻ ഇല്ലാതാക്കി.",
   "incomplete": "പ്ലാനിൻ്റെ പേര്, വില, കാലാവധി എന്നിവ നൽകുക.",
-  "saved": "പ്ലാൻ സംരക്ഷിച്ചു."
+  "saved": "പ്ലാൻ സംരക്ഷിച്ചു.",
+    paymentReceived: "പേയ്‌മെന്റ് സ്ഥാപിച്ചു.\nപ്ലാൻ: {plan}\nദൈർഘ്യം: {days} ദിവസം\nപിന്തിരിപ്പ്: {date}",
 },
   revenue: {
   "cardTitle": "വരുമാനം",
@@ -226,6 +227,14 @@ export const ml: Partial<Dictionary> = {
   "user": "ഉപയോക്താവ് __ID__",
   "refund": "റീഫണ്ട്",
   "refundConfirm": "ഉപയോക്താവിന് __ID__ __CHARGE__ റീഫണ്ട് ചെയ്യണോ?",
-  "refundSuccess": "റീഫണ്ട് വിജയിച്ചു."
-},
+  "refundSuccess": "റീഫണ്ട് വിജയിച്ചു.",
+    payments: "പേയ്‌മെന്റുകൾ",
+    paymentsDesc: "വിജയിച്ച പേയ്‌മെന്റുകൾ, പ്രീ-ചെക്കവുട്ട ശ്രമങ്ങൾ, ഫെയിലറുകൾ എന്നിവയും തിരികെപ്പണിയും.",
+    paymentsEmpty: "ഇതുവരെ പേയ്‌മെന്റ് രെക്കോർഡുകൾ ഇല്ല.",
+    paymentSuccess: "വിജയകരം",
+    chargeId: "ചാർജ് ID",
+    refundPayment: "തിരികെപ്പണം",
+    refundPaymentConfirm: "ഉപയോക്താവ് {id}-ന്റെ ചാർജ് {charge} തിരികെപ്പണം ചെയ്യണും?",
+    refundPaymentSuccess: "തിരികെപ്പണം വിജയിച്ചു.",
+  },
 };

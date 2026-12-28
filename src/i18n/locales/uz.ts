@@ -211,7 +211,8 @@ export const uz: Partial<Dictionary> = {
   "deleteConfirm": "“__NAME__” rejasi o‘chirilsinmi?",
   "deleted": "Reja oʻchirildi.",
   "incomplete": "Reja nomini, narxini va davomiyligini kiriting.",
-  "saved": "Reja saqlandi."
+  "saved": "Reja saqlandi.",
+    paymentReceived: "To’lov qabul qilindi.\nReja: {plan}\nDavomiylik: {days} kun\nAmal qilish tugashi: {date}",
 },
   revenue: {
   "cardTitle": "Daromad",
@@ -226,6 +227,14 @@ export const uz: Partial<Dictionary> = {
   "user": "foydalanuvchi __ID__",
   "refund": "To'lovni qaytarish",
   "refundConfirm": "__ID__ foydalanuvchisi uchun pul __CHARGE__ qaytarilsinmi?",
-  "refundSuccess": "Toʻlov muvaffaqiyatli qaytarildi."
-},
+  "refundSuccess": "Toʻlov muvaffaqiyatli qaytarildi.",
+    payments: "To’lovlar",
+    paymentsDesc: "Muvaffaqiyatli to’lovlar, oldingi tekshirish urinishlari, xatolar va qaytarishlar.",
+    paymentsEmpty: "Hali to’lov yozuvlari yo’q.",
+    paymentSuccess: "Muvaffaqiyatli",
+    chargeId: "To’lov ID",
+    refundPayment: "Qaytarish",
+    refundPaymentConfirm: "Foydalanuvchi {id} uchun {charge} to’lovini qaytarishsimi?",
+    refundPaymentSuccess: "Qaytarish muvaffaqiyatli.",
+  },
 };

@@ -211,7 +211,8 @@ export const it: Partial<Dictionary> = {
   "deleteConfirm": "Eliminare il piano \"__NAME__\"?",
   "deleted": "Piano eliminato.",
   "incomplete": "Inserisci il nome del piano, il prezzo e la durata.",
-  "saved": "Piano salvato."
+  "saved": "Piano salvato.",
+    paymentReceived: "Pagamento ricevuto.\nPiano: {plan}\nDurata: {days} giorni\nScadenza: {date}",
 },
   revenue: {
   "cardTitle": "Entrate",
@@ -226,6 +227,14 @@ export const it: Partial<Dictionary> = {
   "user": "utente __ID__",
   "refund": "Rimborso",
   "refundConfirm": "Rimborso __CHARGE__ per l'utente __ID__?",
-  "refundSuccess": "Rimborso riuscito."
-},
+  "refundSuccess": "Rimborso riuscito.",
+    payments: "Pagamenti",
+    paymentsDesc: "Pagamenti riusciti, tentativi di pre-checkout, fallimenti e rimborsi.",
+    paymentsEmpty: "Nessun record di pagamento.",
+    paymentSuccess: "Riescito",
+    chargeId: "ID charge",
+    refundPayment: "Rimborso",
+    refundPaymentConfirm: "Rimborsare la charge {charge} per l’utente {id}?",
+    refundPaymentSuccess: "Rimborso riuscito.",
+  },
 };
