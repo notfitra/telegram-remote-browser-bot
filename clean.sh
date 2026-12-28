@@ -26,6 +26,6 @@ echo "=========================================="
 podman system df
 
 echo ""
-echo "✅ Pembersihan selesai! Data profil & database MongoDB di volume tetap AMAN."
-echo "   Untuk menjalankan ulang, cukup jalankan: ./start.sh"
+echo "✅ Pembersihan selesai! Data profil (./profiles) dan data DB tidak dihapus oleh script ini."
+echo "   Untuk local: ./start.sh ; untuk Atlas: ./start-atlas.sh"
 echo "=========================================="

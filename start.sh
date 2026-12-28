@@ -14,6 +14,9 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
+# 0. Pastikan folder bind mount profile tersedia di host
+mkdir -p profiles
+
 # 1. Pull image terbaru dari Docker Hub
 echo "⬇️  Pulling image terbaru dari Docker Hub..."
 podman-compose pull
