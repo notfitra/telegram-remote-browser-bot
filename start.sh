@@ -4,6 +4,10 @@ set -e
 # Pindah ke direktori tempat script ini berada
 cd "$(dirname "$0")"
 
+# Pastikan folder bind mount profile tersedia dan milik user container (rootless)
+mkdir -p profiles
+podman unshare chown -R 1001:1001 profiles
+
 echo "=========================================="
 echo "🚀 Starting Telegram Remote Browser Bot..."
 echo "=========================================="
@@ -14,8 +18,6 @@ if [ ! -f .env ]; then
   exit 1
 fi
 
-# 0. Pastikan folder bind mount profile tersedia di host
-mkdir -p profiles
 
 # 1. Pull image terbaru dari Docker Hub
 echo "⬇️  Pulling image terbaru dari Docker Hub..."
