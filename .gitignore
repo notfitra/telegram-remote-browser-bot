@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # Local machine agent rules
 agents.md
+
+# Browser profiles (cookies/logins) - keep out of git
+profiles/
