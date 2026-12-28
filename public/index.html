@@ -1656,6 +1656,7 @@
     }
 
     function switchView(name) {
+      if (document.body.classList.contains('pending') && name !== 'plans') return;
       currentView = name;
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
       document.getElementById(`view-${name}`).classList.add('active');
