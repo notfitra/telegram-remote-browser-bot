@@ -10,12 +10,18 @@ echo "=========================================="
 
 # Hentikan & hapus container bot dari compose.atlas.yaml saja.
 # Container MongoDB lokal tidak ikut dihentikan.
-if command -v podman-compose >/dev/null 2>&1; then
-  podman-compose -f compose.atlas.yaml down
+if podman container exists tg-remote-browser-bot 2>/dev/null; then
+  if command -v podman-compose >/dev/null 2>&1; then
+    podman-compose -f compose.atlas.yaml down || {
+      podman stop tg-remote-browser-bot 2>/dev/null || true
+      podman rm -f tg-remote-browser-bot 2>/dev/null || true
+    }
+  else
+    podman stop tg-remote-browser-bot 2>/dev/null || true
+    podman rm -f tg-remote-browser-bot 2>/dev/null || true
+  fi
+  echo "✅ Container bot (MongoDB Atlas) telah dihentikan."
 else
-  podman stop tg-remote-browser-bot 2>/dev/null || true
-  podman rm tg-remote-browser-bot 2>/dev/null || true
+  echo "ℹ️ Container tg-remote-browser-bot tidak ditemukan atau sudah berhenti."
 fi
-
-echo "✅ Container bot (MongoDB Atlas) telah dihentikan."
 echo "=========================================="
