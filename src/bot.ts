@@ -347,8 +347,12 @@ export function createBot(
       return;
     }
 
-    // Pending: hanya /start memberi pesan coming soon / link bayar;
-    // command lain sengaja diam agar tidak spam.
+    // Pending: hanya /start dan pemilihan plan yang diizinkan.
+    // Callback buy_plan wajib diproses, jika tidak tombol plan macet.
+    if (ctx.callbackQuery?.data?.startsWith('buy_plan:')) {
+      await next();
+      return;
+    }
     if (ctx.message?.text && /^\/start(@\w+)?(\s|$)/.test(ctx.message.text)) {
       await sendPendingStart(ctx, miniAppUrl);
     }
