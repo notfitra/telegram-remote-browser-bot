@@ -33,7 +33,7 @@ async function main() {
   }
   const profilesDir = process.env.BROWSER_PROFILES_DIR || '/data/profiles';
 
-  const bootstrapWhitelistIds = (process.env.ALLOWED_TELEGRAM_IDS || '')
+  const bootstrapWhitelistIds = (process.env.WHITELIST_TELEGRAM_IDS || '')
     .split(',')
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isFinite(n) && n > 0);
@@ -44,7 +44,7 @@ async function main() {
   const whitelistIds = getWhitelistSet();
   if (whitelistIds.size === 0) {
     throw new Error(
-      'FATAL KEAMANAN: tidak ada whitelist user dan tidak ada owner/sudo. Tambahkan OWNER_TELEGRAM_ID/SUDO_TELEGRAM_IDS atau ALLOWED_TELEGRAM_IDS.'
+      'FATAL KEAMANAN: tidak ada whitelist user dan tidak ada owner/sudo. Tambahkan OWNER_TELEGRAM_ID/SUDO_TELEGRAM_IDS atau WHITELIST_TELEGRAM_IDS.'
     );
   }
 

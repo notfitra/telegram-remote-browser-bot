@@ -69,8 +69,8 @@ Required or important environment variables:
 - `SOURCE_CODE_URL` — optional public URL of the source code used by `/start`.
 - `PORT` — port for the web server (Mini App, API, and noVNC proxy).
 - `MONGODB_URI` — MongoDB connection string (local or Atlas).
-- `ALLOWED_TELEGRAM_IDS` — existing whitelist Telegram IDs. This value is only read once to seed the database; after that, whitelist users are managed in the Mini App.
-- `OWNER_TELEGRAM_ID` — bot owner. Set explicitly; tidak otomatis memakai ID pertama dari `ALLOWED_TELEGRAM_IDS`.
+- `WHITELIST_TELEGRAM_IDS` — existing whitelist Telegram IDs. This value is only read once to seed the database; after that, whitelist users are managed in the Mini App.
+- `OWNER_TELEGRAM_ID` — bot owner. Set explicitly; tidak otomatis memakai ID pertama dari `WHITELIST_TELEGRAM_IDS`.
 - `SUDO_TELEGRAM_IDS` — comma-separated sudo IDs. Sudo users can manage Whitelist, Blacklist, and revenue/admin functions in the Mini App and are exempt from antiflood/auto-blacklist.
 
 Mini App pages are intended to be opened inside Telegram. They reject direct browser access, so open them through the Mini App button in the bot (`/start` or `/status`).
@@ -97,7 +97,7 @@ Owner/sudo can open active browser sessions of other users from **Active Browser
 
 `/novnc` is allowed for owner, sudo, whitelist, and active subscribers. Pending users receive `403`. VNC tokens are issued per Telegram user and are valid for 24 hours; a leaked token can still be used by anyone who has it until it expires, so do not share tokens.
 
-The bot reads/writes the `whitelist` collection and `/api/whitelist`; it does not run database migration. If MongoDB is empty, seed whitelist IDs via `ALLOWED_TELEGRAM_IDS` or the Mini App admin page; owner/sudo still work from environment variables.
+The bot reads/writes the `whitelist` collection and `/api/whitelist`; it does not run database migration. If MongoDB is empty, seed whitelist IDs via `WHITELIST_TELEGRAM_IDS` or the Mini App admin page; owner/sudo still work from environment variables.
 
 ## Revenue / Stars
 
@@ -135,7 +135,7 @@ The bot and Mini App support 23 languages. Choose the language from the Language
 
 - **Mini App is blank:** open it through the Mini App button in Telegram, not directly in a browser. Check that `WEBAPP_URL` is public HTTPS and correct, then restart the bot/container and send `/start` again.
 - **Check the server logs** after sending `/start` or opening the Mini App; look for request errors or a missing webhook.
-- **Nothing happens:** confirm the Telegram user ID is in `ALLOWED_TELEGRAM_IDS` and the bot token is valid.
+- **Nothing happens:** confirm the Telegram user ID is in `WHITELIST_TELEGRAM_IDS` and the bot token is valid.
 - **Browser not starting:** confirm MongoDB is reachable and the container/service has enough resources.
 
 ## To do
@@ -149,7 +149,7 @@ Use GitHub Issues for bugs, setup problems, and feature requests. Include the bo
 ## Security
 
 - Keep `BOT_TOKEN` and `MONGODB_URI` private.
-- Restrict the bot with `ALLOWED_TELEGRAM_IDS`.
+- Restrict the bot with `WHITELIST_TELEGRAM_IDS`.
 - Use HTTPS for the Mini App and keep dependencies updated.
 - Rotate exposed tokens or cookies immediately.
 - Report suspected vulnerabilities privately through GitHub Security Advisories rather than opening a public issue.
