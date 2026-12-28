@@ -213,6 +213,7 @@ export const de: Partial<Dictionary> = {
   "incomplete": "Geben Sie Plannamen, Preis und Dauer ein.",
   "saved": "Plan gespeichert.",
     paymentReceived: "Zahlung erhalten.\nPlan: {plan}\nDauer: {days} Tage\nAblauf: {date}",
+  planUnavailable: "Plan nicht verfügbar",
 },
   revenue: {
   "cardTitle": "Einnahmen",

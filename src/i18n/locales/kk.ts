@@ -213,6 +213,7 @@ export const kk: Partial<Dictionary> = {
   "incomplete": "Жоспардың атын, бағасын және ұзақтығын енгізіңіз.",
   "saved": "Жоспар сақталды.",
     paymentReceived: "Төлем қбылды.\nЖоспар: {plan}\nҰзаулығы: {days} күн\nАяқталуы: {date}",
+  planUnavailable: "Жоспар қолжетімді емес",
 },
   revenue: {
   "cardTitle": "Кіріс",

@@ -213,6 +213,7 @@ export const hi: Partial<Dictionary> = {
   "incomplete": "योजना का नाम, कीमत और अवधि दर्ज करें।",
   "saved": "योजना सहेजी गई.",
     paymentReceived: "भुगतान प्राप्त हुआ।\nयोजना: {plan}\nअवधि: {days} दिन\nसमाप्त: {date}",
+  planUnavailable: "योजना उपलब्ध नहीं है",
 },
   revenue: {
   "cardTitle": "राजस्व",

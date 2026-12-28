@@ -213,6 +213,7 @@ export const uz: Partial<Dictionary> = {
   "incomplete": "Reja nomini, narxini va davomiyligini kiriting.",
   "saved": "Reja saqlandi.",
     paymentReceived: "To’lov qabul qilindi.\nReja: {plan}\nDavomiylik: {days} kun\nAmal qilish tugashi: {date}",
+  planUnavailable: "Reja mavjud emas",
 },
   revenue: {
   "cardTitle": "Daromad",

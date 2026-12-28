@@ -213,6 +213,7 @@ export const ms: Partial<Dictionary> = {
   "incomplete": "Masukkan nama pelan, harga dan tempoh.",
   "saved": "Pelan disimpan.",
     paymentReceived: "Pembayaran diterima.\nRancangan: {plan}\nTempoh: {days} hari\nTamat: {date}",
+  planUnavailable: "Pelan tidak tersedia",
 },
   revenue: {
   "cardTitle": "Hasil",

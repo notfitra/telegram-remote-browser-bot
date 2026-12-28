@@ -213,6 +213,7 @@ export const fa: Partial<Dictionary> = {
   "incomplete": "نام طرح، قیمت و مدت زمان را وارد کنید.",
   "saved": "طرح ذخیره شد.",
     paymentReceived: "پرداخت دریافت شد.\nپلان: {plan}\nمدت: {days} روز\nقطر: {date}",
+  planUnavailable: "پلن در دسترس نیست",
 },
   revenue: {
   "cardTitle": "درآمد",
