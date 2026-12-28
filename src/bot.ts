@@ -183,11 +183,6 @@ function withTiming(ctx: Context, text: string): string {
   return `${text}\n\n⏳ ${formatDuration(now - handlerStarted)} | ⏱ ${formatDuration(now - started)}`;
 }
 
-function miniAppDeepLink(miniAppUrl: string, param: string): string {
-  const base = miniAppUrl.replace(/\/$/, '');
-  return `${base}${base.includes('?') ? '&' : '?'}startapp=${param}`;
-}
-
 async function sendInvoiceForPlan(ctx: Context, plan: PlanDoc): Promise<void> {
   if (!plan._id) throw new Error('Plan missing id');
   const payload = JSON.stringify({
@@ -228,23 +223,14 @@ async function sendPendingStart(ctx: Context, miniAppUrl: string): Promise<void>
     return;
   }
 
-  if (plans.length === 1) {
-    try {
-      await sendInvoiceForPlan(ctx, plans[0]);
-      return;
-    } catch (err) {
-      console.error('[Plans] Gagal kirim invoice langsung:', err);
-    }
+  try {
+    await sendInvoiceForPlan(ctx, plans[0]);
+    return;
+  } catch (err) {
+    console.error('[Plans] Gagal kirim invoice:', err);
   }
 
-  const keyboard = new InlineKeyboard();
-  for (const plan of plans.slice(0, 20)) {
-    keyboard.text(plan.name.slice(0, 30), `buy_plan:${plan._id}`).row();
-  }
-  await ctx.reply(
-    `${t(lang, 'plans.notSubscribed')}\n${t(lang, 'plans.notSubscribedDesc')}`,
-    { ...BOT_MESSAGE_OPTIONS, reply_markup: keyboard }
-  );
+  await ctx.reply(t(lang, 'plans.none'), BOT_MESSAGE_OPTIONS);
 }
 
 async function replyProtected(
