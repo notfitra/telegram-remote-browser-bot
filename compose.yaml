@@ -15,8 +15,9 @@ services:
       - .env
     ports:
       - "${PORT}:${PORT}"
+    # Host bind mount: browser profiles/cookies persist outside Podman volumes.
     volumes:
-      - browser_profiles:/data/profiles
+      - ./profiles:/data/profiles
     depends_on:
       - mongo
 
@@ -38,5 +39,4 @@ services:
       - mongo_data:/data/db
 
 volumes:
-  browser_profiles:
   mongo_data:

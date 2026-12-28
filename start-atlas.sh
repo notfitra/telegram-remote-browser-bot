@@ -19,6 +19,9 @@ if ! grep -Eq '^MONGODB_URI="?mongodb\+srv://' .env; then
   echo "    Pastikan .env memakai URI Atlas sebelum melanjutkan."
 fi
 
+# 0. Pastikan folder bind mount profile tersedia di host
+mkdir -p profiles
+
 # 1. Pull image terbaru dari Docker Hub
 echo "⬇️  Pulling image terbaru dari Docker Hub..."
 podman-compose -f compose.atlas.yaml pull
