@@ -243,7 +243,7 @@
     body.pending #view-browser,
     body.pending #view-sessions,
     body.pending #view-blacklist,
-    body.pending #view-allowed {
+    body.pending #view-whitelist {
       display: none !important;
     }
 
@@ -1276,10 +1276,10 @@
           <span class="home-card-desc">Manage blocked Telegram users.</span>
         </button>
 
-        <button id="card-allowed" class="home-card admin-card" onclick="switchView('allowed')" style="display:none">
+        <button id="card-whitelist" class="home-card admin-card" onclick="switchView('whitelist')" style="display:none">
           <span class="home-card-icon">✅</span>
           <span class="home-card-title">Whitelist Users</span>
-          <span class="home-card-desc">Manage users allowed to use the bot.</span>
+          <span class="home-card-desc">Manage whitelisted users.</span>
         </button>
 
         <button id="card-browsers" class="home-card admin-card" onclick="switchView('browsers')" style="display:none">
@@ -1468,25 +1468,25 @@
     <div id="blacklist-list" class="bookmark-list"></div>
   </section>
 
-  <!-- VIEW 5: ALLOWED USERS MANAGEMENT (ADMIN) -->
-  <section id="view-allowed" class="view">
+  <!-- VIEW 5: WHITELIST USERS MANAGEMENT (ADMIN) -->
+  <section id="view-whitelist" class="view">
     <div class="header-bar">
-      <div class="header-title">Allowed Users Management</div>
-      <button class="btn secondary" onclick="fetchAllowed()">Refresh</button>
+      <div class="header-title">Whitelist Users Management</div>
+      <button class="btn secondary" onclick="fetchWhitelist()">Refresh</button>
     </div>
 
     <div class="bento-card span-2">
-      <div class="card-label">Add Allowed User</div>
+      <div class="card-label">Add Whitelist User</div>
       <div class="input-row">
-        <input id="allowed-id-input" type="number" min="1" placeholder="Telegram User ID" />
-        <button class="btn" onclick="addAllowed()">Add</button>
+        <input id="whitelist-id-input" type="number" min="1" placeholder="Telegram User ID" />
+        <button class="btn" onclick="addWhitelist()">Add</button>
       </div>
       <div class="card-sub" style="margin-top: 8px;">
-        Whitelisted users can use the bot. Removing an allowed user does not remove them from the blacklist.
+        Whitelisted users can use the bot. Removing a whitelisted user does not remove them from the blacklist.
       </div>
     </div>
 
-    <div id="allowed-list" class="bookmark-list"></div>
+    <div id="whitelist-list" class="bookmark-list"></div>
   </section>
 
   <!-- VIEW 6: ACTIVE BROWSERS (ADMIN) -->
@@ -1669,8 +1669,8 @@
         fetchRevenue();
       }
 
-      if (name === 'allowed') {
-        fetchAllowed();
+      if (name === 'whitelist') {
+        fetchWhitelist();
       }
 
       if (name === 'browsers') {
@@ -1732,14 +1732,14 @@
         }
         const canManage = Boolean(data.canManage);
         const cardBlacklist = document.getElementById('card-blacklist');
-        const cardAllowed = document.getElementById('card-allowed');
+        const cardWhitelist = document.getElementById('card-whitelist');
         const cardBrowsers = document.getElementById('card-browsers');
         const cardRevenue = document.getElementById('card-revenue');
         if (cardBlacklist) cardBlacklist.style.display = canManage ? '' : 'none';
-        if (cardAllowed) cardAllowed.style.display = canManage ? '' : 'none';
+        if (cardWhitelist) cardWhitelist.style.display = canManage ? '' : 'none';
         if (cardBrowsers) cardBrowsers.style.display = canManage ? '' : 'none';
         if (cardRevenue) cardRevenue.style.display = canManage ? '' : 'none';
-        if (!canManage && (currentView === 'allowed' || currentView === 'blacklist' || currentView === 'revenue' || currentView === 'browsers')) {
+        if (!canManage && (currentView === 'whitelist' || currentView === 'blacklist' || currentView === 'revenue' || currentView === 'browsers')) {
           switchView('dashboard');
         }
         const live = data.live;
@@ -2174,17 +2174,17 @@
       }
     }
 
-    async function fetchAllowed() {
+    async function fetchWhitelist() {
       try {
         const data = await api('/api/whitelist');
-        renderAllowed(data.items || []);
+        renderWhitelist(data.items || []);
       } catch (err) {
         showToast(err.message);
       }
     }
 
-    function renderAllowed(items) {
-      const container = document.getElementById('allowed-list');
+    function renderWhitelist(items) {
+      const container = document.getElementById('whitelist-list');
       if (items.length === 0) {
         container.innerHTML = `<div class="bento-card"><div class="card-sub">No whitelisted users yet.</div></div>`;
         return;
@@ -2197,19 +2197,19 @@
           <div class="bookmark-meta">
             <div class="bookmark-title">#${escapeHtml(String(item.telegramId))}</div>
             <div class="bookmark-url">
-              ${item.blacklisted ? '<span style="color:#f87171;">Blacklisted</span>' : 'Allowed'}
+              ${item.blacklisted ? '<span style="color:#f87171;">Blacklisted</span>' : 'Whitelisted'}
             </div>
           </div>
           <div class="bookmark-actions">
-            <button class="btn danger" onclick="removeAllowedEntry('${escapeAttr(String(item.telegramId))}')">Remove</button>
+            <button class="btn danger" onclick="removeWhitelistEntry('${escapeAttr(String(item.telegramId))}')">Remove</button>
           </div>
         </div>`
         )
         .join('');
     }
 
-    async function addAllowed() {
-      const id = Number(document.getElementById('allowed-id-input')?.value);
+    async function addWhitelist() {
+      const id = Number(document.getElementById('whitelist-id-input')?.value);
       if (!Number.isFinite(id) || id <= 0) {
         return showToast('Telegram User ID wajib diisi.');
       }
@@ -2219,15 +2219,15 @@
           method: 'POST',
           body: JSON.stringify({ telegramId: id }),
         });
-        document.getElementById('allowed-id-input').value = '';
+        document.getElementById('whitelist-id-input').value = '';
         showToast('User ditambahkan ke whitelist.');
-        await fetchAllowed();
+        await fetchWhitelist();
       } catch (err) {
         showToast(err.message);
       }
     }
 
-    async function removeAllowedEntry(telegramId) {
+    async function removeWhitelistEntry(telegramId) {
       if (!window.confirm(`Hapus #${telegramId} dari whitelist?`)) return;
       try {
         await api('/api/whitelist', {
@@ -2235,7 +2235,7 @@
           body: JSON.stringify({ telegramId: Number(telegramId) }),
         });
         showToast('User dihapus dari whitelist.');
-        await fetchAllowed();
+        await fetchWhitelist();
       } catch (err) {
         showToast(err.message);
       }

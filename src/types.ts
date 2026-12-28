@@ -29,7 +29,7 @@ export interface BlacklistDoc {
   createdAt: Date;
 }
 
-export interface AllowedUserDoc {
+export interface WhitelistUserDoc {
   _id?: string;
   telegramId: number;
   note?: string;

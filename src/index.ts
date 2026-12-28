@@ -2,7 +2,7 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import net from 'node:net';
-import { getAllowedSet, initAccessControl, isFullAccess } from './accessControl';
+import { getWhitelistSet, initAccessControl, isFullAccess } from './accessControl';
 import { DisplayManager } from './displayManager';
 import { BrowserManager } from './browserManager';
 import { createBot } from './bot';
@@ -33,22 +33,22 @@ async function main() {
   }
   const profilesDir = process.env.BROWSER_PROFILES_DIR || '/data/profiles';
 
-  const bootstrapAllowedIds = (process.env.ALLOWED_TELEGRAM_IDS || '')
+  const bootstrapWhitelistIds = (process.env.ALLOWED_TELEGRAM_IDS || '')
     .split(',')
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isFinite(n) && n > 0);
 
   await connectDb(mongoUri);
-  await initAccessControl(bootstrapAllowedIds);
+  await initAccessControl(bootstrapWhitelistIds);
 
-  const allowedIds = getAllowedSet();
-  if (allowedIds.size === 0) {
+  const whitelistIds = getWhitelistSet();
+  if (whitelistIds.size === 0) {
     throw new Error(
-      'FATAL KEAMANAN: tidak ada allowed user dan tidak ada owner/sudo. Tambahkan OWNER_TELEGRAM_ID/SUDO_TELEGRAM_IDS atau ALLOWED_TELEGRAM_IDS.'
+      'FATAL KEAMANAN: tidak ada whitelist user dan tidak ada owner/sudo. Tambahkan OWNER_TELEGRAM_ID/SUDO_TELEGRAM_IDS atau ALLOWED_TELEGRAM_IDS.'
     );
   }
 
-  const displayManager = new DisplayManager([...allowedIds]);
+  const displayManager = new DisplayManager([...whitelistIds]);
   const browserManager = new BrowserManager(profilesDir, displayManager);
 
   const bot = createBot(botToken, webAppUrl, miniAppUrl, sourceCodeUrl, browserManager);

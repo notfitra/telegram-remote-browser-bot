@@ -9,7 +9,7 @@ import {
   getWatchSession,
   getActiveSubscription,
   getPlan,
-  listAllowedUsers,
+  listWhitelistUsers,
   listBlacklist,
   listBookmarks,
   listPlans,
@@ -24,7 +24,7 @@ import { dictionary } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import type { Lang } from './i18n/types';
 
-import { addAllowed, getAccessState, isFullAccess, removeAllowed } from './accessControl';
+import { addWhitelist, getAccessState, isFullAccess, removeWhitelist } from './accessControl';
 import {
   addBlacklistCached,
   isBlacklistedCached,
@@ -36,7 +36,7 @@ interface TelegramUser {
   username?: string;
   first_name?: string;
   language_code?: string;
-  role?: 'owner' | 'sudo' | 'allowed' | 'pending';
+  role?: 'owner' | 'sudo' | 'whitelist' | 'pending';
 }
 
 interface AuthenticatedRequest extends Request {
@@ -276,7 +276,7 @@ export async function createServer(
       return;
     }
 
-    const role = access === 'owner' || access === 'sudo' ? access : 'allowed';
+    const role = access === 'owner' || access === 'sudo' ? access : 'whitelist';
 
     // Cookie VNC hanya untuk whitelist/subscriber, bukan pending.
     if (access !== 'pending') {
@@ -303,7 +303,7 @@ export async function createServer(
     res: Response,
     next: NextFunction
   ) => {
-    if (req.tgUser?.role !== 'owner' && req.tgUser?.role !== 'sudo' && req.tgUser?.role !== 'allowed') {
+    if (req.tgUser?.role !== 'owner' && req.tgUser?.role !== 'sudo' && req.tgUser?.role !== 'whitelist') {
       res.status(403).json({ error: 'Akses penuh belum aktif' });
       return;
     }
@@ -575,7 +575,7 @@ export async function createServer(
   });
 
   app.get('/api/whitelist', requireTgAuth, requireManage, async (_req, res) => {
-    const users = await listAllowedUsers();
+    const users = await listWhitelistUsers();
     const items = await Promise.all(
       users.map(async (user) => ({
         telegramId: user.telegramId,
@@ -593,7 +593,7 @@ export async function createServer(
       res.status(400).json({ error: 'ID Telegram wajib diisi' });
       return;
     }
-    const added = await addAllowed(telegramId);
+    const added = await addWhitelist(telegramId);
     if (!added) {
       res.status(409).json({ error: 'User sudah ada di whitelist' });
       return;
@@ -608,7 +608,7 @@ export async function createServer(
       res.status(400).json({ error: 'ID Telegram wajib diisi' });
       return;
     }
-    const removed = await removeAllowed(telegramId);
+    const removed = await removeWhitelist(telegramId);
     if (!removed) {
       res.status(404).json({ error: 'User tidak ada di whitelist' });
       return;

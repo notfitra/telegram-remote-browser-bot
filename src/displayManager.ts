@@ -17,11 +17,11 @@ interface UserDisplaySession extends UserDisplayConfig {
 
 export class DisplayManager {
   private sessions = new Map<number, UserDisplaySession>();
-  private allowedIds: number[];
+  private whitelistIds: number[];
   private maxSlots = 9999;
 
-  constructor(allowedIds: number[]) {
-    this.allowedIds = allowedIds;
+  constructor(whitelistIds: number[]) {
+    this.whitelistIds = whitelistIds;
   }
 
   private allocateSlot(telegramId: number): number {

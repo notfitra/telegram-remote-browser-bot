@@ -6,7 +6,7 @@ import {
   MongoServerError,
 } from 'mongodb';
 import {
-  AllowedUserDoc,
+  WhitelistUserDoc,
   BlacklistDoc,
   PlanDoc,
   SavedBookmarkDoc,
@@ -39,7 +39,7 @@ export async function connectDb(uri: string): Promise<Db> {
     { unique: true }
   );
   await db.collection('users').createIndex({ telegramId: 1 }, { unique: true });
-  await db.collection<AllowedUserDoc>('whitelist').createIndex({ telegramId: 1 }, { unique: true });
+  await db.collection<WhitelistUserDoc>('whitelist').createIndex({ telegramId: 1 }, { unique: true });
   await db.collection<PlanDoc>('plans').createIndex({ active: 1, createdAt: -1 });
   await db.collection<SubscriptionDoc>('subscriptions').createIndex({ telegramId: 1, expiresAt: -1 });
   await db.collection<SubscriptionDoc>('subscriptions').createIndex({ paymentChargeId: 1 }, { unique: true });
@@ -78,9 +78,9 @@ function getBlacklistCollection(): Collection<BlacklistDoc> {
   return db.collection<BlacklistDoc>('blacklist');
 }
 
-function getAllowedCollection(): Collection<AllowedUserDoc> {
+function getWhitelistCollection(): Collection<WhitelistUserDoc> {
   if (!db) throw new Error('Database belum terhubung');
-  return db.collection<AllowedUserDoc>('whitelist');
+  return db.collection<WhitelistUserDoc>('whitelist');
 }
 
 function getPlansCollection(): Collection<PlanDoc> {
@@ -290,11 +290,11 @@ export async function removeBlacklist(
     .deletedCount > 0;
 }
 
-export async function addAllowedUser(
+export async function addWhitelistUser(
   telegramId: number,
   note?: string
 ): Promise<boolean> {
-  const col = getAllowedCollection();
+  const col = getWhitelistCollection();
   try {
     await col.insertOne({
       telegramId,
@@ -310,15 +310,15 @@ export async function addAllowedUser(
   }
 }
 
-export async function listAllowedUsers(): Promise<AllowedUserDoc[]> {
-  return getAllowedCollection()
+export async function listWhitelistUsers(): Promise<WhitelistUserDoc[]> {
+  return getWhitelistCollection()
     .find({})
     .sort({ telegramId: 1 })
     .toArray();
 }
 
-export async function removeAllowedUser(telegramId: number): Promise<boolean> {
-  return (await getAllowedCollection().deleteOne({ telegramId }))
+export async function removeWhitelistUser(telegramId: number): Promise<boolean> {
+  return (await getWhitelistCollection().deleteOne({ telegramId }))
     .deletedCount > 0;
 }
 

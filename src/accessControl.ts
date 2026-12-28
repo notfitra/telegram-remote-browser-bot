@@ -1,9 +1,9 @@
 import {
-  addAllowedUser,
+  addWhitelistUser,
   getActiveSubscription,
   getMeta,
-  listAllowedUsers,
-  removeAllowedUser,
+  listWhitelistUsers,
+  removeWhitelistUser,
   setMeta,
 } from './db';
 
@@ -19,7 +19,7 @@ const explicitOwnerIds =
   ownerFromList.length > 0
     ? ownerFromList
     : parseIds(process.env.OWNER_TELEGRAM_ID);
-const bootstrapAllowedIds = parseIds(process.env.ALLOWED_TELEGRAM_IDS);
+const bootstrapWhitelistIds = parseIds(process.env.ALLOWED_TELEGRAM_IDS);
 
 const OWNER_IDS = new Set(explicitOwnerIds);
 const SUDO_IDS = new Set(parseIds(process.env.SUDO_TELEGRAM_IDS));
@@ -31,7 +31,7 @@ if (explicitOwnerIds.length === 0) {
 }
 
 const CACHE_MS = 15_000;
-let allowedSet = new Set<number>([...OWNER_IDS, ...SUDO_IDS]);
+let whitelistSet = new Set<number>([...OWNER_IDS, ...SUDO_IDS]);
 let expiresAt = 0;
 
 export function getOwnerIds(): number[] {
@@ -54,30 +54,30 @@ export function isAdmin(telegramId: number): boolean {
   return isOwner(telegramId) || isSudo(telegramId);
 }
 
-export function getAllowedSet(): Set<number> {
-  return allowedSet;
+export function getWhitelistSet(): Set<number> {
+  return whitelistSet;
 }
 
-export async function refreshAllowed(force = false): Promise<Set<number>> {
-  if (!force && expiresAt > Date.now()) return allowedSet;
+export async function refreshWhitelist(force = false): Promise<Set<number>> {
+  if (!force && expiresAt > Date.now()) return whitelistSet;
 
-  const allowed = await listAllowedUsers();
-  allowedSet = new Set<number>([
+  const whitelist = await listWhitelistUsers();
+  whitelistSet = new Set<number>([
     ...OWNER_IDS,
     ...SUDO_IDS,
-    ...allowed.map((user) => user.telegramId),
+    ...whitelist.map((user) => user.telegramId),
   ]);
   expiresAt = Date.now() + CACHE_MS;
-  return allowedSet;
+  return whitelistSet;
 }
 
-export async function getAllowedIds(): Promise<Set<number>> {
-  if (expiresAt <= Date.now()) await refreshAllowed();
-  return allowedSet;
+export async function getWhitelistIds(): Promise<Set<number>> {
+  if (expiresAt <= Date.now()) await refreshWhitelist();
+  return whitelistSet;
 }
 
-export function invalidateAllowedCache(): void {
-  allowedSet = new Set<number>([...OWNER_IDS, ...SUDO_IDS]);
+export function invalidateWhitelistCache(): void {
+  whitelistSet = new Set<number>([...OWNER_IDS, ...SUDO_IDS]);
   expiresAt = 0;
 }
 
@@ -89,21 +89,11 @@ export async function getAccessState(
   if (isOwner(telegramId)) return 'owner';
   if (isSudo(telegramId)) return 'sudo';
 
-  const allowed = await getAllowedIds();
-  if (allowed.has(telegramId)) return 'whitelist';
+  const whitelist = await getWhitelistIds();
+  if (whitelist.has(telegramId)) return 'whitelist';
 
   const subscription = await getActiveSubscription(telegramId);
   return subscription ? 'subscriber' : 'pending';
-}
-
-export async function getRole(
-  telegramId: number
-): Promise<'owner' | 'sudo' | 'allowed' | null> {
-  if (isOwner(telegramId)) return 'owner';
-  if (isSudo(telegramId)) return 'sudo';
-
-  const allowed = await getAllowedIds();
-  return allowed.has(telegramId) ? 'allowed' : null;
 }
 
 export async function isFullAccess(telegramId: number): Promise<boolean> {
@@ -115,44 +105,36 @@ export async function canManage(telegramId: number): Promise<boolean> {
   return isAdmin(telegramId);
 }
 
-export async function initAccessControl(envAllowedIds: number[]): Promise<void> {
-  const seeded = await getMeta('allowed_env_seeded', false);
+export async function initAccessControl(envWhitelistIds: number[]): Promise<void> {
+  const seeded = await getMeta('whitelist_env_seeded', false);
   if (!seeded) {
-    for (const telegramId of envAllowedIds) {
-      await addAllowedUser(telegramId, 'Seed ALLOWED_TELEGRAM_IDS');
+    for (const telegramId of envWhitelistIds) {
+      await addWhitelistUser(telegramId, 'Seed WHITELIST_TELEGRAM_IDS');
     }
-    await setMeta('allowed_env_seeded', true);
+    await setMeta('whitelist_env_seeded', true);
   }
 
-  await refreshAllowed(true);
+  await refreshWhitelist(true);
 }
 
 export async function listWhitelist() {
-  return listAllowedUsers();
+  return listWhitelistUsers();
 }
 
 export async function addWhitelist(telegramId: number): Promise<boolean> {
-  return addAllowed(telegramId);
-}
-
-export async function removeWhitelist(telegramId: number): Promise<boolean> {
-  return removeAllowed(telegramId);
-}
-
-export async function addAllowed(telegramId: number): Promise<boolean> {
-  const added = await addAllowedUser(telegramId);
+  const added = await addWhitelistUser(telegramId);
   if (added) {
-    invalidateAllowedCache();
-    await refreshAllowed(true);
+    invalidateWhitelistCache();
+    await refreshWhitelist(true);
   }
   return added;
 }
 
-export async function removeAllowed(telegramId: number): Promise<boolean> {
-  const removed = await removeAllowedUser(telegramId);
+export async function removeWhitelist(telegramId: number): Promise<boolean> {
+  const removed = await removeWhitelistUser(telegramId);
   if (removed) {
-    invalidateAllowedCache();
-    await refreshAllowed(true);
+    invalidateWhitelistCache();
+    await refreshWhitelist(true);
   }
   return removed;
 }
