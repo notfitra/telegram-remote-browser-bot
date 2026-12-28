@@ -222,7 +222,6 @@ export const id: Partial<Dictionary> = {
     meta: "{price} ⭐ • {days} hari",
     adminMeta: "{price}⭐ • {days} hari • {status}",
     expires: "Berlaku sampai: {date}",
-    alreadySubscribed: "Kamu sudah berlangganan paket ini.",
     buyConfirm: "Beli \"{name}\" — {price} Stars / {days} hari?",
     invoiceSent: "Invoice dikirim. Cek chat Telegram untuk menyelesaikan pembayaran.",
     deleteConfirm: "Hapus paket \"{name}\"?",
@@ -230,6 +229,8 @@ export const id: Partial<Dictionary> = {
     incomplete: "Lengkapi nama, harga, dan durasi paket.",
     saved: "Paket disimpan.",
     paymentReceived: "Pembayaran diterima.\nPlan: {plan}\nDurasi: {days} hari\nBerlaku sampai: {date}",
+    planUnavailable: "Paket tidak tersedia",
+    "alreadySubscribed": "Kamu sudah berlangganan paket ini.",
   },
   revenue: {
     cardTitle: "Pendapatan",

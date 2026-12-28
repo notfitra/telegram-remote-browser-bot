@@ -213,6 +213,7 @@ export const uk: Partial<Dictionary> = {
   "incomplete": "Введіть назву плану, ціну та тривалість.",
   "saved": "План збережено.",
     paymentReceived: "Платіж отримано.\nПлан: {plan}\nТривалість: {days} днів\nДіє до: {date}",
+  planUnavailable: "План недоступний",
 },
   revenue: {
   "cardTitle": "Дохід",

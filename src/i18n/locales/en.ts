@@ -222,7 +222,6 @@ export const en: Partial<Dictionary> = {
     meta: '{price} ⭐ • {days} days',
     adminMeta: '{price}⭐ • {days} days • {status}',
     expires: 'Expires: {date}',
-    alreadySubscribed: 'You are already subscribed to this plan.',
     buyConfirm: 'Buy "{name}" — {price} Stars / {days} days?',
     invoiceSent: 'Invoice sent. Check Telegram chat to complete payment.',
     deleteConfirm: 'Delete plan "{name}"?',
@@ -230,6 +229,8 @@ export const en: Partial<Dictionary> = {
     incomplete: 'Enter plan name, price, and duration.',
     saved: 'Plan saved.',
     paymentReceived: 'Payment received.\nPlan: {plan}\nDuration: {days} days\nExpires: {date}',
+    planUnavailable: "Plan unavailable",
+    "alreadySubscribed": "You are already subscribed to this plan.",
   },
   revenue: {
     cardTitle: 'Revenue',

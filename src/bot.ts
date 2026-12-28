@@ -753,16 +753,17 @@ export function createBot(
   });
 
   bot.callbackQuery(/^buy_plan:(.+)$/, async (ctx) => {
+    const lang = await langFor(ctx);
     const planId = ctx.match[1];
     const plan = await getPlan(planId);
     if (!plan || !plan.active || !plan._id) {
-      await ctx.answerCallbackQuery('Plan tidak tersedia');
+      await ctx.answerCallbackQuery(t(lang, 'plans.planUnavailable'));
       return;
     }
 
     const access = await getAccessState(ctx.from.id);
     if (access !== 'pending') {
-      await ctx.answerCallbackQuery('Kamu sudah berlangganan');
+      await ctx.answerCallbackQuery(t(lang, 'plans.alreadySubscribed'));
       return;
     }
 

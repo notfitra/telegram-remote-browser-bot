@@ -213,6 +213,7 @@ export const ml: Partial<Dictionary> = {
   "incomplete": "പ്ലാനിൻ്റെ പേര്, വില, കാലാവധി എന്നിവ നൽകുക.",
   "saved": "പ്ലാൻ സംരക്ഷിച്ചു.",
     paymentReceived: "പേയ്‌മെന്റ് സ്ഥാപിച്ചു.\nപ്ലാൻ: {plan}\nദൈർഘ്യം: {days} ദിവസം\nപിന്തിരിപ്പ്: {date}",
+  planUnavailable: "പ്ലാൻ ലഭ്യമല്ല",
 },
   revenue: {
   "cardTitle": "വരുമാനം",

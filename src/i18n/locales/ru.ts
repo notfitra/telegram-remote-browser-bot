@@ -213,6 +213,7 @@ export const ru: Partial<Dictionary> = {
   "incomplete": "Введите название плана, цену и продолжительность.",
   "saved": "План сохранен.",
     paymentReceived: "Платеж получен.\nПлан: {plan}\nДлительность: {days} дней\nИстекает: {date}",
+  planUnavailable: "План недоступен",
 },
   revenue: {
   "cardTitle": "Доход",

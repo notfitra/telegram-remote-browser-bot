@@ -213,6 +213,7 @@ export const zht: Partial<Dictionary> = {
   "incomplete": "輸入計劃名稱、價格和持續時間。",
   "saved": "計劃已儲存。",
     paymentReceived: "付款成功。\n方案：{plan}\n期間：{days} 天\n到期：{date}",
+  planUnavailable: "計畫不可用",
 },
   revenue: {
   "cardTitle": "收入",

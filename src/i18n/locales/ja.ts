@@ -213,6 +213,7 @@ export const ja: Partial<Dictionary> = {
   "incomplete": "プラン名、価格、期間を入力します。",
   "saved": "計画が保存されました。",
     paymentReceived: "支払いを受け付けました。\nプラン: {plan}\n期間: {days} 日\n有効期限: {date}",
+  planUnavailable: "プランが利用できません",
 },
   revenue: {
   "cardTitle": "収益",

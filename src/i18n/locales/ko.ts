@@ -213,6 +213,7 @@ export const ko: Partial<Dictionary> = {
   "incomplete": "요금제 이름, 가격, 기간을 입력하세요.",
   "saved": "계획이 저장되었습니다.",
     paymentReceived: "결제 완료.\n플랜: {plan}\n기간: {days}일\n만료: {date}",
+  planUnavailable: "플랜을 사용할 수 없습니다",
 },
   revenue: {
   "cardTitle": "수익",

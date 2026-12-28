@@ -213,6 +213,7 @@ export const tr: Partial<Dictionary> = {
   "incomplete": "Plan adını, fiyatını ve süresini girin.",
   "saved": "Plan kaydedildi.",
     paymentReceived: "Ödeme alındı.\nPlan: {plan}\nSüre: {days} gün\nBitiş: {date}",
+  planUnavailable: "Plan kullanılamıyor",
 },
   revenue: {
   "cardTitle": "Gelir",

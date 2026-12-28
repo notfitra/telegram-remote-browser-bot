@@ -213,6 +213,7 @@ export const ro: Partial<Dictionary> = {
   "incomplete": "Introduceți numele planului, prețul și durata.",
   "saved": "Plan salvat.",
     paymentReceived: "Plată primită.\nPlan: {plan}\nDurată: {days} zile\nExpirare: {date}",
+  planUnavailable: "Plan indisponibil",
 },
   revenue: {
   "cardTitle": "Venituri",

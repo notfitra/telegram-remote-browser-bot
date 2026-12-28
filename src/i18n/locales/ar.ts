@@ -213,6 +213,7 @@ export const ar: Partial<Dictionary> = {
   "incomplete": "أدخل اسم الخطة والسعر والمدة.",
   "saved": "تم حفظ الخطة.",
     paymentReceived: "تم استلام الدفع.\nالخطة: {plan}\nالمدة: {days} يوم\nتنتهي في: {date}",
+  planUnavailable: "الخطط غير متاحة",
 },
   revenue: {
   "cardTitle": "الإيرادات",
