@@ -1641,6 +1641,10 @@
 
     function syncNativeBackButton() {
       if (!tg?.BackButton) return;
+      if (document.body.classList.contains('pending')) {
+        tg.BackButton.hide();
+        return;
+      }
       if (currentView === 'dashboard' && !isSettingsOpen()) tg.BackButton.hide();
       else tg.BackButton.show();
     }
