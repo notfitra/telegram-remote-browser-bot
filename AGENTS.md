@@ -5,7 +5,7 @@
 - Every feature addition or change: all user-facing text must be localized through i18n.
 - Never hardcode natural-language user-facing text in UI, bot replies, or API responses. This includes Indonesian, English, or any other language.
 - Use `t(lang, key, params)` for bot messages and `data-i18n` / `t()` in the Mini App.
-- Add new keys to `src/i18n/locales/en.ts`; add the Indonesian translation in `src/i18n/locales/id.ts`. Update other locales when the feature requires localization. Missing keys fall back to English; that fallback is not a hardcoded language.
+- Add the key to **all 23 locale files** in `src/i18n/locales/`. English (`en.ts`) is the source of truth; Indonesian (`id.ts`) is required. Do not ship a new user-facing key with only English/Indonesian; every feature change must cover all 23 languages. Missing keys may fall back to English only for existing keys, not for new user-facing features.
 - Logs and errors should be technical English/neutral unless the message is shown to the user. User-facing logs/messages must use i18n.
 - Before commit/PR, review the diff for hardcoded natural-language strings. If any are found, fix them before merging.
 
