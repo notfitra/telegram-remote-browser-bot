@@ -238,6 +238,15 @@
       display: block;
     }
 
+    body.pending #view-dashboard,
+    body.pending #view-twitch,
+    body.pending #view-browser,
+    body.pending #view-sessions,
+    body.pending #view-blacklist,
+    body.pending #view-allowed {
+      display: none !important;
+    }
+
     .header-bar {
       display: flex;
       align-items: center;
@@ -1269,8 +1278,14 @@
 
         <button id="card-allowed" class="home-card admin-card" onclick="switchView('allowed')" style="display:none">
           <span class="home-card-icon">✅</span>
-          <span class="home-card-title">Allowed Users</span>
+          <span class="home-card-title">Whitelist Users</span>
           <span class="home-card-desc">Manage users allowed to use the bot.</span>
+        </button>
+
+        <button id="card-browsers" class="home-card admin-card" onclick="switchView('browsers')" style="display:none">
+          <span class="home-card-icon">🖥️</span>
+          <span class="home-card-title">Active Browsers</span>
+          <span class="home-card-desc">Open a user's browser session (owner/sudo only).</span>
         </button>
 
         <button id="card-revenue" class="home-card admin-card" onclick="switchView('revenue')" style="display:none">
@@ -1467,11 +1482,20 @@
         <button class="btn" onclick="addAllowed()">Add</button>
       </div>
       <div class="card-sub" style="margin-top: 8px;">
-        Allowed users can use the bot. Removing an allowed user does not remove them from the blacklist.
+        Whitelisted users can use the bot. Removing an allowed user does not remove them from the blacklist.
       </div>
     </div>
 
     <div id="allowed-list" class="bookmark-list"></div>
+  </section>
+
+  <!-- VIEW 6: ACTIVE BROWSERS (ADMIN) -->
+  <section id="view-browsers" class="view">
+    <div class="header-bar">
+      <div class="header-title">Active Browsers</div>
+      <button class="btn secondary" onclick="fetchBrowsers()">Refresh</button>
+    </div>
+    <div id="browser-sessions" class="bookmark-list"></div>
   </section>
 
     <!-- FLOATING PILL BOTTOM NAVIGATION DISABLED: grid cards are the navigation -->
@@ -1649,6 +1673,10 @@
         fetchAllowed();
       }
 
+      if (name === 'browsers') {
+        fetchBrowsers();
+      }
+
       if (name === 'blacklist') {
         fetchBlacklist();
       }
@@ -1668,6 +1696,34 @@
       vncLoaded = true;
     }
 
+    async function fetchAccess() {
+      try {
+        const data = await api('/api/subscription');
+        const pending = data.role === 'pending';
+        document.body.classList.toggle('pending', pending);
+        if (pending) {
+          switchView('plans');
+          return true;
+        }
+        await fetchStatus();
+        return false;
+      } catch (err) {
+        if (err.message && (err.message.includes('whitelist') || err.message.includes('Access denied') || err.message.includes('Akses ditolak'))) {
+          document.getElementById('lock-screen').style.display = 'flex';
+          document.getElementById('lock-screen').innerHTML = `
+            <div class="lock-card">
+              <div class="lock-icon">⛔</div>
+              <h2>${t('mini.blockedForbiddenTitle')}</h2>
+              <p>${escapeHtml(err.message)}</p>
+            </div>
+          `;
+          document.getElementById('app-root').style.display = 'none';
+          return;
+        }
+        showToast(err.message);
+      }
+    }
+
     async function fetchStatus() {
       try {
         const data = await api('/api/status');
@@ -1677,11 +1733,13 @@
         const canManage = Boolean(data.canManage);
         const cardBlacklist = document.getElementById('card-blacklist');
         const cardAllowed = document.getElementById('card-allowed');
+        const cardBrowsers = document.getElementById('card-browsers');
         const cardRevenue = document.getElementById('card-revenue');
         if (cardBlacklist) cardBlacklist.style.display = canManage ? '' : 'none';
         if (cardAllowed) cardAllowed.style.display = canManage ? '' : 'none';
+        if (cardBrowsers) cardBrowsers.style.display = canManage ? '' : 'none';
         if (cardRevenue) cardRevenue.style.display = canManage ? '' : 'none';
-        if (!canManage && (currentView === 'allowed' || currentView === 'blacklist' || currentView === 'revenue')) {
+        if (!canManage && (currentView === 'allowed' || currentView === 'blacklist' || currentView === 'revenue' || currentView === 'browsers')) {
           switchView('dashboard');
         }
         const live = data.live;
@@ -2118,7 +2176,7 @@
 
     async function fetchAllowed() {
       try {
-        const data = await api('/api/allowed');
+        const data = await api('/api/whitelist');
         renderAllowed(data.items || []);
       } catch (err) {
         showToast(err.message);
@@ -2128,7 +2186,7 @@
     function renderAllowed(items) {
       const container = document.getElementById('allowed-list');
       if (items.length === 0) {
-        container.innerHTML = `<div class="bento-card"><div class="card-sub">No allowed users yet.</div></div>`;
+        container.innerHTML = `<div class="bento-card"><div class="card-sub">No whitelisted users yet.</div></div>`;
         return;
       }
 
@@ -2157,12 +2215,12 @@
       }
 
       try {
-        await api('/api/allowed', {
+        await api('/api/whitelist', {
           method: 'POST',
           body: JSON.stringify({ telegramId: id }),
         });
         document.getElementById('allowed-id-input').value = '';
-        showToast('User ditambahkan ke allowed.');
+        showToast('User ditambahkan ke whitelist.');
         await fetchAllowed();
       } catch (err) {
         showToast(err.message);
@@ -2170,14 +2228,54 @@
     }
 
     async function removeAllowedEntry(telegramId) {
-      if (!window.confirm(`Hapus #${telegramId} dari allowed?`)) return;
+      if (!window.confirm(`Hapus #${telegramId} dari whitelist?`)) return;
       try {
-        await api('/api/allowed', {
+        await api('/api/whitelist', {
           method: 'DELETE',
           body: JSON.stringify({ telegramId: Number(telegramId) }),
         });
-        showToast('User dihapus dari allowed.');
+        showToast('User dihapus dari whitelist.');
         await fetchAllowed();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function fetchBrowsers() {
+      try {
+        const data = await api('/api/admin/sessions');
+        const sessions = data.sessions || [];
+        const container = document.getElementById('browser-sessions');
+        if (sessions.length === 0) {
+          container.innerHTML = '<div class="bento-card"><div class="card-sub">No active browser sessions.</div></div>';
+          return;
+        }
+        container.innerHTML = sessions
+          .map(
+            (session) => `
+          <div class="bookmark-item">
+            <div class="bookmark-meta">
+              <div class="bookmark-title">#${escapeHtml(String(session.telegramId))}</div>
+              <div class="bookmark-url">${escapeHtml(session.currentUrl || '-')}</div>
+            </div>
+            <div class="bookmark-actions">
+              <button class="btn" onclick="openVncFor(${Number(session.telegramId)})">Open</button>
+            </div>
+          </div>`
+          )
+          .join('');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function openVncFor(telegramId) {
+      try {
+        const data = await api(`/api/admin/novnc-token?telegramId=${encodeURIComponent(telegramId)}`);
+        const token = data.vncToken;
+        const wsPath = `novnc/websockify?auth=${encodeURIComponent(token)}`;
+        const url = `/novnc/vnc.html?autoconnect=1&resize=scale&path=${encodeURIComponent(wsPath)}&auth=${encodeURIComponent(token)}`;
+        window.open(url, '_blank', 'noopener');
       } catch (err) {
         showToast(err.message);
       }
@@ -2308,11 +2406,23 @@
 
     loadI18n().then(async () => {
       applyStaticText();
-      await fetchStatus();
-      if (initialView === 'browser') {
+      const pending = await fetchAccess();
+      if (initialView === 'browser' && !pending) {
         switchView('browser');
       }
-      setInterval(fetchStatus, 15000);
+      setInterval(async () => {
+        if (document.body.classList.contains('pending')) {
+          try {
+            const data = await api('/api/subscription');
+            if (data.role !== 'pending') {
+              document.body.classList.remove('pending');
+              await fetchStatus();
+            }
+          } catch {}
+          return;
+        }
+        fetchStatus();
+      }, 15000);
     });
   </script>
 </body>

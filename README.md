@@ -10,7 +10,7 @@ Sessions and bookmarks are stored per Telegram user in MongoDB.
 - **Server-side login** — sign in to websites from the server, including 2FA and CAPTCHA where supported. Twitch can also be signed in with an auth-token cookie.
 - **Background Twitch watching** — keep watching a channel while you close Telegram; the server browser keeps running.
 - **Remote browser screen** — view the active browser through noVNC and interact with it.
-- **Per-user isolation** — each Telegram user gets their own browser process and display.
+- **Per-user isolation** — each Telegram user gets their own browser profile and virtual display. Display slots are assigned dynamically so users whose IDs differ by 1000 cannot collide.
 - **Persistent sessions** — logged-in profiles and bookmarks can be saved and reused.
 - **Language support** — Telegram UI available in 23 languages; choose it from the Language button on `/start`.
 
@@ -69,9 +69,9 @@ Required or important environment variables:
 - `SOURCE_CODE_URL` — optional public URL of the source code used by `/start`.
 - `PORT` — port for the web server (Mini App, API, and noVNC proxy).
 - `MONGODB_URI` — MongoDB connection string (local or Atlas).
-- `ALLOWED_TELEGRAM_IDS` — existing allowed Telegram IDs. This value is only read once to seed the database; after that, allowed users are managed in the Mini App.
+- `ALLOWED_TELEGRAM_IDS` — existing whitelist Telegram IDs. This value is only read once to seed the database; after that, whitelist users are managed in the Mini App.
 - `OWNER_TELEGRAM_ID` — bot owner. Set explicitly; tidak otomatis memakai ID pertama dari `ALLOWED_TELEGRAM_IDS`.
-- `SUDO_TELEGRAM_IDS` — comma-separated sudo IDs. Sudo users can manage Allowed and Blacklist in the Mini App and are exempt from antiflood/auto-blacklist.
+- `SUDO_TELEGRAM_IDS` — comma-separated sudo IDs. Sudo users can manage Whitelist, Blacklist, and revenue/admin functions in the Mini App and are exempt from antiflood/auto-blacklist.
 
 Mini App pages are intended to be opened inside Telegram. They reject direct browser access, so open them through the Mini App button in the bot (`/start` or `/status`).
 
@@ -82,6 +82,22 @@ Mini App pages are intended to be opened inside Telegram. They reject direct bro
 - Users choose a plan and press **Subscribe**; the bot sends a Telegram Stars invoice (`XTR`).
 - Access is granted only after `successful_payment`; the subscription is stored with an expiry and extended on renewal.
 - Deleting a plan does not delete existing subscription records.
+
+## Access and permissions
+
+- **owner / sudo** — full access plus admin: whitelist/blacklist management, revenue/refunds, plan management, and admin browser controls.
+- **whitelist** — full access to their own browser/session; no payment required. Whitelisted users are stored in the `whitelist` collection and managed through `/api/whitelist`.
+- **subscriber** — full access to their own browser/session while an active subscription is valid. Access ends when the subscription expires.
+- **pending** — not whitelisted and not actively subscribed; they can only view plans/billing and pay. They cannot open the browser, `/novnc`, or admin pages.
+- **blacklist** — blocked from the bot and Mini App, including `/novnc` and WebSocket connections.
+
+Both whitelist and subscriber users can use their own browser, Twitch watching, cookies, bookmarks, language settings, and `/novnc` for their own session. They are **not** admins and cannot open another user's browser.
+
+Owner/sudo can open active browser sessions of other users from **Active Browsers** in the Mini App. The server enforces this with `/api/admin/sessions` and `/api/admin/novnc-token`; non-admins get `403`.
+
+`/novnc` is allowed for owner, sudo, whitelist, and active subscribers. Pending users receive `403`. VNC tokens are issued per Telegram user and are valid for 24 hours; a leaked token can still be used by anyone who has it until it expires, so do not share tokens.
+
+The database collection was renamed from `allowed_users` to `whitelist`, and the API from `/api/allowed` to `/api/whitelist`. On startup, an existing `allowed_users` collection is migrated once. Back up MongoDB before the first deployment with this change.
 
 ## Revenue / Stars
 

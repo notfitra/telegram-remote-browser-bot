@@ -24,7 +24,7 @@ import { dictionary } from './i18n';
 import { LANG_OPTIONS } from './i18n/languages';
 import type { Lang } from './i18n/types';
 
-import { addAllowed, getRole, removeAllowed } from './accessControl';
+import { addAllowed, getAccessState, isFullAccess, removeAllowed } from './accessControl';
 import {
   addBlacklistCached,
   isBlacklistedCached,
@@ -36,7 +36,7 @@ interface TelegramUser {
   username?: string;
   first_name?: string;
   language_code?: string;
-  role?: 'owner' | 'sudo' | 'allowed';
+  role?: 'owner' | 'sudo' | 'allowed' | 'pending';
 }
 
 interface AuthenticatedRequest extends Request {
@@ -100,11 +100,11 @@ export function createVncAuthToken(telegramId: number, botToken: string): string
   return `${payload}.${sig}`;
 }
 
-export function verifyVncAuthToken(
+export async function verifyVncAuthToken(
   token: string | undefined,
   botToken: string,
-  allowedIds: Set<number>
-): number | null {
+  isFullAccess: (telegramId: number) => Promise<boolean>
+): Promise<number | null> {
   if (!token) return null;
   const cleanToken = token.trim();
   const [tokenPayload, sig] = cleanToken.split('.');
@@ -117,23 +117,23 @@ export function verifyVncAuthToken(
   const [idStr, timeStr] = tokenPayload.split(':');
   const id = Number(idStr);
   const time = Number(timeStr);
-  if (!allowedIds.has(id)) return null;
+  if (!(await isFullAccess(id))) return null;
   if (Date.now() - time > 86400000) return null; // Berlaku 24 jam
   return id;
 }
 
-export function extractTelegramIdFromRequest(
+export async function extractTelegramIdFromRequest(
   req: { url?: string; headers: { cookie?: string; referer?: string } },
   botToken: string,
-  allowedIds: Set<number>
-): number | null {
+  isFullAccess: (telegramId: number) => Promise<boolean>
+): Promise<number | null> {
   // 1. Coba baca dari query parameter URL (?auth=... atau ?token=...)
   if (req.url) {
     try {
       const match = req.url.match(/[?&](?:auth|token)=([^&#]+)/);
       if (match && match[1]) {
         const decoded = decodeURIComponent(match[1]);
-        const id = verifyVncAuthToken(decoded, botToken, allowedIds);
+        const id = await verifyVncAuthToken(decoded, botToken, isFullAccess);
         if (id) return id;
       }
     } catch {}
@@ -145,17 +145,17 @@ export function extractTelegramIdFromRequest(
       const match = req.headers.referer.match(/[?&](?:auth|token)=([^&#]+)/);
       if (match && match[1]) {
         const decoded = decodeURIComponent(match[1]);
-        const id = verifyVncAuthToken(decoded, botToken, allowedIds);
+        const id = await verifyVncAuthToken(decoded, botToken, isFullAccess);
         if (id) return id;
       }
     } catch {}
   }
 
-  // 3. Coba baca dari Cookie: tg_vnc_auth=...
+  // 3. Coba baca dari Cookie
   if (req.headers?.cookie) {
     const match = req.headers.cookie.match(/(?:^|;\s*)tg_vnc_auth=([^;]+)/);
     if (match && match[1]) {
-      const id = verifyVncAuthToken(match[1], botToken, allowedIds);
+      const id = await verifyVncAuthToken(match[1], botToken, isFullAccess);
       if (id) return id;
     }
   }
@@ -163,19 +163,19 @@ export function extractTelegramIdFromRequest(
   return null;
 }
 
-export function verifyVncAuth(
+export async function verifyVncAuth(
   req: { url?: string; headers: { cookie?: string; referer?: string } },
   botToken: string,
-  allowedIds: Set<number>
-): boolean {
-  return extractTelegramIdFromRequest(req, botToken, allowedIds) !== null;
+  isFullAccess: (telegramId: number) => Promise<boolean>
+): Promise<boolean> {
+  return (await extractTelegramIdFromRequest(req, botToken, isFullAccess)) !== null;
 }
 
 export async function createServer(
   botToken: string,
   browserManager: BrowserManager,
   displayManager: DisplayManager,
-  allowedIds: Set<number>,
+  isFullAccess: (telegramId: number) => Promise<boolean>,
   bot: Bot,
   webhookSecret?: string
 ) {
@@ -208,7 +208,7 @@ export async function createServer(
   const vncProxy = createProxyMiddleware({
     target: 'http://127.0.0.1:6080',
     router: async (req) => {
-      const tgId = extractTelegramIdFromRequest(req, botToken, allowedIds);
+      const tgId = await extractTelegramIdFromRequest(req, botToken, isFullAccess);
       if (tgId) {
         await displayManager.ensureDisplay(tgId);
         const config = displayManager.getUserDisplayConfig(tgId);
@@ -227,7 +227,12 @@ export async function createServer(
     }
 
     const isStaticAsset = /\.(css|js|png|svg|ico|woff2?|map|json)$/i.test(req.path);
-    const tgId = extractTelegramIdFromRequest(req, botToken, allowedIds);
+    const tgId = await extractTelegramIdFromRequest(req, botToken, isFullAccess);
+
+    if (tgId && (await isBlacklistedCached(tgId))) {
+      res.status(403).send('Akses Ditolak: Akun Anda diblokir penggunaan bot.');
+      return;
+    }
 
     if (isStaticAsset) {
       if (tgId) {
@@ -237,7 +242,7 @@ export async function createServer(
     }
 
     if (!tgId) {
-      res.status(403).send('Akses Ditolak: Layar browser hanya dapat diakses oleh akun Telegram terverifikasi di whitelist.');
+      res.status(403).send('Akses Ditolak: Layar browser hanya dapat diakses oleh whitelist atau subscription aktif.');
       return;
     }
     await displayManager.ensureDisplay(tgId);
@@ -257,35 +262,51 @@ export async function createServer(
       return;
     }
 
-    let role: Awaited<ReturnType<typeof getRole>>;
+    if (await isBlacklistedCached(user.id)) {
+      res.status(403).json({ error: 'Akun Anda diblokir penggunaan bot.' });
+      return;
+    }
+
+    let access: Awaited<ReturnType<typeof getAccessState>>;
     try {
-      role = await getRole(user.id);
+      access = await getAccessState(user.id);
     } catch (err) {
       console.error('[Mini App] Gagal cek role:', err);
       res.status(503).json({ error: 'Database belum tersedia' });
       return;
     }
 
-    if (!role) {
-      res.status(403).json({ error: 'Akses ditolak: Akun Telegram Anda tidak terdaftar' });
-      return;
-    }
+    const role = access === 'owner' || access === 'sudo' ? access : 'allowed';
 
-    // Set cookie sesi aman untuk mengizinkan iframe /novnc dan koneksi WebSocket VNC
-    const payload = `${user.id}:${Date.now()}`;
-    const sig = crypto.createHmac('sha256', botToken).update(payload).digest('hex');
-    res.cookie('tg_vnc_auth', `${payload}.${sig}`, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: true,
-      maxAge: 86400000,
-    });
+    // Cookie VNC hanya untuk whitelist/subscriber, bukan pending.
+    if (access !== 'pending') {
+      const payload = `${user.id}:${Date.now()}`;
+      const sig = crypto.createHmac('sha256', botToken).update(payload).digest('hex');
+      res.cookie('tg_vnc_auth', `${payload}.${sig}`, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: true,
+        maxAge: 86400000,
+      });
+    }
 
     req.tgUser = {
       ...user,
       role,
       language_code: req.header('x-telegram-language-code') || undefined,
     };
+    next();
+  };
+
+  const requireFullAccess = (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction
+  ) => {
+    if (req.tgUser?.role !== 'owner' && req.tgUser?.role !== 'sudo' && req.tgUser?.role !== 'allowed') {
+      res.status(403).json({ error: 'Akses penuh belum aktif' });
+      return;
+    }
     next();
   };
 
@@ -305,12 +326,40 @@ export async function createServer(
     res.json({ ok: true, timestamp: new Date().toISOString() });
   });
 
+  app.get('/api/admin/sessions', requireTgAuth, requireManage, async (_req: AuthenticatedRequest, res) => {
+    res.json({ sessions: browserManager.getActiveSessions() });
+  });
+
+  app.get('/api/admin/novnc-token', requireTgAuth, requireManage, async (req: AuthenticatedRequest, res) => {
+    const telegramId = Number(req.query.telegramId);
+    if (!Number.isFinite(telegramId) || telegramId <= 0) {
+      res.status(400).json({ error: 'Telegram ID wajib diisi' });
+      return;
+    }
+
+    if (!(await isFullAccess(telegramId))) {
+      res.status(403).json({ error: 'Target belum memiliki akses penuh' });
+      return;
+    }
+
+    const sessions = browserManager.getActiveSessions();
+    if (!sessions.some((session) => session.telegramId === telegramId)) {
+      res.status(404).json({ error: 'Sesi browser aktif tidak ditemukan' });
+      return;
+    }
+
+    res.json({
+      telegramId,
+      vncToken: createVncAuthToken(telegramId, botToken),
+    });
+  });
+
   app.get('/api/system', requireTgAuth, async (_req: AuthenticatedRequest, res) => {
     const system = await getSystemStats(browserManager.getActiveSessionCount());
     res.json({ system });
   });
 
-  app.get('/api/status', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/status', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     const tgId = req.tgUser!.id;
     await displayManager.ensureDisplay(tgId);
     const live = browserManager.getState(tgId);
@@ -362,7 +411,7 @@ export async function createServer(
     res.json({ language: next, translations: dictionary(next), fallback: dictionary('en') });
   });
 
-  app.post('/api/navigate', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/navigate', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     const { url, watchInBackground, label } = req.body as {
       url?: string;
       watchInBackground?: boolean;
@@ -388,7 +437,7 @@ export async function createServer(
     }
   });
 
-  app.post('/api/twitch/watch', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/twitch/watch', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     const { channel } = req.body as { channel?: string };
     if (!channel || !channel.trim()) {
       res.status(400).json({ error: 'Nama channel Twitch wajib diisi' });
@@ -409,7 +458,7 @@ export async function createServer(
     }
   });
 
-  app.post('/api/twitch/token', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/twitch/token', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     const { token } = req.body as { token?: string };
     if (!token || !token.trim()) {
       res.status(400).json({ error: 'Token login Twitch wajib diisi' });
@@ -426,7 +475,7 @@ export async function createServer(
     }
   });
 
-  app.post('/api/cookie', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/cookie', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     const { url, cookie } = req.body as { url?: string; cookie?: string };
     if (!url || !url.trim() || !cookie || !cookie.trim()) {
       res.status(400).json({ error: 'URL dan data cookie wajib diisi' });
@@ -447,7 +496,7 @@ export async function createServer(
     }
   });
 
-  app.post('/api/stop', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/stop', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     try {
       const state = await browserManager.stopWatching(req.tgUser!.id);
       res.json({ ok: true, state });
@@ -458,7 +507,7 @@ export async function createServer(
     }
   });
 
-  app.post('/api/logout', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/logout', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     try {
       const { includeBookmarks = true } = (req.body || {}) as {
         includeBookmarks?: boolean;
@@ -475,7 +524,7 @@ export async function createServer(
     }
   });
 
-  app.delete('/api/bookmarks', requireTgAuth, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/bookmarks', requireTgAuth, requireFullAccess, async (req: AuthenticatedRequest, res) => {
     const { url } = req.body as { url?: string };
     if (!url) {
       res.status(400).json({ error: 'URL wajib diisi' });
@@ -525,7 +574,7 @@ export async function createServer(
     res.json({ ok: true });
   });
 
-  app.get('/api/allowed', requireTgAuth, requireManage, async (_req, res) => {
+  app.get('/api/whitelist', requireTgAuth, requireManage, async (_req, res) => {
     const users = await listAllowedUsers();
     const items = await Promise.all(
       users.map(async (user) => ({
@@ -537,7 +586,7 @@ export async function createServer(
     res.json({ items });
   });
 
-  app.post('/api/allowed', requireTgAuth, requireManage, async (req, res) => {
+  app.post('/api/whitelist', requireTgAuth, requireManage, async (req, res) => {
     const body = req.body as { telegramId?: number | string };
     const telegramId = Number(body.telegramId);
     if (!Number.isFinite(telegramId) || telegramId <= 0) {
@@ -546,13 +595,13 @@ export async function createServer(
     }
     const added = await addAllowed(telegramId);
     if (!added) {
-      res.status(409).json({ error: 'User sudah ada di allowed' });
+      res.status(409).json({ error: 'User sudah ada di whitelist' });
       return;
     }
     res.json({ ok: true, blacklisted: await isBlacklistedCached(telegramId) });
   });
 
-  app.delete('/api/allowed', requireTgAuth, requireManage, async (req, res) => {
+  app.delete('/api/whitelist', requireTgAuth, requireManage, async (req, res) => {
     const body = req.body as { telegramId?: number | string };
     const telegramId = Number(body.telegramId);
     if (!Number.isFinite(telegramId) || telegramId <= 0) {
@@ -561,7 +610,7 @@ export async function createServer(
     }
     const removed = await removeAllowed(telegramId);
     if (!removed) {
-      res.status(404).json({ error: 'User tidak ada di allowed' });
+      res.status(404).json({ error: 'User tidak ada di whitelist' });
       return;
     }
     res.json({ ok: true });
@@ -675,6 +724,7 @@ function roundStars(value: number): number {
             expiresAt: subscription.expiresAt,
           }
         : null,
+      role: req.tgUser!.role,
     });
   });
 

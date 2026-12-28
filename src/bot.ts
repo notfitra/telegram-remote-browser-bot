@@ -1,12 +1,13 @@
 import { Bot, InlineKeyboard, type Context } from 'grammy';
 import { addBlacklistCached, isBlacklistedCached } from './blacklistCache';
-import { getRole } from './accessControl';
+import { getAccessState } from './accessControl';
 import { BrowserManager } from './browserManager';
 import {
   getPlan,
   getWatchSession,
   grantSubscription,
   getUserLanguage,
+  listPlans,
   setUserLanguage,
 } from './db';
 import { getSystemStats } from './systemStats';
@@ -179,6 +180,30 @@ function withTiming(ctx: Context, text: string): string {
   return `${text}\n\n⏳ ${formatDuration(now - handlerStarted)} | ⏱ ${formatDuration(now - started)}`;
 }
 
+function miniAppDeepLink(miniAppUrl: string, param: string): string {
+  const base = miniAppUrl.replace(/\/$/, '');
+  return `${base}${base.includes('?') ? '&' : '?'}startapp=${param}`;
+}
+
+async function sendPendingStart(ctx: Context, miniAppUrl: string): Promise<void> {
+  if (!ctx.from) return;
+  const lang = await langFor(ctx);
+  const plans = await listPlans(false);
+  if (plans.length === 0) {
+    await ctx.reply(t(lang, 'plans.none'), BOT_MESSAGE_OPTIONS);
+    return;
+  }
+
+  const keyboard = new InlineKeyboard().url(
+    t(lang, 'statusCommand.openMiniApp'),
+    miniAppDeepLink(miniAppUrl, 'pay')
+  );
+  await ctx.reply(
+    `${t(lang, 'plans.notSubscribed')}\n${t(lang, 'plans.notSubscribedDesc')}`,
+    { ...BOT_MESSAGE_OPTIONS, reply_markup: keyboard }
+  );
+}
+
 async function replyProtected(
   ctx: Context,
   text: string,
@@ -213,82 +238,92 @@ export function createBot(
 
     if (!ctx.from) return;
 
-    let role: Awaited<ReturnType<typeof getRole>>;
+    if (ctx.from && !ctx.from.is_bot && (await isBlacklistedCached(ctx.from.id))) {
+      return;
+    }
+
+    let access: Awaited<ReturnType<typeof getAccessState>>;
     try {
-      role = await getRole(ctx.from.id);
+      access = await getAccessState(ctx.from.id);
     } catch (err) {
       console.error('[Access] Gagal membaca role user:', err);
       return;
     }
 
-    // Owner/sudo tidak difilter antiflood, auto-blacklist, maupun blacklist.
-    if (role === 'owner' || role === 'sudo') {
+    // Owner/sudo/whitelist/subscriber punya akses penuh.
+    if (
+      access === 'owner' ||
+      access === 'sudo' ||
+      access === 'whitelist' ||
+      access === 'subscriber'
+    ) {
       handlerStartedAt.set(ctx, performance.now());
+
+      if (ctx.message && ctx.message.from && !ctx.message.from.is_bot) {
+        if (await isBlacklistedCached(ctx.from.id)) return;
+
+        const msg = ctx.message as unknown as {
+          chat?: { type?: string };
+          forward_origin?: unknown;
+          forward_from?: unknown;
+          forward_from_chat?: unknown;
+          forward_sender_name?: unknown;
+          forward_date?: unknown;
+          via_bot?: { username?: string; id?: number } | undefined;
+        };
+
+        const isForward = Boolean(
+          msg.forward_origin ||
+            msg.forward_from ||
+            msg.forward_from_chat ||
+            msg.forward_sender_name ||
+            msg.forward_date
+        );
+
+        if (msg.chat?.type === 'private' && (isForward || msg.via_bot)) {
+          const reason = msg.via_bot
+            ? `Via Bot (@${msg.via_bot.username || msg.via_bot.id})`
+            : 'Forward';
+          await blacklistUser(ctx.from.id, reason);
+          return;
+        }
+      }
+
+      if (ctx.callbackQuery && (await isBlacklistedCached(ctx.from.id))) {
+        return;
+      }
+
+      const now = Date.now();
+
+      if (ctx.callbackQuery) {
+        if (isFlooded(callbackFlood, ctx.from.id, CALLBACK_FLOOD_MAX, now)) {
+          await blacklistUser(
+            ctx.from.id,
+            `Flood: ${CALLBACK_FLOOD_MAX} callback / 10 detik — callback dibuang`
+          );
+          await ctx.answerCallbackQuery().catch(() => {});
+          return;
+        }
+      } else if (ctx.message) {
+        if (isFlooded(messageFlood, ctx.from.id, MESSAGE_FLOOD_MAX, now)) {
+          await blacklistUser(
+            ctx.from.id,
+            `Flood: ${MESSAGE_FLOOD_MAX} pesan / 10 detik — pesan dibuang`
+          );
+          return;
+        }
+      }
+
       await next();
       return;
     }
 
-    // User bukan allowed: diam-diam dibuang, tanpa API call balasan.
-    if (role !== 'allowed') return;
-
-    if (ctx.message && ctx.message.from && !ctx.message.from.is_bot) {
-      if (await isBlacklistedCached(ctx.from.id)) return;
-
-      const msg = ctx.message as unknown as {
-        chat?: { type?: string };
-        forward_origin?: unknown;
-        forward_from?: unknown;
-        forward_from_chat?: unknown;
-        forward_sender_name?: unknown;
-        forward_date?: unknown;
-        via_bot?: { username?: string; id?: number } | undefined;
-      };
-
-      const isForward = Boolean(
-        msg.forward_origin ||
-          msg.forward_from ||
-          msg.forward_from_chat ||
-          msg.forward_sender_name ||
-          msg.forward_date
-      );
-
-      // Auto-blacklist forward/via bot hanya di private chat, seperti bot lama.
-      if (msg.chat?.type === 'private' && (isForward || msg.via_bot)) {
-        const reason = msg.via_bot
-          ? `Via Bot (@${msg.via_bot.username || msg.via_bot.id})`
-          : 'Forward';
-        await blacklistUser(ctx.from.id, reason);
-        return;
-      }
+    // Pending: hanya /start memberi pesan coming soon / link bayar;
+    // command lain sengaja diam agar tidak spam.
+    if (ctx.message?.text && /^\/start(@\w+)?(\s|$)/.test(ctx.message.text)) {
+      await sendPendingStart(ctx, miniAppUrl);
     }
-
-    if (ctx.callbackQuery && (await isBlacklistedCached(ctx.from.id))) {
-      return;
-    }
-
-    const now = Date.now();
-
-    if (ctx.callbackQuery) {
-      if (isFlooded(callbackFlood, ctx.from.id, CALLBACK_FLOOD_MAX, now)) {
-        await blacklistUser(
-          ctx.from.id,
-          `Flood: ${CALLBACK_FLOOD_MAX} callback / 10 detik — callback dibuang`
-        );
-        await ctx.answerCallbackQuery().catch(() => {});
-        return;
-      }
-    } else if (ctx.message) {
-      if (isFlooded(messageFlood, ctx.from.id, MESSAGE_FLOOD_MAX, now)) {
-        await blacklistUser(
-          ctx.from.id,
-          `Flood: ${MESSAGE_FLOOD_MAX} pesan / 10 detik — pesan dibuang`
-        );
-        return;
-      }
-    }
-
-    handlerStartedAt.set(ctx, performance.now());
-    await next();
+    return;
   });
 
   bot.command('start', async (ctx) => {
