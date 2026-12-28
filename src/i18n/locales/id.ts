@@ -229,6 +229,7 @@ export const id: Partial<Dictionary> = {
     deleted: "Paket dihapus.",
     incomplete: "Lengkapi nama, harga, dan durasi paket.",
     saved: "Paket disimpan.",
+    paymentReceived: "Pembayaran diterima.\nPlan: {plan}\nDurasi: {days} hari\nBerlaku sampai: {date}",
   },
   revenue: {
     cardTitle: "Pendapatan",

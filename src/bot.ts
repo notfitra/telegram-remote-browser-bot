@@ -780,7 +780,7 @@ export function createBot(
         await updatePaymentStatus(pending._id, 'approved', null, null);
       }
     } catch (err) {
-      console.error('[Payment] Gagal cek pre-checkout:', err);
+      console.error('[Payment] Failed pre-checkout check:', err);
       await ctx.answerPreCheckoutQuery(false).catch(() => {});
     }
   });
@@ -807,7 +807,7 @@ export function createBot(
             currency: payment.currency,
             durationDays: payload?.durationDays ?? null,
             failureReason: reason,
-          }).catch((err) => console.error('[Payment] Gagal simpan payment gagal:', err));
+          }).catch((err) => console.error('[Payment] Failed to save failed payment:', err));
         }
       };
 
@@ -829,6 +829,7 @@ export function createBot(
         return;
       }
 
+      const lang = await getUserLanguage(ctx.from.id);
       const plan = await getPlan(payload.planId);
       const paymentEvent = await upsertPaymentEvent({
         telegramId: ctx.from.id,
@@ -864,7 +865,11 @@ export function createBot(
         await ctx.reply(
           withTiming(
             ctx,
-            `✅ Pembayaran diterima.\nPlan: ${plan?.name ?? 'Plan'}\nDurasi: ${payload.durationDays} hari\nBerlaku sampai: ${subscription.expiresAt.toISOString()}`
+            t(lang, 'plans.paymentReceived', {
+              plan: plan?.name ?? 'Plan',
+              days: payload.durationDays,
+              date: subscription.expiresAt.toISOString(),
+            })
           ),
           { link_preview_options: { is_disabled: true } }
         );
@@ -880,7 +885,7 @@ export function createBot(
         throw err;
       }
     } catch (err) {
-      console.error('[Payment] Gagal memberi akses:', err);
+      console.error('[Payment] Failed grant access:', err);
     }
   });
 

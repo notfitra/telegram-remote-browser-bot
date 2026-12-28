@@ -229,6 +229,7 @@ export const en: Partial<Dictionary> = {
     deleted: 'Plan deleted.',
     incomplete: 'Enter plan name, price, and duration.',
     saved: 'Plan saved.',
+    paymentReceived: 'Payment received.\nPlan: {plan}\nDuration: {days} days\nExpires: {date}',
   },
   revenue: {
     cardTitle: 'Revenue',
